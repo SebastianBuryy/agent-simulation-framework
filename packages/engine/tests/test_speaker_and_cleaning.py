@@ -1,0 +1,94 @@
+from convosim.conversation.cleaning import CleanReply, clean_reply
+from convosim.conversation.speaker import SpeakerState, next_speaker
+
+PARTICIPANTS = ["Alex", "Dana", "Priya"]
+
+
+def _next(
+    state: SpeakerState,
+    last_speaker: str | None,
+    last_text: str = "",
+    counterparts: tuple[str, ...] = ("Dana", "Priya"),
+) -> str:
+    return next_speaker(
+        state,
+        protagonist="Alex",
+        active_counterparts=counterparts,
+        last_speaker=last_speaker,
+        last_text=last_text,
+    )
+
+
+def test_first_speaker_is_protagonist() -> None:
+    assert _next(SpeakerState(), None) == "Alex"
+
+
+def test_alternates_with_single_counterpart() -> None:
+    state = SpeakerState()
+    assert _next(state, "Alex", counterparts=("Dana",)) == "Dana"
+    assert _next(state, "Dana", counterparts=("Dana",)) == "Alex"
+    assert _next(state, "Alex", counterparts=("Dana",)) == "Dana"
+
+
+def test_rotates_counterparts() -> None:
+    state = SpeakerState()
+    assert _next(state, "Alex") == "Dana"
+    assert _next(state, "Alex") == "Priya"
+    assert _next(state, "Alex") == "Dana"
+
+
+def test_addressed_counterpart_speaks_next() -> None:
+    assert _next(SpeakerState(), "Dana", "Priya, can you weigh in?") == "Priya"
+
+
+def test_earliest_addressed_wins() -> None:
+    state = SpeakerState()
+    assert _next(state, "Alex", "Priya, then Dana, your view?") == "Priya"
+    assert _next(state, "Alex", "Dana, then Priya, your view?") == "Dana"
+
+
+def test_self_mention_ignored() -> None:
+    assert _next(SpeakerState(), "Dana", "As Dana, I disagree.") == "Alex"
+
+
+def test_name_inside_word_not_matched() -> None:
+    assert _next(SpeakerState(), "Priya", "Danae said so.") == "Alex"
+
+
+def test_protagonist_name_not_used_for_addressing() -> None:
+    assert _next(SpeakerState(), "Dana", "Alex, what do you think?") == "Alex"
+    assert _next(SpeakerState(), "Priya", "Alex agrees.") == "Alex"
+
+
+def test_clean_strips_own_prefix() -> None:
+    assert clean_reply("Dana: Sure.", speaker="Dana", participants=PARTICIPANTS).text == "Sure."
+
+
+def test_clean_strips_surrounding_quotes() -> None:
+    assert clean_reply('"Sure."', speaker="Dana", participants=PARTICIPANTS).text == "Sure."
+
+
+def test_clean_cuts_other_speaker_lines() -> None:
+    reply = clean_reply("Sure.\nAlex: Great!", speaker="Dana", participants=PARTICIPANTS)
+    assert reply == CleanReply(text="Sure.", ended=False)
+
+
+def test_clean_bold_prefix() -> None:
+    reply = clean_reply(
+        "**Dana**: Sure.\n**Alex**: Great!", speaker="Dana", participants=PARTICIPANTS
+    )
+    assert reply.text == "Sure."
+
+
+def test_clean_end_marker() -> None:
+    reply = clean_reply("Deal. [END]", speaker="Dana", participants=PARTICIPANTS)
+    assert reply == CleanReply(text="Deal.", ended=True)
+
+
+def test_clean_only_end_marker() -> None:
+    assert clean_reply("[END]", speaker="Dana", participants=PARTICIPANTS) == CleanReply("", True)
+
+
+def test_clean_collapses_blank_lines() -> None:
+    reply = clean_reply("One.\n\n\n\nTwo.", speaker="Dana", participants=PARTICIPANTS)
+    assert reply.text == "One.\n\nTwo."
