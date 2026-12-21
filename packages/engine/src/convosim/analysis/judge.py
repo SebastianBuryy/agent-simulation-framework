@@ -6,6 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from convosim.conversation.cleaning import strip_reasoning
 from convosim.conversation.prompts import SYSTEM_SPEAKER, build_judge_messages
 from convosim.models import (
     OutcomeSpec,
@@ -135,7 +136,7 @@ def _parse(
     scenario: Scenario, turns: Sequence[Turn], text: str
 ) -> tuple[dict[str, OutcomeValue], RunAnalysis]:
     """Parses one reply. Raises `ValueError` (including JSON errors) when it is unusable."""
-    reply = _Reply.model_validate_json(text)
+    reply = _Reply.model_validate_json(strip_reasoning(text).strip())
     values = validate_outcome_values(scenario.outcomes, reply.outcomes)
     objections = (item.strip() for item in reply.objections)
     analysis = RunAnalysis(

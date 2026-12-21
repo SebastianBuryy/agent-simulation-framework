@@ -175,3 +175,12 @@ async def test_default_fake_responder_output_is_accepted(minimal_scenario: Scena
 
     assert set(result.outcome_values) == {"agreed", "raise_percent", "deal_type", "notes"}
     assert len(provider.calls) == 1
+
+
+async def test_reasoning_block_before_json_is_ignored(minimal_scenario: Scenario) -> None:
+    provider = FakeProvider(sequence(f"<think>Check the numbers.</think>\n{reply()}"))
+
+    result = await judge_run(minimal_scenario, TURNS, provider)
+
+    assert result.outcome_values["agreed"] is True
+    assert len(provider.calls) == 1

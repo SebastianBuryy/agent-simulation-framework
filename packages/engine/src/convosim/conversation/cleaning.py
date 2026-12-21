@@ -4,7 +4,9 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-_QUOTES = "\"'\u201c\u201d\u2018\u2019"
+_QUOTE_PAIRS = frozenset({'""', "''", "\u201c\u201d", "\u2018\u2019"})
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
+_UNTERMINATED_THINK = re.compile(r"\A\s*<think>.*", re.IGNORECASE | re.DOTALL)
 _EXCESS_NEWLINES = re.compile(r"\n{3,}")
 
 
@@ -25,11 +27,11 @@ def clean_reply(
 ) -> CleanReply:
     """Returns the reply with role-play artefacts removed.
 
-    Strips surrounding quotes and the speaker's own label, drops anything from
+    Removes reasoning blocks, surrounding quotes and the speaker's own label, drops anything from
     the first line that begins another participant's label (a model writing
     the other side of the dialogue), and detects the end marker.
     """
-    text = raw.strip().strip(_QUOTES).strip()
+    text = _strip_quotes(strip_reasoning(raw).strip()).strip()
     text = _label(speaker, anchor=r"\A").sub("", text, count=1).lstrip()
 
     others = [name for name in participants if name != speaker]
@@ -43,6 +45,18 @@ def clean_reply(
         text = text.split(end_marker, 1)[0]
 
     return CleanReply(text=_EXCESS_NEWLINES.sub("\n\n", text.strip()), ended=ended)
+
+
+def strip_reasoning(text: str) -> str:
+    """Removes `<think>` blocks, including an unterminated one that runs to the end."""
+    return _UNTERMINATED_THINK.sub("", _THINK_BLOCK.sub("", text))
+
+
+def _strip_quotes(text: str) -> str:
+    """Removes one pair of matching quotes that wraps the whole text."""
+    if len(text) >= 2 and text[0] + text[-1] in _QUOTE_PAIRS:
+        return text[1:-1]
+    return text
 
 
 def _label(name: str, *, anchor: str, escaped: bool = False) -> re.Pattern[str]:

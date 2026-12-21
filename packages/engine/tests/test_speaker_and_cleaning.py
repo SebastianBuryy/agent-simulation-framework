@@ -1,3 +1,4 @@
+import pytest
 from convosim.conversation.cleaning import CleanReply, clean_reply
 from convosim.conversation.speaker import SpeakerState, next_speaker
 
@@ -92,3 +93,33 @@ def test_clean_only_end_marker() -> None:
 def test_clean_collapses_blank_lines() -> None:
     reply = clean_reply("One.\n\n\n\nTwo.", speaker="Dana", participants=PARTICIPANTS)
     assert reply.text == "One.\n\nTwo."
+
+
+def test_clean_keeps_trailing_apostrophe() -> None:
+    reply = clean_reply("We spoke to the clients'", speaker="Dana", participants=PARTICIPANTS)
+    assert reply.text == "We spoke to the clients'"
+
+
+def test_clean_keeps_leading_apostrophe() -> None:
+    reply = clean_reply("'Tis fair.", speaker="Dana", participants=PARTICIPANTS)
+    assert reply.text == "'Tis fair."
+
+
+@pytest.mark.parametrize("wrapped", ["'Sure.'", "\u201cSure.\u201d", "\u2018Sure.\u2019"])
+def test_clean_strips_matching_quote_pairs(wrapped: str) -> None:
+    assert clean_reply(wrapped, speaker="Dana", participants=PARTICIPANTS).text == "Sure."
+
+
+def test_clean_removes_think_block() -> None:
+    raw = "<think>Weigh the offer.</think>\nSure."
+    assert clean_reply(raw, speaker="Dana", participants=PARTICIPANTS).text == "Sure."
+
+
+def test_clean_removes_multiline_think_block_case_insensitively() -> None:
+    raw = "<THINK>Line one.\nLine two.</THINK>Sure."
+    assert clean_reply(raw, speaker="Dana", participants=PARTICIPANTS).text == "Sure."
+
+
+def test_clean_drops_unterminated_think_block() -> None:
+    raw = "<think>Still reasoning and never finished"
+    assert clean_reply(raw, speaker="Dana", participants=PARTICIPANTS).text == ""
