@@ -36,3 +36,5 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
 include = ["packages/engine/src"]
 typeCheckingMode = "strict"
 pythonVersion = "3.13"
+venvPath = "."
+venv = ".venv"
