@@ -1,0 +1,145 @@
+"""Extracts structured outcomes from a finished transcript."""
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from pydantic import BaseModel
+
+from convosim.conversation.prompts import SYSTEM_SPEAKER, build_judge_messages
+from convosim.models import OutcomeSpec, RunAnalysis, Scenario, Turn, TurningPoint, Usage
+from convosim.outcomes import OutcomeValidationError, OutcomeValue, validate_outcome_values
+from convosim.providers.base import ChatMessage, Provider
+
+MAX_OBJECTIONS = 5
+
+_JSON_TYPES = {"boolean": "boolean", "number": "number", "category": "string", "text": "string"}
+
+
+class _Reply(BaseModel):
+    outcomes: dict[str, object]
+    turning_point: TurningPoint | None
+    objections: list[str]
+
+
+class JudgeFailed(RuntimeError):
+    """Raised when the judge never produced a valid reply. Carries the usage spent."""
+
+    def __init__(self, message: str, usage: Usage) -> None:
+        super().__init__(message)
+        self.usage = usage
+
+
+@dataclass
+class JudgeResult:
+    outcome_values: dict[str, OutcomeValue]
+    analysis: RunAnalysis
+    usage: Usage
+
+
+def judge_schema(scenario: Scenario) -> dict[str, Any]:
+    """Builds the JSON Schema that constrains the judge's reply."""
+    names = [outcome.name for outcome in scenario.outcomes]
+    return {
+        "type": "object",
+        "properties": {
+            "outcomes": {
+                "type": "object",
+                "properties": {o.name: _outcome_schema(o) for o in scenario.outcomes},
+                "required": names,
+                "additionalProperties": False,
+            },
+            "turning_point": {
+                "type": ["object", "null"],
+                "properties": {
+                    "turn_index": {"type": "integer"},
+                    "reason": {"type": "string"},
+                },
+                "required": ["turn_index", "reason"],
+                "additionalProperties": False,
+            },
+            "objections": {
+                "type": "array",
+                "items": {"type": "string"},
+                "maxItems": MAX_OBJECTIONS,
+            },
+        },
+        "required": ["outcomes", "turning_point", "objections"],
+        "additionalProperties": False,
+    }
+
+
+def _outcome_schema(spec: OutcomeSpec) -> dict[str, Any]:
+    schema: dict[str, Any] = {
+        "type": [_JSON_TYPES[spec.type], "null"],
+        "description": spec.description,
+    }
+    if spec.type == "category":
+        schema["enum"] = [*(spec.categories or []), None]
+    return schema
+
+
+async def judge_run(
+    scenario: Scenario,
+    turns: Sequence[Turn],
+    provider: Provider,
+    *,
+    model: str | None = None,
+    max_repairs: int = 2,
+    before_call: Callable[[], None] | None = None,
+) -> JudgeResult:
+    """Asks the judge for the run's outcomes, retrying with the error on invalid output.
+
+    Makes at most `1 + max_repairs` calls at temperature 0. Raises `JudgeFailed`
+    when none of them yields a valid reply.
+    """
+    schema = judge_schema(scenario)
+    messages = build_judge_messages(scenario, turns)
+    usage = Usage()
+    error = "no attempt was made"
+    for _ in range(1 + max_repairs):
+        if before_call:
+            before_call()
+        completion = await provider.complete(
+            messages, model=model, temperature=0.0, json_schema=schema
+        )
+        usage += Usage(
+            calls=1, input_tokens=completion.input_tokens, output_tokens=completion.output_tokens
+        )
+        try:
+            values, analysis = _parse(scenario, turns, completion.text)
+        except (ValueError, OutcomeValidationError) as exc:
+            error = str(exc)
+            messages = [
+                *messages,
+                ChatMessage(role="assistant", content=completion.text),
+                ChatMessage(
+                    role="user",
+                    content=f"Your output was invalid: {error}. Return corrected JSON only.",
+                ),
+            ]
+            continue
+        return JudgeResult(outcome_values=values, analysis=analysis, usage=usage)
+    raise JudgeFailed(f"Judge gave no valid reply after {usage.calls} attempts: {error}", usage)
+
+
+def _parse(
+    scenario: Scenario, turns: Sequence[Turn], text: str
+) -> tuple[dict[str, OutcomeValue], RunAnalysis]:
+    """Parses one reply. Raises `ValueError` (including JSON errors) when it is unusable."""
+    reply = _Reply.model_validate_json(text)
+    values = validate_outcome_values(scenario.outcomes, reply.outcomes)
+    objections = (item.strip() for item in reply.objections)
+    analysis = RunAnalysis(
+        turning_point=_in_range(reply.turning_point, turns),
+        objections=[item for item in objections if item][:MAX_OBJECTIONS],
+    )
+    return values, analysis
+
+
+def _in_range(point: TurningPoint | None, turns: Sequence[Turn]) -> TurningPoint | None:
+    """Drops a turning point that does not refer to a spoken turn."""
+    spoken = sum(1 for turn in turns if turn.speaker != SYSTEM_SPEAKER)
+    if point is None or not 0 <= point.turn_index < spoken:
+        return None
+    return TurningPoint(turn_index=point.turn_index, reason=point.reason.strip())

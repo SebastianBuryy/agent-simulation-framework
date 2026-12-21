@@ -51,7 +51,10 @@ def _structured_reply(schema: dict[str, Any], seed: int) -> str:
     return json.dumps(
         {
             "outcomes": outcomes,
-            "turning_point": "The conversation shifted when both sides named their limits.",
+            "turning_point": {
+                "turn_index": 0,
+                "reason": "The conversation shifted when both sides named their limits.",
+            },
             "objections": ["Concern about timing"] if seed % 3 == 0 else [],
         }
     )
