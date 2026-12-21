@@ -28,6 +28,7 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         base_url="https://api.groq.com/openai/v1",
         api_key_env="GROQ_API_KEY",
         model="llama-3.1-8b-instant",
+        structured_output="json_object",
     ),
     "openrouter": ProviderConfig(
         name="openrouter",
@@ -35,6 +36,7 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         base_url="https://openrouter.ai/api/v1",
         api_key_env="OPENROUTER_API_KEY",
         model="meta-llama/llama-3.1-8b-instruct",
+        structured_output="json_object",
     ),
     "fake": FAKE_CONFIG,
 }

@@ -3,6 +3,7 @@ import json
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -67,6 +68,78 @@ async def test_json_schema_sent_as_response_format() -> None:
         "type": "json_schema",
         "json_schema": {"name": "output", "schema": schema},
     }
+
+
+async def test_json_object_mode_sends_schema_in_system_message() -> None:
+    schema = {"type": "object", "properties": {"a": {"type": "boolean"}}}
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=OK_BODY)
+
+    config = BUILTIN_PROVIDERS["ollama"].model_copy(update={"structured_output": "json_object"})
+    messages: list[ChatMessage] = [
+        {"role": "system", "content": "You are a judge."},
+        {"role": "user", "content": "hello"},
+    ]
+    await make_provider(handler, config).complete(messages, json_schema=schema)
+
+    body = seen[0]
+    assert body["response_format"] == {"type": "json_object"}
+    system = body["messages"][0]["content"]
+    assert system.startswith("You are a judge.")
+    assert json.dumps(schema, separators=(",", ":")) in system
+    assert body["messages"][1] == {"role": "user", "content": "hello"}
+
+
+async def test_json_object_mode_without_system_message_prepends_one() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=OK_BODY)
+
+    config = BUILTIN_PROVIDERS["groq"]
+    await make_provider(handler, config).complete(MESSAGES, json_schema={"type": "object"})
+
+    assert seen[0]["messages"][0]["role"] == "system"
+    assert seen[0]["messages"][1] == {"role": "user", "content": "hello"}
+
+
+async def test_json_object_mode_leaves_plain_requests_untouched() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=OK_BODY)
+
+    await make_provider(handler, BUILTIN_PROVIDERS["groq"]).complete(MESSAGES)
+
+    assert "response_format" not in seen[0]
+    assert seen[0]["messages"] == [{"role": "user", "content": "hello"}]
+
+
+def test_structured_output_defaults_and_override(tmp_path: Path) -> None:
+    configs = BUILTIN_PROVIDERS
+    assert configs["ollama"].structured_output == "json_schema"
+    assert configs["groq"].structured_output == "json_object"
+    assert configs["openrouter"].structured_output == "json_object"
+
+    path = tmp_path / "convosim.toml"
+    path.write_text('[providers.groq]\nstructured_output = "json_schema"\n', encoding="utf-8")
+    assert load_provider_configs(path)["groq"].structured_output == "json_schema"
+
+
+async def test_aclose_closes_the_http_client() -> None:
+    client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(200)))
+    provider = OpenAICompatProvider(BUILTIN_PROVIDERS["ollama"], http_client=client)
+    await provider.aclose()
+    assert client.is_closed
+
+
+async def test_fake_provider_aclose_is_a_no_op() -> None:
+    await FakeProvider().aclose()
 
 
 async def test_retries_429_then_succeeds() -> None:

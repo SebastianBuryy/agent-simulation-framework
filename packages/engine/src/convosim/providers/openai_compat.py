@@ -1,6 +1,7 @@
 """Provider for any OpenAI-compatible chat completions endpoint."""
 
 import asyncio
+import json
 import random
 from collections.abc import Sequence
 from typing import Any, cast
@@ -27,6 +28,20 @@ def _backoff_s(attempt: int) -> float:
     return min(_MAX_BACKOFF_S, 0.5 * 2**attempt) + random.uniform(0, 0.25)
 
 
+def _with_schema_instruction(
+    messages: list[dict[str, str]], json_schema: dict[str, Any]
+) -> list[dict[str, str]]:
+    """Describes the JSON shape in the system message, for servers without schema support."""
+    instruction = (
+        "Reply with a single JSON object that matches this JSON Schema: "
+        f"{json.dumps(json_schema, separators=(',', ':'))}"
+    )
+    if messages and messages[0]["role"] == "system":
+        first = {**messages[0], "content": f"{messages[0]['content']}\n\n{instruction}"}
+        return [first, *messages[1:]]
+    return [{"role": "system", "content": instruction}, *messages]
+
+
 class OpenAICompatProvider:
     def __init__(
         self,
@@ -46,6 +61,14 @@ class OpenAICompatProvider:
         )
         self._semaphore = asyncio.Semaphore(config.concurrency)
 
+    async def aclose(self) -> None:
+        await self._client.close()
+
+    def _response_format(self, json_schema: dict[str, Any]) -> dict[str, Any]:
+        if self.config.structured_output == "json_object":
+            return {"type": "json_object"}
+        return {"type": "json_schema", "json_schema": {"name": "output", "schema": json_schema}}
+
     async def complete(
         self,
         messages: Sequence[ChatMessage],
@@ -56,12 +79,11 @@ class OpenAICompatProvider:
     ) -> Completion:
         model_name = model or self.config.model
         response_format: Any = openai.NOT_GIVEN
-        if json_schema is not None:
-            response_format = {
-                "type": "json_schema",
-                "json_schema": {"name": "output", "schema": json_schema},
-            }
         payload: Any = [dict(message) for message in messages]
+        if json_schema is not None:
+            response_format = self._response_format(json_schema)
+            if self.config.structured_output == "json_object":
+                payload = _with_schema_instruction(payload, json_schema)
         async with self._semaphore:
             for attempt in range(_MAX_ATTEMPTS):
                 try:

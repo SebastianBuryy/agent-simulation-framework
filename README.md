@@ -107,6 +107,8 @@ output_usd_per_mtok = 0.18
 
 The price fields feed the estimated cost shown after a run and the `--max-cost` cap. They default to zero.
 
+`structured_output` controls how the judge asks for JSON. The default, `json_schema`, sends the full schema to the server. Servers that ignore or reject it can use `json_object`, which requests plain JSON mode and describes the shape in the system message instead. Groq and OpenRouter default to `json_object`, Ollama to `json_schema`.
+
 ## Development
 
 ```sh

@@ -91,6 +91,9 @@ class FakeProvider:
         self._responder = responder or default_fake_responder
         self.calls: list[tuple[list[ChatMessage], dict[str, Any] | None]] = []
 
+    async def aclose(self) -> None:
+        """Nothing to release."""
+
     async def complete(
         self,
         messages: Sequence[ChatMessage],

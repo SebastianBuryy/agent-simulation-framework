@@ -36,6 +36,7 @@ class ProviderConfig(BaseModel):
     input_usd_per_mtok: float = 0.0
     output_usd_per_mtok: float = 0.0
     timeout_s: float = 120.0
+    structured_output: Literal["json_schema", "json_object"] = "json_schema"
 
     @property
     def concurrency(self) -> int:
@@ -61,4 +62,8 @@ class Provider(Protocol):
         json_schema: dict[str, Any] | None = None,
     ) -> Completion:
         """Returns one completion. A non-None `json_schema` requests structured output."""
+        ...
+
+    async def aclose(self) -> None:
+        """Releases the provider's network resources."""
         ...
