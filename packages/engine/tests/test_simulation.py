@@ -1,0 +1,248 @@
+import json
+from collections import defaultdict
+from collections.abc import Sequence
+from typing import Any
+
+import pytest
+from convosim.models import Scenario
+from convosim.providers.base import ChatMessage, ProviderConfig, ProviderError
+from convosim.providers.fake import FAKE_CONFIG, FakeProvider, default_fake_responder
+from convosim.scenario_io import resolve_parameters
+from convosim.simulation import (
+    Budget,
+    BudgetExceeded,
+    RunFinished,
+    RunStarted,
+    SimulationEvent,
+    SimulationFinished,
+    TurnEvent,
+    default_budget,
+    run_simulation,
+)
+
+HOSTED_CONFIG = ProviderConfig(name="fake-hosted", kind="hosted", base_url="fake://", model="fake")
+
+
+@pytest.fixture
+def resolved(minimal_scenario: Scenario) -> Scenario:
+    return resolve_parameters(minimal_scenario, {})
+
+
+def judge_reply(**outcomes: Any) -> str:
+    return json.dumps(
+        {
+            "outcomes": {
+                "agreed": True,
+                "raise_percent": 12,
+                "deal_type": "raise",
+                "notes": "ok",
+                **outcomes,
+            },
+            "turning_point": None,
+            "objections": [],
+        }
+    )
+
+
+def single_strategy(scenario: Scenario) -> Scenario:
+    return scenario.model_copy(update={"strategies": scenario.strategies[:1]})
+
+
+async def test_runs_all_strategies(resolved: Scenario) -> None:
+    result = await run_simulation(resolved, FakeProvider(), runs_per_strategy=3, judge_model=None)
+
+    assert len(result.runs) == 6
+    assert len(result.report.strategies) == 2
+    assert all(run.status == "completed" for run in result.runs)
+    assert [run.id for run in result.runs[:3]] == ["direct-000", "direct-001", "direct-002"]
+    assert result.runs[3].id == "soft-000"
+
+
+@pytest.mark.parametrize("count", [0, 26])
+async def test_cap_enforced_local(resolved: Scenario, count: int) -> None:
+    with pytest.raises(ValueError, match="between 1 and 25 for local provider 'fake'"):
+        await run_simulation(resolved, FakeProvider(), runs_per_strategy=count)
+
+
+async def test_cap_hosted_allows_100(resolved: Scenario) -> None:
+    provider = FakeProvider(config=HOSTED_CONFIG)
+    result = await run_simulation(single_strategy(resolved), provider, runs_per_strategy=100)
+
+    assert len(result.runs) == 100
+    with pytest.raises(ValueError, match="between 1 and 100 for hosted provider"):
+        await run_simulation(resolved, provider, runs_per_strategy=101)
+
+
+async def test_budget_aborts_remaining(resolved: Scenario) -> None:
+    budget = Budget(max_calls=10)
+    result = await run_simulation(resolved, FakeProvider(), runs_per_strategy=3, budget=budget)
+
+    assert any(run.status == "aborted" for run in result.runs)
+    assert budget.calls <= 10
+    assert len(result.runs) == 6
+
+
+async def test_cost_cap_aborts(resolved: Scenario) -> None:
+    config = FAKE_CONFIG.model_copy(update={"input_usd_per_mtok": 1_000_000.0})
+    budget = Budget(max_calls=1_000, max_cost_usd=50.0)
+    result = await run_simulation(
+        resolved, FakeProvider(config=config), runs_per_strategy=3, budget=budget
+    )
+
+    assert any(run.status == "aborted" for run in result.runs)
+    assert budget.cost_usd >= 50.0
+
+
+async def test_provider_error_marks_failed(resolved: Scenario) -> None:
+    raised = False
+
+    def respond(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        nonlocal raised
+        if not raised:
+            raised = True
+            raise ProviderError("boom")
+        return default_fake_responder(messages, model, json_schema)
+
+    result = await run_simulation(resolved, FakeProvider(respond), runs_per_strategy=2)
+
+    failed = [run for run in result.runs if run.status == "failed"]
+    assert len(failed) == 1
+    assert failed[0].error == "boom"
+    assert sum(run.status == "completed" for run in result.runs) == 3
+
+
+async def test_unexpected_exception_marks_failed(resolved: Scenario) -> None:
+    def respond(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        raise KeyError("surprise")
+
+    result = await run_simulation(
+        single_strategy(resolved), FakeProvider(respond), runs_per_strategy=2
+    )
+
+    assert [run.status for run in result.runs] == ["failed", "failed"]
+    assert all(run.error for run in result.runs)
+
+
+async def test_empty_conversation_failed_without_judge(resolved: Scenario) -> None:
+    provider = FakeProvider(lambda messages, model, json_schema: "")
+    result = await run_simulation(single_strategy(resolved), provider, runs_per_strategy=2)
+
+    assert all(run.status == "failed" for run in result.runs)
+    assert all(run.error == "empty conversation" for run in result.runs)
+    assert all(schema is None for _, schema in provider.calls)
+
+
+async def test_judge_failure_marks_extraction_failed(resolved: Scenario) -> None:
+    def respond(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        if json_schema is not None:
+            return "not json"
+        return default_fake_responder(messages, model, json_schema)
+
+    result = await run_simulation(
+        single_strategy(resolved), FakeProvider(respond), runs_per_strategy=2
+    )
+
+    assert all(run.status == "extraction_failed" for run in result.runs)
+    assert all(run.error for run in result.runs)
+    assert all(run.turns for run in result.runs)
+    judge_calls = 3
+    assert all(run.usage.calls > judge_calls for run in result.runs)
+
+
+async def test_events_order_per_run(resolved: Scenario) -> None:
+    events: list[SimulationEvent] = []
+
+    async def collect(event: SimulationEvent) -> None:
+        events.append(event)
+
+    result = await run_simulation(resolved, FakeProvider(), runs_per_strategy=2, on_event=collect)
+
+    positions: dict[str, list[str]] = defaultdict(list)
+    for event in events:
+        if isinstance(event, RunStarted | TurnEvent):
+            positions[event.run_id].append(event.type)
+        elif isinstance(event, RunFinished):
+            positions[event.run.id].append(event.type)
+    assert len(positions) == len(result.runs)
+    for kinds in positions.values():
+        assert kinds[0] == "run_started"
+        assert kinds[-1] == "run_finished"
+        assert set(kinds[1:-1]) == {"turn"}
+    finished = [event for event in events if isinstance(event, SimulationFinished)]
+    assert len(finished) == 1
+    assert events[-1] is finished[0]
+
+
+async def test_success_computed_from_rule(resolved: Scenario) -> None:
+    def respond(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        if json_schema is not None:
+            return judge_reply()
+        return default_fake_responder(messages, model, json_schema)
+
+    result = await run_simulation(resolved, FakeProvider(respond), runs_per_strategy=2)
+    assert all(run.success is True for run in result.runs)
+
+    def stingy(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        if json_schema is not None:
+            return judge_reply(raise_percent=5)
+        return default_fake_responder(messages, model, json_schema)
+
+    result = await run_simulation(resolved, FakeProvider(stingy), runs_per_strategy=2)
+    assert all(run.success is False for run in result.runs)
+
+
+async def test_seeds_unique_and_deterministic(resolved: Scenario) -> None:
+    first = await run_simulation(resolved, FakeProvider(), runs_per_strategy=3, base_seed=7)
+    second = await run_simulation(resolved, FakeProvider(), runs_per_strategy=3, base_seed=7)
+
+    assert [run.seed for run in first.runs] == [7, 8, 9, 10, 11, 12]
+    assert [run.turns for run in first.runs] == [run.turns for run in second.runs]
+
+
+async def test_cost_is_computed_from_provider_pricing(resolved: Scenario) -> None:
+    config = FAKE_CONFIG.model_copy(update={"input_usd_per_mtok": 1.0, "output_usd_per_mtok": 2.0})
+    budget = Budget(max_calls=1_000)
+    result = await run_simulation(
+        single_strategy(resolved),
+        FakeProvider(config=config),
+        runs_per_strategy=2,
+        budget=budget,
+    )
+
+    for run in result.runs:
+        expected = config.cost(run.usage.input_tokens, run.usage.output_tokens)
+        assert run.usage.cost_usd == pytest.approx(expected)
+        assert run.usage.cost_usd > 0
+    assert budget.cost_usd == pytest.approx(sum(run.usage.cost_usd for run in result.runs))
+
+
+def test_budget_limits() -> None:
+    budget = Budget(max_calls=2)
+    budget.charge_call()
+    budget.charge_call()
+    with pytest.raises(BudgetExceeded):
+        budget.charge_call()
+    assert budget.calls == 2
+
+    capped = Budget(max_calls=10, max_cost_usd=1.0)
+    capped.add_cost(1.0)
+    with pytest.raises(BudgetExceeded):
+        capped.charge_call()
+
+
+def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
+    budget = default_budget(resolved, total_runs=4)
+    for _ in range(4 * (resolved.limits.max_turns + 3)):
+        budget.charge_call()
+    with pytest.raises(BudgetExceeded):
+        budget.charge_call()

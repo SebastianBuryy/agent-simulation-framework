@@ -1,0 +1,243 @@
+"""Runs every strategy of a scenario many times and reports the odds."""
+
+import asyncio
+import re
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from typing import Literal
+
+from pydantic import BaseModel
+
+from convosim.analysis.judge import JudgeFailed, judge_run
+from convosim.analysis.report import Report, build_report
+from convosim.conversation.loop import run_conversation
+from convosim.conversation.prompts import SYSTEM_SPEAKER
+from convosim.models import Run, Scenario, Strategy, Turn, Usage
+from convosim.providers.base import Provider, ProviderError
+from convosim.rules import evaluate_rule
+
+RUN_CAPS: dict[str, int] = {"local": 25, "hosted": 100}
+DEFAULT_RUNS_PER_STRATEGY = 10
+
+_JUDGE_CALLS_PER_RUN = 3
+_NON_SLUG = re.compile(r"[^a-z0-9]+")
+
+
+class BudgetExceeded(RuntimeError):
+    """Raised when a simulation has used up its call or cost allowance."""
+
+
+class Budget:
+    """Shared call and cost allowance for one simulation.
+
+    Methods are synchronous, so each check-and-increment is atomic under asyncio.
+    """
+
+    def __init__(self, *, max_calls: int, max_cost_usd: float | None = None) -> None:
+        self._max_calls = max_calls
+        self._max_cost_usd = max_cost_usd
+        self._calls = 0
+        self._cost_usd = 0.0
+
+    @property
+    def calls(self) -> int:
+        return self._calls
+
+    @property
+    def cost_usd(self) -> float:
+        return self._cost_usd
+
+    def charge_call(self) -> None:
+        """Reserves one provider call, or raises `BudgetExceeded` if none is left."""
+        if self._calls >= self._max_calls:
+            raise BudgetExceeded(f"call budget of {self._max_calls} exhausted")
+        if self._max_cost_usd is not None and self._cost_usd >= self._max_cost_usd:
+            raise BudgetExceeded(f"cost budget of ${self._max_cost_usd:.2f} exhausted")
+        self._calls += 1
+
+    def add_cost(self, usd: float) -> None:
+        self._cost_usd += usd
+
+
+def default_budget(scenario: Scenario, total_runs: int) -> Budget:
+    """A call allowance that fits every run's longest conversation plus its judge calls."""
+    return Budget(max_calls=total_runs * (scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN))
+
+
+class RunStarted(BaseModel):
+    type: Literal["run_started"] = "run_started"
+    run_id: str
+    strategy: str
+
+
+class TurnEvent(BaseModel):
+    type: Literal["turn"] = "turn"
+    run_id: str
+    turn: Turn
+
+
+class RunFinished(BaseModel):
+    type: Literal["run_finished"] = "run_finished"
+    run: Run
+
+
+class SimulationFinished(BaseModel):
+    type: Literal["simulation_finished"] = "simulation_finished"
+    report: Report
+
+
+SimulationEvent = RunStarted | TurnEvent | RunFinished | SimulationFinished
+EventHandler = Callable[[SimulationEvent], Awaitable[None]]
+
+
+@dataclass
+class SimulationResult:
+    runs: list[Run]
+    report: Report
+
+
+@dataclass(frozen=True)
+class _RunPlan:
+    id: str
+    strategy: Strategy
+    seed: int
+
+
+async def run_simulation(
+    scenario: Scenario,
+    provider: Provider,
+    *,
+    runs_per_strategy: int = DEFAULT_RUNS_PER_STRATEGY,
+    judge_model: str | None = None,
+    base_seed: int = 0,
+    budget: Budget | None = None,
+    on_event: EventHandler | None = None,
+) -> SimulationResult:
+    """Simulates `runs_per_strategy` conversations for each strategy, concurrently.
+
+    A run that fails, runs out of budget or cannot be judged is recorded with the
+    matching status and never stops the others. Events are awaited in order
+    within a run. Raises `ValueError` when `runs_per_strategy` is outside the
+    provider's cap.
+    """
+    _validate_run_count(provider, runs_per_strategy)
+    plans = _plan_runs(scenario, runs_per_strategy, base_seed)
+    simulation = _Simulation(
+        scenario,
+        provider,
+        judge_model,
+        budget or default_budget(scenario, len(plans)),
+        on_event,
+    )
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(simulation.execute(plan)) for plan in plans]
+    runs = [task.result() for task in tasks]
+    report = build_report(scenario, runs)
+    await simulation.emit(SimulationFinished(report=report))
+    return SimulationResult(runs=runs, report=report)
+
+
+def _validate_run_count(provider: Provider, runs_per_strategy: int) -> None:
+    config = provider.config
+    cap = RUN_CAPS[config.kind]
+    if not 1 <= runs_per_strategy <= cap:
+        raise ValueError(
+            f"runs_per_strategy must be between 1 and {cap} "
+            f"for {config.kind} provider '{config.name}'"
+        )
+
+
+def _plan_runs(scenario: Scenario, runs_per_strategy: int, base_seed: int) -> list[_RunPlan]:
+    plans: list[_RunPlan] = []
+    for strategy in scenario.strategies:
+        slug = _NON_SLUG.sub("-", strategy.name.lower()).strip("-")
+        for index in range(runs_per_strategy):
+            plans.append(_RunPlan(f"{slug}-{index:03d}", strategy, base_seed + len(plans)))
+    return plans
+
+
+class _Simulation:
+    def __init__(
+        self,
+        scenario: Scenario,
+        provider: Provider,
+        judge_model: str | None,
+        budget: Budget,
+        on_event: EventHandler | None,
+    ) -> None:
+        self._scenario = scenario
+        self._provider = provider
+        self._judge_model = judge_model
+        self._budget = budget
+        self._on_event = on_event
+
+    async def emit(self, event: SimulationEvent) -> None:
+        if self._on_event:
+            await self._on_event(event)
+
+    async def execute(self, plan: _RunPlan) -> Run:
+        """Plays one run to a terminal status, emitting its events."""
+        started = time.perf_counter()
+        await self.emit(RunStarted(run_id=plan.id, strategy=plan.strategy.name))
+        run = Run(id=plan.id, strategy=plan.strategy.name, seed=plan.seed, status="failed")
+        try:
+            await self._play(plan, run)
+        except BudgetExceeded as exc:
+            _finish(run, "aborted", str(exc))
+        except JudgeFailed as exc:
+            self._charge(run, exc.usage)
+            _finish(run, "extraction_failed", str(exc))
+        except ProviderError as exc:
+            _finish(run, "failed", str(exc))
+        except Exception as exc:
+            _finish(run, "failed", str(exc) or type(exc).__name__)
+        run.duration_s = time.perf_counter() - started
+        await self.emit(RunFinished(run=run))
+        return run
+
+    async def _play(self, plan: _RunPlan, run: Run) -> None:
+        async def on_turn(turn: Turn) -> None:
+            run.turns.append(turn)
+            await self.emit(TurnEvent(run_id=plan.id, turn=turn))
+
+        conversation = await run_conversation(
+            self._scenario,
+            plan.strategy,
+            self._provider,
+            seed=plan.seed,
+            on_turn=on_turn,
+            before_call=self._budget.charge_call,
+        )
+        run.turns = conversation.turns
+        self._charge(run, conversation.usage)
+        if all(turn.speaker == SYSTEM_SPEAKER for turn in conversation.turns):
+            _finish(run, "failed", "empty conversation")
+            return
+        judged = await judge_run(
+            self._scenario,
+            conversation.turns,
+            self._provider,
+            model=self._judge_model,
+            before_call=self._budget.charge_call,
+        )
+        self._charge(run, judged.usage)
+        run.outcome_values = judged.outcome_values
+        run.analysis = judged.analysis
+        run.success = evaluate_rule(
+            self._scenario.success_rule, judged.outcome_values, self._scenario.parameter_values
+        )
+        run.status = "completed"
+
+    def _charge(self, run: Run, usage: Usage) -> None:
+        """Prices `usage` with the provider's rates and books it to the run and budget."""
+        cost = self._provider.config.cost(usage.input_tokens, usage.output_tokens)
+        run.usage += usage.model_copy(update={"cost_usd": cost})
+        self._budget.add_cost(cost)
+
+
+def _finish(
+    run: Run, status: Literal["failed", "extraction_failed", "aborted"], error: str
+) -> None:
+    run.status = status
+    run.error = error
