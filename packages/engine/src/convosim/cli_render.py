@@ -1,0 +1,71 @@
+"""Pure helpers that turn reports and configurations into Rich renderables."""
+
+from collections.abc import Iterable
+
+from rich.table import Table
+
+from convosim.analysis.report import Report, StrategyReport
+from convosim.models import Usage
+from convosim.providers.base import ProviderConfig
+
+_NOT_AVAILABLE = "n/a"
+
+
+def render_report(report: Report) -> Table:
+    """One row per strategy, with a median column for every numeric outcome."""
+    outcomes = _numeric_outcomes(report.strategies)
+    table = Table(title=report.scenario_title, title_justify="left")
+    table.add_column("Strategy", style="bold")
+    table.add_column("Success rate", justify="right")
+    table.add_column("Scored", justify="right")
+    for name in outcomes:
+        table.add_column(f"Median {name}", justify="right", overflow="fold")
+    table.add_column("Top objection")
+    for strategy in report.strategies:
+        medians = [_median(strategy, name) for name in outcomes]
+        table.add_row(
+            strategy.strategy,
+            _success_rate(strategy),
+            f"{strategy.runs_scored}/{strategy.runs_total}",
+            *medians,
+            strategy.top_objections[0][0] if strategy.top_objections else "-",
+        )
+    return table
+
+
+def render_usage(usage: Usage) -> str:
+    return (
+        f"{usage.calls:,} calls \u00b7 {usage.input_tokens:,} in / "
+        f"{usage.output_tokens:,} out tokens \u00b7 est. ${usage.cost_usd:.4f}"
+    )
+
+
+def render_providers(configs: Iterable[ProviderConfig]) -> Table:
+    table = Table()
+    for column in ("Name", "Kind", "Base URL", "Model", "Concurrency"):
+        table.add_column(column)
+    for config in configs:
+        table.add_row(
+            config.name, config.kind, config.base_url, config.model, str(config.concurrency)
+        )
+    return table
+
+
+def _numeric_outcomes(strategies: Iterable[StrategyReport]) -> list[str]:
+    names = {name: None for strategy in strategies for name in strategy.numeric}
+    return list(names)
+
+
+def _success_rate(strategy: StrategyReport) -> str:
+    if strategy.success_rate is None:
+        return _NOT_AVAILABLE
+    low, high = strategy.interval
+    return f"{strategy.success_rate * 100:.0f}% ({low * 100:.0f}\u2013{high * 100:.0f}%)"
+
+
+def _median(strategy: StrategyReport, outcome: str) -> str:
+    summary = strategy.numeric.get(outcome)
+    if summary is None:
+        return _NOT_AVAILABLE
+    median = summary.median
+    return f"{median:,.0f}" if median.is_integer() else f"{median:,.2f}"

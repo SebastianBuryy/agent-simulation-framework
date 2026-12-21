@@ -1,0 +1,217 @@
+"""Command line interface: `convosim run`, `templates` and `providers`."""
+
+import asyncio
+import json
+from collections.abc import Generator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Annotated
+
+import typer
+from rich.console import Console
+from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
+
+from convosim.cli_render import render_providers, render_report, render_usage
+from convosim.models import Scenario
+from convosim.providers.base import Provider, ProviderConfig, ProviderError
+from convosim.providers.registry import create_provider, load_provider_configs
+from convosim.scenario_io import (
+    ParamValue,
+    ScenarioError,
+    load_scenario,
+    parse_param_value,
+    resolve_parameters,
+    scenario_to_yaml,
+)
+from convosim.simulation import (
+    DEFAULT_RUNS_PER_STRATEGY,
+    Budget,
+    RunFinished,
+    SimulationEvent,
+    SimulationResult,
+    default_budget,
+    run_simulation,
+)
+from convosim.templates import list_templates, load_template
+
+EXIT_USAGE = 2
+CHECK_PROMPT = "Reply with OK."
+
+app = typer.Typer(
+    name="convosim",
+    help="Run a conversation many times before you have it once.",
+    no_args_is_help=True,
+    add_completion=False,
+)
+templates_app = typer.Typer(help="Bundled scenario templates.", no_args_is_help=True)
+providers_app = typer.Typer(help="Model providers.", no_args_is_help=True)
+app.add_typer(templates_app, name="templates")
+app.add_typer(providers_app, name="providers")
+
+_out = Console()
+_err = Console(stderr=True)
+
+ConfigOption = Annotated[Path | None, typer.Option("--config", help="Provider config file (TOML).")]
+
+
+@contextmanager
+def _reported_errors() -> Generator[None]:
+    """Shows expected failures as one line and exits with the usage code."""
+    try:
+        yield
+    except (ScenarioError, ProviderError, ValueError) as error:
+        _err.print(f"[red]Error: {error}[/red]", markup=True, highlight=False, soft_wrap=True)
+        raise typer.Exit(EXIT_USAGE) from error
+
+
+@app.command()
+def run(
+    scenario_path: Annotated[
+        Path | None, typer.Argument(help="Scenario YAML file. Omit when using --template.")
+    ] = None,
+    template: Annotated[str | None, typer.Option(help="Bundled template id.")] = None,
+    runs: Annotated[
+        int, typer.Option(help="Conversations to simulate per strategy.")
+    ] = DEFAULT_RUNS_PER_STRATEGY,
+    provider: Annotated[str, typer.Option(help="Provider name.")] = "ollama",
+    model: Annotated[str | None, typer.Option(help="Override the provider's model.")] = None,
+    judge_model: Annotated[
+        str | None, typer.Option(help="Model used to judge finished conversations.")
+    ] = None,
+    param: Annotated[
+        list[str] | None, typer.Option(help="Parameter override as key=value. Repeatable.")
+    ] = None,
+    seed: Annotated[int, typer.Option(help="Base seed for reproducible runs.")] = 0,
+    max_cost: Annotated[
+        float | None, typer.Option(help="Stop making calls after this estimated cost in USD.")
+    ] = None,
+    out: Annotated[Path | None, typer.Option(help="Write the report and runs as JSON.")] = None,
+    config: ConfigOption = None,
+) -> None:
+    """Simulates every strategy of a scenario and reports the odds."""
+    with _reported_errors():
+        scenario = _load_source(scenario_path, template)
+        scenario = resolve_parameters(scenario, _parse_params(scenario, param or []))
+        active = _create_provider(provider, model, config)
+        if active.config.kind == "local":
+            asyncio.run(_check(active))
+        budget = default_budget(scenario, runs * len(scenario.strategies), max_cost_usd=max_cost)
+        result = asyncio.run(_simulate(scenario, active, runs, judge_model, seed, budget=budget))
+    _out.print(render_report(result.report))
+    if result.report.comparison_note:
+        _out.print(f"\n{result.report.comparison_note}")
+    _out.print(f"[dim]{result.report.disclaimer}[/dim]")
+    _out.print(f"[dim]{render_usage(result.report.usage)}[/dim]")
+    if out is not None:
+        payload = {
+            "report": result.report.model_dump(mode="json"),
+            "runs": [r.model_dump(mode="json") for r in result.runs],
+        }
+        out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        _out.print(f"Wrote {out}")
+
+
+@templates_app.command("list")
+def templates_list() -> None:
+    """Lists the bundled templates."""
+    for info in list_templates():
+        _out.print(f"[bold]{info.id}[/bold]  {info.title}", highlight=False)
+
+
+@templates_app.command("show")
+def templates_show(template_id: Annotated[str, typer.Argument(help="Template id.")]) -> None:
+    """Prints a template as YAML, ready to copy and edit."""
+    with _reported_errors():
+        text = scenario_to_yaml(load_template(template_id))
+    typer.echo(text, nl=False)
+
+
+@providers_app.command("list")
+def providers_list(config: ConfigOption = None) -> None:
+    """Lists the configured providers."""
+    with _reported_errors():
+        configs = load_provider_configs(config)
+    _out.print(render_providers(configs.values()))
+
+
+@providers_app.command("check")
+def providers_check(
+    name: Annotated[str, typer.Argument(help="Provider name.")] = "ollama",
+    config: ConfigOption = None,
+) -> None:
+    """Sends one tiny completion to confirm the provider is reachable."""
+    with _reported_errors():
+        active = _create_provider(name, None, config)
+        asyncio.run(_check(active))
+    _out.print(f"[green]ok[/green] {name} ({active.config.model})")
+
+
+def _load_source(path: Path | None, template: str | None) -> Scenario:
+    if path is not None and template is None:
+        return load_scenario(path)
+    if template is not None and path is None:
+        return load_template(template)
+    raise ScenarioError("provide exactly one of SCENARIO_PATH or --template")
+
+
+def _parse_params(scenario: Scenario, pairs: list[str]) -> dict[str, ParamValue]:
+    declared = {p.name: p for p in scenario.parameters}
+    values: dict[str, ParamValue] = {}
+    for pair in pairs:
+        key, separator, raw = pair.partition("=")
+        if not separator or not key:
+            raise ScenarioError(f"parameter '{pair}' must be written as key=value")
+        if key not in declared:
+            raise ScenarioError(f"unknown parameter '{key}'")
+        values[key] = parse_param_value(declared[key], raw)
+    return values
+
+
+def _create_provider(name: str, model: str | None, config_path: Path | None) -> Provider:
+    configs = load_provider_configs(config_path)
+    if name not in configs:
+        raise ProviderError(f"unknown provider '{name}'. Available: {', '.join(sorted(configs))}")
+    selected: ProviderConfig = configs[name]
+    if model is not None:
+        selected = selected.model_copy(update={"model": model})
+    return create_provider(selected)
+
+
+async def _check(provider: Provider) -> None:
+    await provider.complete([{"role": "user", "content": CHECK_PROMPT}])
+
+
+async def _simulate(
+    scenario: Scenario,
+    provider: Provider,
+    runs: int,
+    judge_model: str | None,
+    seed: int,
+    *,
+    budget: Budget,
+) -> SimulationResult:
+    columns = (
+        TextColumn("{task.description}"),
+        BarColumn(),
+        MofNCompleteColumn(),
+        TimeElapsedColumn(),
+    )
+    with Progress(*columns, console=_out, transient=True) as progress:
+        tasks = {
+            strategy.name: progress.add_task(strategy.name, total=runs)
+            for strategy in scenario.strategies
+        }
+
+        async def on_event(event: SimulationEvent) -> None:
+            if isinstance(event, RunFinished):
+                progress.advance(tasks[event.run.strategy])
+
+        return await run_simulation(
+            scenario,
+            provider,
+            runs_per_strategy=runs,
+            judge_model=judge_model,
+            base_seed=seed,
+            budget=budget,
+            on_event=on_event,
+        )
