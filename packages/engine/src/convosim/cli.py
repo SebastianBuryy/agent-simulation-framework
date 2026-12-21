@@ -9,6 +9,7 @@ from typing import Annotated
 
 import typer
 from rich.console import Console
+from rich.markup import escape
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
 from convosim.cli_render import render_providers, render_report, render_usage
@@ -60,7 +61,7 @@ def _reported_errors() -> Generator[None]:
     try:
         yield
     except (ScenarioError, ProviderError, ValueError) as error:
-        _err.print(f"[red]Error: {error}[/red]", markup=True, highlight=False, soft_wrap=True)
+        _err.print(f"Error: {escape(str(error))}", style="red", highlight=False, soft_wrap=True)
         raise typer.Exit(EXIT_USAGE) from error
 
 
@@ -93,10 +94,8 @@ def run(
         scenario = _load_source(scenario_path, template)
         scenario = resolve_parameters(scenario, _parse_params(scenario, param or []))
         active = _create_provider(provider, model, config)
-        if active.config.kind == "local":
-            asyncio.run(_check(active))
         budget = default_budget(scenario, runs * len(scenario.strategies), max_cost_usd=max_cost)
-        result = asyncio.run(_simulate(scenario, active, runs, judge_model, seed, budget=budget))
+        result = asyncio.run(_check_and_simulate(scenario, active, runs, judge_model, seed, budget))
     _out.print(render_report(result.report))
     if result.report.comparison_note:
         _out.print(f"\n{result.report.comparison_note}")
@@ -108,7 +107,7 @@ def run(
             "runs": [r.model_dump(mode="json") for r in result.runs],
         }
         out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        _out.print(f"Wrote {out}")
+        _out.print(f"Wrote {escape(str(out))}")
 
 
 @templates_app.command("list")
@@ -181,13 +180,26 @@ async def _check(provider: Provider) -> None:
     await provider.complete([{"role": "user", "content": CHECK_PROMPT}])
 
 
+async def _check_and_simulate(
+    scenario: Scenario,
+    provider: Provider,
+    runs: int,
+    judge_model: str | None,
+    seed: int,
+    budget: Budget,
+) -> SimulationResult:
+    """Runs on one event loop so the provider's connection pool is never reused across loops."""
+    if provider.config.kind == "local":
+        await _check(provider)
+    return await _simulate(scenario, provider, runs, judge_model, seed, budget)
+
+
 async def _simulate(
     scenario: Scenario,
     provider: Provider,
     runs: int,
     judge_model: str | None,
     seed: int,
-    *,
     budget: Budget,
 ) -> SimulationResult:
     columns = (

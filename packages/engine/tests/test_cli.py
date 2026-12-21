@@ -1,5 +1,6 @@
+import asyncio
 import json
-from collections.abc import Sequence
+from collections.abc import Coroutine, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,27 @@ def test_unknown_param_exit_2() -> None:
     assert result.exit_code == 2
     assert "bogus" in result.output
     assert "Traceback" not in result.output
+
+
+def test_bracketed_error_text_is_not_parsed_as_markup() -> None:
+    result = runner.invoke(cli.app, [*FAKE_RUN, "--param", "[/x]=1"])
+    assert result.exit_code == 2
+    assert "[/x]" in result.output
+    assert "Traceback" not in result.output
+
+
+def test_run_uses_a_single_event_loop(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[int] = []
+    real_run = asyncio.run
+
+    def counting_run(coro: Coroutine[Any, Any, Any]) -> Any:
+        calls.append(1)
+        return real_run(coro)
+
+    monkeypatch.setattr(cli.asyncio, "run", counting_run)
+    result = runner.invoke(cli.app, [*FAKE_RUN, "--runs", "1"])
+    assert result.exit_code == 0, result.output
+    assert len(calls) == 1
 
 
 def test_malformed_param_exit_2() -> None:
@@ -192,6 +214,7 @@ def test_render_report_formats_cells() -> None:
     assert "70% (40\u201389%)" in text
     assert "9/10" in text
     assert "88,000" in text
+    assert "Salary (median)" in text
     assert "Budget is fixed" in text
 
 

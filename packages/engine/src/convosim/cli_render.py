@@ -15,11 +15,11 @@ def render_report(report: Report) -> Table:
     """One row per strategy, with a median column for every numeric outcome."""
     outcomes = _numeric_outcomes(report.strategies)
     table = Table(title=report.scenario_title, title_justify="left")
-    table.add_column("Strategy", style="bold")
-    table.add_column("Success rate", justify="right")
+    table.add_column("Strategy", style="bold", no_wrap=True)
+    table.add_column("Success rate", justify="right", no_wrap=True)
     table.add_column("Scored", justify="right")
     for name in outcomes:
-        table.add_column(f"Median {name}", justify="right", overflow="fold")
+        table.add_column(f"{_humanise(name)} (median)", justify="right", overflow="fold")
     table.add_column("Top objection")
     for strategy in report.strategies:
         medians = [_median(strategy, name) for name in outcomes]
@@ -69,3 +69,7 @@ def _median(strategy: StrategyReport, outcome: str) -> str:
         return _NOT_AVAILABLE
     median = summary.median
     return f"{median:,.0f}" if median.is_integer() else f"{median:,.2f}"
+
+
+def _humanise(name: str) -> str:
+    return name.replace("_", " ").capitalize()
