@@ -1,5 +1,6 @@
 """Loading, saving and parameterising scenario files."""
 
+import math
 import re
 from collections.abc import Mapping
 from pathlib import Path
@@ -113,6 +114,8 @@ def _check_value(p: Parameter, value: ParamValue) -> ParamValue:
         if isinstance(value, str):
             raise ScenarioError(f"parameter '{p.name}' expects a number, got '{value}'")
         number = float(value)
+        if not math.isfinite(number):
+            raise ScenarioError(f"parameter '{p.name}' must be a finite number, got '{value}'")
         if p.min is not None and number < p.min:
             raise ScenarioError(f"parameter '{p.name}' must be at least {p.min:g}, got {number:g}")
         if p.max is not None and number > p.max:

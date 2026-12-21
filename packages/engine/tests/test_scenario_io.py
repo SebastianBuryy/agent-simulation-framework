@@ -104,3 +104,10 @@ def test_parse_param_value_choice() -> None:
     assert parse_param_value(param, "firm") == "Firm"
     with pytest.raises(ScenarioError, match="Kind, Firm"):
         parse_param_value(param, "rude")
+
+
+@pytest.mark.parametrize("raw", ["nan", "inf", "-inf", "Infinity"])
+def test_parse_param_value_rejects_non_finite(raw: str) -> None:
+    param = Parameter(name="current_salary", label="Salary", type="number", default=0)
+    with pytest.raises(ScenarioError, match=r"current_salary.*finite"):
+        parse_param_value(param, raw)
