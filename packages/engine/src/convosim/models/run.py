@@ -1,0 +1,54 @@
+"""Records produced by a single simulated conversation."""
+
+from typing import Literal, Self
+
+from pydantic import BaseModel
+
+RunStatus = Literal["completed", "extraction_failed", "failed", "aborted"]
+
+
+class Turn(BaseModel):
+    """One utterance. System notes share the index of the next spoken turn."""
+
+    index: int
+    speaker: str
+    text: str
+
+
+class Usage(BaseModel):
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+
+    def __add__(self, other: Self) -> Self:
+        return type(self)(
+            calls=self.calls + other.calls,
+            input_tokens=self.input_tokens + other.input_tokens,
+            output_tokens=self.output_tokens + other.output_tokens,
+            cost_usd=self.cost_usd + other.cost_usd,
+        )
+
+
+class TurningPoint(BaseModel):
+    turn_index: int
+    reason: str
+
+
+class RunAnalysis(BaseModel):
+    turning_point: TurningPoint | None
+    objections: list[str]
+
+
+class Run(BaseModel):
+    id: str
+    strategy: str
+    seed: int
+    status: RunStatus
+    turns: list[Turn] = []
+    outcome_values: dict[str, bool | float | str | None] = {}
+    success: bool | None = None
+    analysis: RunAnalysis | None = None
+    usage: Usage = Usage()
+    error: str | None = None
+    duration_s: float = 0.0
