@@ -1,0 +1,12 @@
+node_modules
+.venv
+.DS_Store
+# Python environments and caches
+venv/
+plswork/
+__pycache__/
+*.pyc
+
+# Local secrets and archives
+.env
+multi-agent-simulation-main.zip
