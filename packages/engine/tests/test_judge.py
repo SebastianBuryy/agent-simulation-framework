@@ -134,19 +134,6 @@ async def test_objections_trimmed_and_capped(minimal_scenario: Scenario) -> None
     assert result.analysis.objections == [f"objection {n}" for n in range(5)]
 
 
-async def test_before_call_runs_per_attempt(minimal_scenario: Scenario) -> None:
-    provider = FakeProvider(sequence("nope", reply()))
-    count = 0
-
-    def tick() -> None:
-        nonlocal count
-        count += 1
-
-    await judge_run(minimal_scenario, TURNS, provider, before_call=tick)
-
-    assert count == 2
-
-
 def test_schema_shape(minimal_scenario: Scenario) -> None:
     schema = judge_schema(minimal_scenario)
 

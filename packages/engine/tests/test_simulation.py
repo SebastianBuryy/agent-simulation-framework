@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
-from convosim.models import Scenario
+from convosim.models import Scenario, Strategy
 from convosim.providers.base import ChatMessage, ProviderConfig, ProviderError
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider, default_fake_responder
 from convosim.scenario_io import resolve_parameters
@@ -17,6 +17,7 @@ from convosim.simulation import (
     SimulationEvent,
     SimulationFinished,
     TurnEvent,
+    _plan_runs,
     default_budget,
     run_simulation,
 )
@@ -272,3 +273,92 @@ async def test_raising_handler_does_not_affect_runs(
     messages = [record.getMessage() for record in caplog.records]
     assert any("simulation_finished" in message for message in messages)
     assert any("run_started" in message for message in messages)
+
+
+async def test_aborted_run_keeps_the_usage_of_its_completed_calls(resolved: Scenario) -> None:
+    budget = Budget(max_calls=2)
+    result = await run_simulation(
+        single_strategy(resolved), FakeProvider(), runs_per_strategy=1, budget=budget
+    )
+
+    (run,) = result.runs
+    assert run.status == "aborted"
+    assert run.usage.calls == 2
+    assert run.usage.input_tokens > 0
+
+
+async def test_cost_cap_stops_new_calls_within_a_conversation(resolved: Scenario) -> None:
+    config = FAKE_CONFIG.model_copy(update={"input_usd_per_mtok": 1_000_000.0})
+    budget = Budget(max_calls=1_000, max_cost_usd=1.0)
+    result = await run_simulation(
+        single_strategy(resolved),
+        FakeProvider(config=config),
+        runs_per_strategy=1,
+        budget=budget,
+    )
+
+    (run,) = result.runs
+    assert run.status == "aborted"
+    assert run.usage.calls == 1
+    assert run.usage.cost_usd == pytest.approx(budget.cost_usd)
+
+
+async def test_failed_judge_usage_is_counted_once(resolved: Scenario) -> None:
+    def respond(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        return "not json" if json_schema is not None else "Fine. [END]"
+
+    provider = FakeProvider(respond)
+    result = await run_simulation(
+        single_strategy(resolved), provider, runs_per_strategy=1, budget=Budget(max_calls=100)
+    )
+
+    (run,) = result.runs
+    assert run.status == "extraction_failed"
+    assert run.usage.calls == len(provider.calls)
+
+
+async def test_unresolved_parameters_are_rejected(minimal_scenario: Scenario) -> None:
+    with pytest.raises(ValueError, match="must be resolved with resolve_parameters"):
+        await run_simulation(minimal_scenario, FakeProvider(), runs_per_strategy=1)
+
+
+async def test_leftover_placeholder_is_rejected(resolved: Scenario) -> None:
+    broken = resolved.model_copy(update={"situation": "Alex asks for {{ target }} more."})
+    with pytest.raises(ValueError, match="must be resolved with resolve_parameters"):
+        await run_simulation(broken, FakeProvider(), runs_per_strategy=1)
+
+
+def test_run_ids_stay_unique_when_strategy_slugs_collide(resolved: Scenario) -> None:
+    strategies = [
+        Strategy(name="Hard sell", instructions="Push."),
+        Strategy(name="hard-sell!", instructions="Push gently."),
+        Strategy(name="!!!", instructions="Say nothing."),
+    ]
+    scenario = resolved.model_copy(update={"strategies": strategies})
+
+    ids = [plan.id for plan in _plan_runs(scenario, 2, base_seed=0)]
+
+    assert ids == [
+        "hard-sell-000",
+        "hard-sell-001",
+        "s1-000",
+        "s1-001",
+        "s2-000",
+        "s2-001",
+    ]
+
+
+async def test_unexpected_exception_is_logged_with_traceback(
+    resolved: Scenario, caplog: pytest.LogCaptureFixture
+) -> None:
+    def respond(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        raise KeyError("surprise")
+
+    with caplog.at_level(logging.ERROR, logger="convosim.simulation"):
+        await run_simulation(single_strategy(resolved), FakeProvider(respond), runs_per_strategy=1)
+
+    assert any(record.exc_info for record in caplog.records)

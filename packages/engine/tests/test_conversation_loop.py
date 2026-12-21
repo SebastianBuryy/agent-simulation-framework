@@ -3,7 +3,6 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any
 
-import pytest
 from convosim.conversation.loop import run_conversation
 from convosim.models import Scenario
 from convosim.models.run import Turn
@@ -147,20 +146,6 @@ async def test_seed_picks_mood_deterministically(minimal_scenario: Scenario) -> 
     assert await _mood_line(minimal_scenario, 7) == await _mood_line(minimal_scenario, 7)
     moods = {await _mood_line(minimal_scenario, seed) for seed in range(20)}
     assert len(moods) >= 2
-
-
-async def test_before_call_exception_propagates(minimal_scenario: Scenario) -> None:
-    def stop() -> None:
-        raise RuntimeError("budget exhausted")
-
-    with pytest.raises(RuntimeError, match="budget exhausted"):
-        await run_conversation(
-            minimal_scenario,
-            minimal_scenario.strategies[0],
-            FakeProvider(scripted({})),
-            seed=1,
-            before_call=stop,
-        )
 
 
 async def test_on_turn_called_for_spoken_turns(minimal_scenario: Scenario) -> None:

@@ -2,7 +2,7 @@
 
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 
 import yaml
@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from convosim.models import Parameter, ParamValue, Persona, Scenario, Strategy
 
-_PLACEHOLDER = re.compile(r"\{\{\s*([a-z][a-z0-9_]*)\s*\}\}")
+PLACEHOLDER = re.compile(r"\{\{\s*([a-z][a-z0-9_]*)\s*\}\}")
 
 
 class ScenarioError(ValueError):
@@ -83,7 +83,7 @@ def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenari
                 raise ScenarioError(f"unknown placeholder '{{{{{name}}}}}'")
             return _render(resolved[name])
 
-        return _PLACEHOLDER.sub(replace, text)
+        return PLACEHOLDER.sub(replace, text)
 
     def fill_persona(p: Persona) -> Persona:
         return p.model_copy(
@@ -106,6 +106,23 @@ def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenari
             "parameter_values": resolved,
         }
     )
+
+
+def is_resolved(s: Scenario) -> bool:
+    """Whether every parameter has a value and no placeholder is left in the scenario text."""
+    if any(p.name not in s.parameter_values for p in s.parameters):
+        return False
+    return not any(PLACEHOLDER.search(text) for text in _substituted_texts(s))
+
+
+def _substituted_texts(s: Scenario) -> Iterator[str]:
+    yield s.situation
+    for persona in s.participants():
+        yield persona.public_profile
+        yield persona.private_brief
+        yield from persona.moods
+    for strategy in s.strategies:
+        yield strategy.instructions
 
 
 def _check_value(p: Parameter, value: ParamValue) -> ParamValue:

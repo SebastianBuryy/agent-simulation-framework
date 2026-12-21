@@ -4,9 +4,9 @@ import asyncio
 import logging
 import re
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -15,8 +15,9 @@ from convosim.analysis.report import Report, build_report
 from convosim.conversation.loop import run_conversation
 from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import Run, Scenario, Strategy, Turn, Usage
-from convosim.providers.base import Provider, ProviderError
+from convosim.providers.base import ChatMessage, Completion, Provider, ProviderError
 from convosim.rules import evaluate_rule
+from convosim.scenario_io import is_resolved
 
 RUN_CAPS: dict[str, int] = {"local": 25, "hosted": 100}
 DEFAULT_RUNS_PER_STRATEGY = 10
@@ -126,8 +127,11 @@ async def run_simulation(
     A run that fails, runs out of budget or cannot be judged is recorded with the
     matching status and never stops the others. Events are awaited in order within
     a run, and an exception raised by `on_event` is logged and otherwise ignored.
-    Raises `ValueError` when `runs_per_strategy` is outside the provider's cap.
+    Raises `ValueError` when the scenario has not been resolved with
+    `resolve_parameters` or `runs_per_strategy` is outside the provider's cap.
     """
+    if not is_resolved(scenario):
+        raise ValueError("scenario must be resolved with resolve_parameters before simulating")
     _validate_run_count(provider, runs_per_strategy)
     plans = _plan_runs(scenario, runs_per_strategy, base_seed)
     simulation = _Simulation(
@@ -157,11 +161,50 @@ def _validate_run_count(provider: Provider, runs_per_strategy: int) -> None:
 
 def _plan_runs(scenario: Scenario, runs_per_strategy: int, base_seed: int) -> list[_RunPlan]:
     plans: list[_RunPlan] = []
-    for strategy in scenario.strategies:
+    slugs: set[str] = set()
+    for position, strategy in enumerate(scenario.strategies):
         slug = _NON_SLUG.sub("-", strategy.name.lower()).strip("-")
+        if not slug or slug in slugs:
+            slug = f"s{position}"
+        slugs.add(slug)
         for index in range(runs_per_strategy):
             plans.append(_RunPlan(f"{slug}-{index:03d}", strategy, base_seed + len(plans)))
     return plans
+
+
+class _MeteredProvider:
+    """Charges the budget for every completion and totals the usage of one run."""
+
+    def __init__(self, provider: Provider, budget: Budget) -> None:
+        self.config = provider.config
+        self.usage = Usage()
+        self._provider = provider
+        self._budget = budget
+
+    async def complete(
+        self,
+        messages: Sequence[ChatMessage],
+        *,
+        model: str | None = None,
+        temperature: float = 0.8,
+        json_schema: dict[str, Any] | None = None,
+    ) -> Completion:
+        self._budget.charge_call()
+        completion = await self._provider.complete(
+            messages, model=model, temperature=temperature, json_schema=json_schema
+        )
+        cost = self.config.cost(completion.input_tokens, completion.output_tokens)
+        self._budget.add_cost(cost)
+        self.usage += Usage(
+            calls=1,
+            input_tokens=completion.input_tokens,
+            output_tokens=completion.output_tokens,
+            cost_usd=cost,
+        )
+        return completion
+
+    async def aclose(self) -> None:
+        await self._provider.aclose()
 
 
 class _Simulation:
@@ -193,22 +236,24 @@ class _Simulation:
         started = time.perf_counter()
         await self.emit(RunStarted(run_id=plan.id, strategy=plan.strategy.name))
         run = Run(id=plan.id, strategy=plan.strategy.name, seed=plan.seed, status="failed")
+        provider = _MeteredProvider(self._provider, self._budget)
         try:
-            await self._play(plan, run)
+            await self._play(plan, run, provider)
         except BudgetExceeded as exc:
             _finish(run, "aborted", str(exc))
         except JudgeFailed as exc:
-            self._charge(run, exc.usage)
             _finish(run, "extraction_failed", str(exc))
         except ProviderError as exc:
             _finish(run, "failed", str(exc))
         except Exception as exc:
+            _logger.exception("run %s failed unexpectedly", plan.id)
             _finish(run, "failed", str(exc) or type(exc).__name__)
+        run.usage = provider.usage
         run.duration_s = time.perf_counter() - started
         await self.emit(RunFinished(run=run))
         return run
 
-    async def _play(self, plan: _RunPlan, run: Run) -> None:
+    async def _play(self, plan: _RunPlan, run: Run, provider: Provider) -> None:
         async def on_turn(turn: Turn) -> None:
             run.turns.append(turn)
             await self.emit(TurnEvent(run_id=plan.id, turn=turn))
@@ -216,36 +261,23 @@ class _Simulation:
         conversation = await run_conversation(
             self._scenario,
             plan.strategy,
-            self._provider,
+            provider,
             seed=plan.seed,
             on_turn=on_turn,
-            before_call=self._budget.charge_call,
         )
         run.turns = conversation.turns
-        self._charge(run, conversation.usage)
         if all(turn.speaker == SYSTEM_SPEAKER for turn in conversation.turns):
             _finish(run, "failed", "empty conversation")
             return
         judged = await judge_run(
-            self._scenario,
-            conversation.turns,
-            self._provider,
-            model=self._judge_model,
-            before_call=self._budget.charge_call,
+            self._scenario, conversation.turns, provider, model=self._judge_model
         )
-        self._charge(run, judged.usage)
         run.outcome_values = judged.outcome_values
         run.analysis = judged.analysis
         run.success = evaluate_rule(
             self._scenario.success_rule, judged.outcome_values, self._scenario.parameter_values
         )
         run.status = "completed"
-
-    def _charge(self, run: Run, usage: Usage) -> None:
-        """Prices `usage` with the provider's rates and books it to the run and budget."""
-        cost = self._provider.config.cost(usage.input_tokens, usage.output_tokens)
-        run.usage += usage.model_copy(update={"cost_usd": cost})
-        self._budget.add_cost(cost)
 
 
 def _finish(

@@ -31,17 +31,13 @@ async def run_conversation(
     seed: int,
     temperature: float = 0.8,
     on_turn: Callable[[Turn], Awaitable[None]] | None = None,
-    before_call: Callable[[], None] | None = None,
 ) -> ConversationResult:
     """Plays one conversation until it ends or `scenario.limits.max_turns` calls are made.
 
     Each model call counts toward the bound, including calls that yield an empty
-    reply, so a misbehaving model cannot stall the loop. `before_call` runs ahead
-    of every provider call and may raise to stop the run.
+    reply, so a misbehaving model cannot stall the loop.
     """
-    return await _Conversation(
-        scenario, strategy, provider, seed, temperature, on_turn, before_call
-    ).run()
+    return await _Conversation(scenario, strategy, provider, seed, temperature, on_turn).run()
 
 
 class _Conversation:
@@ -53,14 +49,12 @@ class _Conversation:
         seed: int,
         temperature: float,
         on_turn: Callable[[Turn], Awaitable[None]] | None,
-        before_call: Callable[[], None] | None,
     ) -> None:
         self._scenario = scenario
         self._strategy = strategy
         self._provider = provider
         self._temperature = temperature
         self._on_turn = on_turn
-        self._before_call = before_call
         rng = random.Random(seed)
         self._moods = {
             p.name: rng.choice(p.moods) if p.moods else None for p in scenario.participants()
@@ -127,8 +121,6 @@ class _Conversation:
             mood=self._moods[persona.name],
             transcript=self._turns,
         )
-        if self._before_call:
-            self._before_call()
         completion = await self._provider.complete(
             messages, model=persona.model, temperature=self._temperature
         )

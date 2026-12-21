@@ -1,6 +1,6 @@
 """Extracts structured outcomes from a finished transcript."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -95,7 +95,6 @@ async def judge_run(
     *,
     model: str | None = None,
     max_repairs: int = 2,
-    before_call: Callable[[], None] | None = None,
 ) -> JudgeResult:
     """Asks the judge for the run's outcomes, retrying with the error on invalid output.
 
@@ -107,8 +106,6 @@ async def judge_run(
     usage = Usage()
     error = "no attempt was made"
     for _ in range(1 + max_repairs):
-        if before_call:
-            before_call()
         completion = await provider.complete(
             messages, model=model, temperature=0.0, json_schema=schema
         )
