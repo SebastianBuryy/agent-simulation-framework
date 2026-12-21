@@ -1,4 +1,5 @@
 import json
+import logging
 from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any
@@ -246,3 +247,21 @@ def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
         budget.charge_call()
     with pytest.raises(BudgetExceeded):
         budget.charge_call()
+
+
+async def test_raising_handler_does_not_affect_runs(
+    resolved: Scenario, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def explode(event: SimulationEvent) -> None:
+        raise RuntimeError("handler broke")
+
+    with caplog.at_level(logging.ERROR, logger="convosim.simulation"):
+        result = await run_simulation(
+            resolved, FakeProvider(), runs_per_strategy=2, on_event=explode
+        )
+
+    assert len(result.runs) == 4
+    assert all(run.status == "completed" for run in result.runs)
+    messages = [record.getMessage() for record in caplog.records]
+    assert any("simulation_finished" in message for message in messages)
+    assert any("run_started" in message for message in messages)

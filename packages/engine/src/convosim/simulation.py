@@ -1,6 +1,7 @@
 """Runs every strategy of a scenario many times and reports the odds."""
 
 import asyncio
+import logging
 import re
 import time
 from collections.abc import Awaitable, Callable
@@ -21,6 +22,7 @@ RUN_CAPS: dict[str, int] = {"local": 25, "hosted": 100}
 DEFAULT_RUNS_PER_STRATEGY = 10
 
 _JUDGE_CALLS_PER_RUN = 3
+_logger = logging.getLogger(__name__)
 _NON_SLUG = re.compile(r"[^a-z0-9]+")
 
 
@@ -117,9 +119,9 @@ async def run_simulation(
     """Simulates `runs_per_strategy` conversations for each strategy, concurrently.
 
     A run that fails, runs out of budget or cannot be judged is recorded with the
-    matching status and never stops the others. Events are awaited in order
-    within a run. Raises `ValueError` when `runs_per_strategy` is outside the
-    provider's cap.
+    matching status and never stops the others. Events are awaited in order within
+    a run, and an exception raised by `on_event` is logged and otherwise ignored.
+    Raises `ValueError` when `runs_per_strategy` is outside the provider's cap.
     """
     _validate_run_count(provider, runs_per_strategy)
     plans = _plan_runs(scenario, runs_per_strategy, base_seed)
@@ -173,8 +175,13 @@ class _Simulation:
         self._on_event = on_event
 
     async def emit(self, event: SimulationEvent) -> None:
-        if self._on_event:
+        """Delivers `event` to the handler. A failing handler is logged, never propagated."""
+        if self._on_event is None:
+            return
+        try:
             await self._on_event(event)
+        except Exception:
+            _logger.exception("on_event handler failed for %s event", event.type)
 
     async def execute(self, plan: _RunPlan) -> Run:
         """Plays one run to a terminal status, emitting its events."""
