@@ -249,6 +249,13 @@ def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
         budget.charge_call()
 
 
+def test_default_budget_accepts_a_cost_cap(resolved: Scenario) -> None:
+    budget = default_budget(resolved, total_runs=1, max_cost_usd=0.5)
+    budget.add_cost(0.5)
+    with pytest.raises(BudgetExceeded, match="cost budget"):
+        budget.charge_call()
+
+
 async def test_raising_handler_does_not_affect_runs(
     resolved: Scenario, caplog: pytest.LogCaptureFixture
 ) -> None:

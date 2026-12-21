@@ -62,9 +62,14 @@ class Budget:
         self._cost_usd += usd
 
 
-def default_budget(scenario: Scenario, total_runs: int) -> Budget:
+def default_budget(
+    scenario: Scenario, total_runs: int, *, max_cost_usd: float | None = None
+) -> Budget:
     """A call allowance that fits every run's longest conversation plus its judge calls."""
-    return Budget(max_calls=total_runs * (scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN))
+    return Budget(
+        max_calls=total_runs * (scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN),
+        max_cost_usd=max_cost_usd,
+    )
 
 
 class RunStarted(BaseModel):
