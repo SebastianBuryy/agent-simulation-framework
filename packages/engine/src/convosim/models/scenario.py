@@ -1,0 +1,169 @@
+"""Scenario definition: personas, strategies, outcomes and the success rule."""
+
+from typing import Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+_IDENTIFIER = r"^[a-z][a-z0-9_]*$"
+_RESERVED_SPEAKER = "system"
+_ORDERING_OPS = frozenset({">=", "<=", ">", "<"})
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Parameter(_Model):
+    """A user-tunable value that scenario text and rules may reference."""
+
+    name: str = Field(pattern=_IDENTIFIER)
+    label: str
+    type: Literal["number", "text", "choice"]
+    default: float | str
+    unit: str | None = None
+    min: float | None = None
+    max: float | None = None
+    choices: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _check_default(self) -> Self:
+        if self.type == "choice":
+            if not self.choices:
+                raise ValueError(f"parameter '{self.name}': choice type requires choices")
+            if self.default not in self.choices:
+                raise ValueError(f"parameter '{self.name}': default must be one of the choices")
+        elif self.type == "number":
+            if isinstance(self.default, str):
+                raise ValueError(f"parameter '{self.name}': number type requires a numeric default")
+            if self.min is not None and self.default < self.min:
+                raise ValueError(f"parameter '{self.name}': default is below min {self.min:g}")
+            if self.max is not None and self.default > self.max:
+                raise ValueError(f"parameter '{self.name}': default is above max {self.max:g}")
+        return self
+
+
+class Persona(_Model):
+    name: str
+    role: str
+    public_profile: str
+    private_brief: str
+    joins_at_turn: int = Field(default=0, ge=0)
+    moods: list[str] = []
+    model: str | None = None
+
+
+class Strategy(_Model):
+    name: str
+    instructions: str
+
+
+class OutcomeSpec(_Model):
+    """A fact the judge extracts from each finished conversation."""
+
+    name: str = Field(pattern=_IDENTIFIER)
+    description: str
+    type: Literal["boolean", "number", "category", "text"]
+    categories: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _check_categories(self) -> Self:
+        if self.type == "category" and not self.categories:
+            raise ValueError(f"outcome '{self.name}': category type requires categories")
+        if self.type != "category" and self.categories is not None:
+            raise ValueError(f"outcome '{self.name}': categories are only valid for category type")
+        return self
+
+
+class ParamRef(_Model):
+    """A reference to a scenario parameter, resolved when the rule is evaluated."""
+
+    param: str
+
+
+class Condition(_Model):
+    outcome: str
+    op: Literal["==", "!=", ">=", "<=", ">", "<", "in"]
+    value: bool | float | str | list[str] | ParamRef
+
+
+class SuccessRule(_Model):
+    all_of: list[Condition] = []
+    any_of: list[Condition] = []
+
+    @model_validator(mode="after")
+    def _check_exactly_one(self) -> Self:
+        if bool(self.all_of) == bool(self.any_of):
+            raise ValueError("success_rule needs exactly one of all_of or any_of")
+        return self
+
+    @property
+    def conditions(self) -> list[Condition]:
+        return self.all_of or self.any_of
+
+
+class Limits(_Model):
+    max_turns: int = Field(default=12, ge=2, le=40)
+
+
+class Scenario(_Model):
+    schema_version: Literal[1] = 1
+    id: str
+    title: str
+    situation: str
+    parameters: list[Parameter] = []
+    parameter_values: dict[str, float | str] = {}
+    protagonist: Persona
+    counterparts: list[Persona] = Field(min_length=1, max_length=5)
+    strategies: list[Strategy] = Field(min_length=1, max_length=4)
+    outcomes: list[OutcomeSpec] = Field(min_length=1)
+    success_rule: SuccessRule
+    limits: Limits = Limits()
+
+    def participants(self) -> list[Persona]:
+        """All personas, protagonist first."""
+        return [self.protagonist, *self.counterparts]
+
+    @model_validator(mode="after")
+    def _check_personas(self) -> Self:
+        names = [p.name.casefold() for p in self.participants()]
+        if len(set(names)) != len(names):
+            raise ValueError("persona names must be unique (case-insensitive)")
+        if _RESERVED_SPEAKER in names:
+            raise ValueError(f"persona name '{_RESERVED_SPEAKER}' is reserved")
+        if self.protagonist.joins_at_turn != 0:
+            raise ValueError("the protagonist must join at turn 0")
+        if all(c.joins_at_turn > 0 for c in self.counterparts):
+            raise ValueError("at least one counterpart must join at turn 0")
+        return self
+
+    @model_validator(mode="after")
+    def _check_unique_names(self) -> Self:
+        for kind, names in (
+            ("strategy", [s.name for s in self.strategies]),
+            ("outcome", [o.name for o in self.outcomes]),
+            ("parameter", [p.name for p in self.parameters]),
+        ):
+            if len(set(names)) != len(names):
+                raise ValueError(f"{kind} names must be unique")
+        return self
+
+    @model_validator(mode="after")
+    def _check_rule(self) -> Self:
+        outcomes = {o.name: o for o in self.outcomes}
+        params = {p.name for p in self.parameters}
+        for cond in self.success_rule.conditions:
+            outcome = outcomes.get(cond.outcome)
+            if outcome is None:
+                raise ValueError(f"success_rule: unknown outcome '{cond.outcome}'")
+            if outcome.type == "text":
+                raise ValueError(f"success_rule: text outcome '{cond.outcome}' cannot be tested")
+            if cond.op == "in" and not isinstance(cond.value, list):
+                raise ValueError("success_rule: 'in' requires a list value")
+            if cond.op in _ORDERING_OPS and outcome.type != "number":
+                raise ValueError(
+                    f"success_rule: '{cond.op}' requires a number outcome, "
+                    f"but '{cond.outcome}' is {outcome.type}"
+                )
+            if isinstance(cond.value, ParamRef) and cond.value.param not in params:
+                raise ValueError(f"success_rule: unknown parameter '{cond.value.param}'")
+        return self
