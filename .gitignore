@@ -10,3 +10,12 @@ __pycache__/
 # Local secrets and archives
 .env
 multi-agent-simulation-main.zip
+.superpowers/
+
+# Tooling caches and local output
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+convosim.toml
+reports/
