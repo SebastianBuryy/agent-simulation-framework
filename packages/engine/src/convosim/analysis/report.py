@@ -1,0 +1,148 @@
+"""Builds the deterministic odds report from a batch of finished runs."""
+
+import re
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from itertools import groupby
+
+from pydantic import BaseModel
+
+from convosim.analysis.stats import (
+    NumericSummary,
+    intervals_overlap,
+    summarise_numeric,
+    wilson_interval,
+)
+from convosim.models import Run, Scenario, Usage
+
+_MAX_LISTED = 5
+_PUNCTUATION = re.compile(r"[^\w\s]")
+_DISCLAIMER = "Results are from simulated conversations, not predictions of real outcomes."
+
+
+class StrategyReport(BaseModel):
+    strategy: str
+    runs_total: int
+    runs_scored: int
+    successes: int
+    success_rate: float | None
+    interval: tuple[float, float]
+    numeric: dict[str, NumericSummary]
+    categorical: dict[str, dict[str, int]]
+    top_objections: list[tuple[str, int]]
+    failure_points: list[str]
+    status_counts: dict[str, int]
+
+
+class Report(BaseModel):
+    scenario_title: str
+    strategies: list[StrategyReport]
+    comparison_note: str
+    usage: Usage
+    disclaimer: str = _DISCLAIMER
+
+
+def build_report(scenario: Scenario, runs: Sequence[Run]) -> Report:
+    """Summarises `runs` per strategy. Pure and deterministic."""
+    by_strategy = sorted(runs, key=lambda run: run.strategy)
+    strategies = [
+        _strategy_report(scenario, name, list(group))
+        for name, group in groupby(by_strategy, key=lambda run: run.strategy)
+    ]
+    strategies.sort(key=_ranking)
+    return Report(
+        scenario_title=scenario.title,
+        strategies=strategies,
+        comparison_note=_comparison_note(strategies),
+        usage=sum((run.usage for run in runs), start=Usage()),
+    )
+
+
+def _ranking(report: StrategyReport) -> tuple[bool, float, str]:
+    rate = report.success_rate
+    return (rate is None, -(rate or 0.0), report.strategy)
+
+
+def _strategy_report(scenario: Scenario, name: str, runs: list[Run]) -> StrategyReport:
+    scored = [run for run in runs if run.status == "completed" and run.success is not None]
+    successes = sum(1 for run in scored if run.success)
+    return StrategyReport(
+        strategy=name,
+        runs_total=len(runs),
+        runs_scored=len(scored),
+        successes=successes,
+        success_rate=successes / len(scored) if scored else None,
+        interval=wilson_interval(successes, len(scored)),
+        numeric=_numeric_summaries(scenario, scored),
+        categorical=_categorical_counts(scenario, scored),
+        top_objections=_top_objections(scored),
+        failure_points=_failure_points(scored),
+        status_counts=dict(Counter(run.status for run in runs)),
+    )
+
+
+def _numeric_summaries(scenario: Scenario, scored: Sequence[Run]) -> dict[str, NumericSummary]:
+    summaries: dict[str, NumericSummary] = {}
+    for spec in scenario.outcomes:
+        if spec.type != "number":
+            continue
+        values = [
+            float(value)
+            for run in scored
+            if isinstance(value := run.outcome_values.get(spec.name), int | float)
+            and not isinstance(value, bool)
+        ]
+        if summary := summarise_numeric(values):
+            summaries[spec.name] = summary
+    return summaries
+
+
+def _categorical_counts(scenario: Scenario, scored: Sequence[Run]) -> dict[str, dict[str, int]]:
+    counts: dict[str, dict[str, int]] = {}
+    for spec in scenario.outcomes:
+        if spec.type not in ("boolean", "category"):
+            continue
+        labels = [
+            str(value).lower() if isinstance(value, bool) else str(value)
+            for run in scored
+            if (value := run.outcome_values.get(spec.name)) is not None
+        ]
+        if labels:
+            counts[spec.name] = dict(Counter(labels))
+    return counts
+
+
+def _top_objections(scored: Iterable[Run]) -> list[tuple[str, int]]:
+    counts: Counter[str] = Counter()
+    wording: dict[str, str] = {}
+    for run in scored:
+        for objection in run.analysis.objections if run.analysis else ():
+            key = " ".join(_PUNCTUATION.sub("", objection.lower()).split())
+            if key:
+                counts[key] += 1
+                wording.setdefault(key, objection)
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    return [(wording[key], count) for key, count in ranked[:_MAX_LISTED]]
+
+
+def _failure_points(scored: Iterable[Run]) -> list[str]:
+    reasons = (
+        run.analysis.turning_point.reason
+        for run in scored
+        if run.success is False and run.analysis and run.analysis.turning_point
+    )
+    return list(dict.fromkeys(reasons))[:_MAX_LISTED]
+
+
+def _comparison_note(strategies: Sequence[StrategyReport]) -> str:
+    ranked = [s for s in strategies if s.success_rate is not None]
+    if len(ranked) < 2:
+        return ""
+    first, second = ranked[0], ranked[1]
+    if intervals_overlap(first.interval, second.interval):
+        return (
+            f"{first.strategy} and {second.strategy} are not clearly different at this "
+            f"sample size ({first.runs_scored} vs {second.runs_scored} scored runs). "
+            "Run more to separate them."
+        )
+    return f"{first.strategy} clearly outperforms {second.strategy} in simulation."

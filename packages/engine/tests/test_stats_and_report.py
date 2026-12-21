@@ -1,0 +1,216 @@
+import pytest
+from convosim.analysis.report import Report, build_report
+from convosim.analysis.stats import intervals_overlap, summarise_numeric, wilson_interval
+from convosim.models import Run, RunAnalysis, Scenario, TurningPoint, Usage
+from convosim.models.run import RunStatus
+
+
+def make_run(
+    strategy: str,
+    *,
+    success: bool | None = True,
+    status: RunStatus = "completed",
+    outcomes: dict[str, bool | float | str | None] | None = None,
+    objections: tuple[str, ...] = (),
+    reason: str | None = None,
+    usage: Usage | None = None,
+) -> Run:
+    point = TurningPoint(turn_index=0, reason=reason) if reason else None
+    return Run(
+        id="r",
+        strategy=strategy,
+        seed=0,
+        status=status,
+        outcome_values=outcomes or {},
+        success=success,
+        analysis=RunAnalysis(turning_point=point, objections=list(objections)),
+        usage=usage or Usage(),
+    )
+
+
+def batch(strategy: str, successes: int, total: int) -> list[Run]:
+    return [make_run(strategy, success=index < successes) for index in range(total)]
+
+
+def test_wilson_7_of_10() -> None:
+    assert wilson_interval(7, 10) == pytest.approx((0.39675, 0.89219), abs=1e-4)
+
+
+def test_wilson_0_of_10() -> None:
+    assert wilson_interval(0, 10) == pytest.approx((0.0, 0.27754), abs=1e-4)
+
+
+def test_wilson_n0() -> None:
+    assert wilson_interval(0, 0) == (0.0, 1.0)
+
+
+def test_wilson_stays_within_unit_range() -> None:
+    low, high = wilson_interval(10, 10)
+    assert 0.0 <= low <= high <= 1.0
+
+
+def test_intervals_overlap() -> None:
+    assert intervals_overlap((0.1, 0.5), (0.4, 0.9))
+    assert intervals_overlap((0.1, 0.5), (0.5, 0.9))
+    assert not intervals_overlap((0.1, 0.3), (0.4, 0.9))
+
+
+def test_summarise_numeric() -> None:
+    summary = summarise_numeric([1, 2, 3, 4, 5])
+
+    assert summary is not None
+    assert (summary.n, summary.median, summary.q1, summary.q3) == (5, 3, 2, 4)
+    assert (summary.min, summary.max) == (1, 5)
+    assert summary.values == [1, 2, 3, 4, 5]
+
+
+def test_summarise_single() -> None:
+    summary = summarise_numeric([7])
+
+    assert summary is not None
+    assert summary.q1 == summary.median == summary.q3 == 7
+
+
+def test_summarise_empty() -> None:
+    assert summarise_numeric([]) is None
+
+
+def test_report_counts_and_sorting(minimal_scenario: Scenario) -> None:
+    runs = [
+        *batch("soft", 2, 10),
+        make_run("soft", success=None, status="extraction_failed"),
+        *batch("direct", 7, 10),
+    ]
+
+    report = build_report(minimal_scenario, runs)
+
+    assert [s.strategy for s in report.strategies] == ["direct", "soft"]
+    direct, soft = report.strategies
+    assert direct.success_rate == pytest.approx(0.7)
+    assert direct.interval == pytest.approx((0.39675, 0.89219), abs=1e-4)
+    assert (soft.runs_total, soft.runs_scored, soft.successes) == (11, 10, 2)
+    assert soft.status_counts == {"completed": 10, "extraction_failed": 1}
+    assert report.scenario_title == minimal_scenario.title
+
+
+def test_unscored_strategy_sorts_last(minimal_scenario: Scenario) -> None:
+    runs = [make_run("soft", success=None, status="failed"), *batch("direct", 1, 2)]
+
+    report = build_report(minimal_scenario, runs)
+
+    assert [s.strategy for s in report.strategies] == ["direct", "soft"]
+    assert report.strategies[1].success_rate is None
+    assert report.strategies[1].interval == (0.0, 1.0)
+
+
+def test_report_numeric_and_categorical(minimal_scenario: Scenario) -> None:
+    runs = [
+        make_run(
+            "direct",
+            outcomes={"agreed": True, "raise_percent": 8, "deal_type": "raise", "notes": "a"},
+        ),
+        make_run(
+            "direct",
+            outcomes={"agreed": False, "raise_percent": 4, "deal_type": "raise", "notes": None},
+        ),
+        make_run(
+            "direct",
+            outcomes={"agreed": True, "raise_percent": None, "deal_type": "refused"},
+        ),
+    ]
+
+    strategy = build_report(minimal_scenario, runs).strategies[0]
+
+    summary = strategy.numeric["raise_percent"]
+    assert (summary.n, summary.median, summary.values) == (2, 6, [8, 4])
+    assert strategy.categorical["deal_type"] == {"raise": 2, "refused": 1}
+    assert strategy.categorical["agreed"] == {"true": 2, "false": 1}
+    assert "notes" not in strategy.categorical
+
+
+def test_unscored_runs_excluded_from_distributions(minimal_scenario: Scenario) -> None:
+    runs = [
+        make_run("direct", outcomes={"raise_percent": 8}),
+        make_run("direct", success=None, status="extraction_failed", outcomes={"raise_percent": 1}),
+    ]
+
+    strategy = build_report(minimal_scenario, runs).strategies[0]
+
+    assert strategy.numeric["raise_percent"].values == [8]
+
+
+def test_top_objections_counted_case_insensitively(minimal_scenario: Scenario) -> None:
+    runs = [make_run("direct", objections=("Budget is frozen.",)) for _ in range(3)]
+    runs.append(make_run("direct", objections=("budget is frozen",)))
+    runs.append(make_run("direct", objections=("Too early",)))
+
+    strategy = build_report(minimal_scenario, runs).strategies[0]
+
+    assert strategy.top_objections == [("Budget is frozen.", 4), ("Too early", 1)]
+
+
+def test_top_objections_capped_and_ties_alphabetical(minimal_scenario: Scenario) -> None:
+    names = ("f", "e", "d", "c", "b", "a")
+    runs = [make_run("direct", objections=names)]
+
+    strategy = build_report(minimal_scenario, runs).strategies[0]
+
+    assert [name for name, _ in strategy.top_objections] == ["a", "b", "c", "d", "e"]
+
+
+def test_failure_points_unique_and_from_failed_runs(minimal_scenario: Scenario) -> None:
+    runs = [
+        make_run("direct", success=False, reason="Budget came up"),
+        make_run("direct", success=False, reason="Budget came up"),
+        make_run("direct", success=False, reason="Dana stalled"),
+        make_run("direct", success=True, reason="Deal closed"),
+    ]
+
+    strategy = build_report(minimal_scenario, runs).strategies[0]
+
+    assert strategy.failure_points == ["Budget came up", "Dana stalled"]
+
+
+def test_comparison_note_overlap(minimal_scenario: Scenario) -> None:
+    runs = [*batch("direct", 6, 10), *batch("soft", 5, 10)]
+
+    note = build_report(minimal_scenario, runs).comparison_note
+
+    assert "not clearly different" in note
+    assert note.startswith("direct and soft")
+    assert "(10 vs 10 scored runs)" in note
+
+
+def test_comparison_note_clear(minimal_scenario: Scenario) -> None:
+    runs = [*batch("direct", 95, 100), *batch("soft", 10, 100)]
+
+    note = build_report(minimal_scenario, runs).comparison_note
+
+    assert note == "direct clearly outperforms soft in simulation."
+
+
+def test_comparison_note_needs_two_scored_strategies(minimal_scenario: Scenario) -> None:
+    runs = [*batch("direct", 3, 5), make_run("soft", success=None, status="failed")]
+
+    assert build_report(minimal_scenario, runs).comparison_note == ""
+
+
+def test_usage_summed(minimal_scenario: Scenario) -> None:
+    runs = [
+        make_run("direct", usage=Usage(calls=2, input_tokens=10, output_tokens=5, cost_usd=0.5)),
+        make_run("soft", usage=Usage(calls=3, input_tokens=20, output_tokens=7, cost_usd=0.25)),
+    ]
+
+    usage = build_report(minimal_scenario, runs).usage
+
+    assert usage == Usage(calls=5, input_tokens=30, output_tokens=12, cost_usd=0.75)
+
+
+def test_disclaimer_present(minimal_scenario: Scenario) -> None:
+    report = build_report(minimal_scenario, [])
+
+    assert isinstance(report, Report)
+    assert report.disclaimer == (
+        "Results are from simulated conversations, not predictions of real outcomes."
+    )
+    assert report.strategies == []
