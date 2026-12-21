@@ -4,6 +4,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel
 
+OutcomeValue = bool | float | str | None
 RunStatus = Literal["completed", "extraction_failed", "failed", "aborted"]
 
 
@@ -46,7 +47,7 @@ class Run(BaseModel):
     seed: int
     status: RunStatus
     turns: list[Turn] = []
-    outcome_values: dict[str, bool | float | str | None] = {}
+    outcome_values: dict[str, OutcomeValue] = {}
     success: bool | None = None
     analysis: RunAnalysis | None = None
     usage: Usage = Usage()

@@ -4,6 +4,8 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+type ParamValue = float | str
+
 _IDENTIFIER = r"^[a-z][a-z0-9_]*$"
 _RESERVED_SPEAKER = "system"
 _ORDERING_OPS = frozenset({">=", "<=", ">", "<"})
@@ -19,7 +21,7 @@ class Parameter(_Model):
     name: str = Field(pattern=_IDENTIFIER)
     label: str
     type: Literal["number", "text", "choice"]
-    default: float | str
+    default: ParamValue
     unit: str | None = None
     min: float | None = None
     max: float | None = None
@@ -111,7 +113,7 @@ class Scenario(_Model):
     title: str
     situation: str
     parameters: list[Parameter] = []
-    parameter_values: dict[str, float | str] = {}
+    parameter_values: dict[str, ParamValue] = {}
     protagonist: Persona
     counterparts: list[Persona] = Field(min_length=1, max_length=5)
     strategies: list[Strategy] = Field(min_length=1, max_length=4)

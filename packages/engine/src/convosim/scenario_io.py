@@ -7,11 +7,9 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from convosim.models import Parameter, Persona, Scenario, Strategy
+from convosim.models import Parameter, ParamValue, Persona, Scenario, Strategy
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([a-z][a-z0-9_]*)\s*\}\}")
-
-type ParamValue = float | str
 
 
 class ScenarioError(ValueError):

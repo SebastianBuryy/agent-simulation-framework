@@ -13,11 +13,10 @@ from rich.markup import escape
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
 from convosim.cli_render import render_providers, render_report, render_usage
-from convosim.models import Scenario
+from convosim.models import ParamValue, Scenario
 from convosim.providers.base import Provider, ProviderConfig, ProviderError
 from convosim.providers.registry import create_provider, load_provider_configs
 from convosim.scenario_io import (
-    ParamValue,
     ScenarioError,
     load_scenario,
     parse_param_value,

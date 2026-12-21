@@ -7,8 +7,16 @@ from typing import Any
 from pydantic import BaseModel
 
 from convosim.conversation.prompts import SYSTEM_SPEAKER, build_judge_messages
-from convosim.models import OutcomeSpec, RunAnalysis, Scenario, Turn, TurningPoint, Usage
-from convosim.outcomes import OutcomeValidationError, OutcomeValue, validate_outcome_values
+from convosim.models import (
+    OutcomeSpec,
+    OutcomeValue,
+    RunAnalysis,
+    Scenario,
+    Turn,
+    TurningPoint,
+    Usage,
+)
+from convosim.outcomes import OutcomeValidationError, validate_outcome_values
 from convosim.providers.base import ChatMessage, Provider
 
 MAX_OBJECTIONS = 5

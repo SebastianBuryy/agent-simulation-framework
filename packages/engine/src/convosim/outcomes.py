@@ -3,9 +3,7 @@
 import math
 from collections.abc import Mapping, Sequence
 
-from convosim.models import OutcomeSpec
-
-OutcomeValue = bool | float | str | None
+from convosim.models import OutcomeSpec, OutcomeValue
 
 _TRUE_WORDS = frozenset({"true", "yes"})
 _FALSE_WORDS = frozenset({"false", "no"})

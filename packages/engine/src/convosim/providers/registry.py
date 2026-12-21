@@ -8,12 +8,11 @@ from typing import Any
 from pydantic import ValidationError
 
 from convosim.providers.base import Provider, ProviderConfig, ProviderError
-from convosim.providers.fake import FakeProvider
+from convosim.providers.fake import FAKE_CONFIG, FakeProvider
 from convosim.providers.openai_compat import OpenAICompatProvider
 
 CONFIG_ENV_VAR = "CONVOSIM_CONFIG"
 DEFAULT_CONFIG_FILE = Path("convosim.toml")
-FAKE_BASE_URL = "fake://"
 
 # Model names are placeholders until the benchmark that picks recommended defaults.
 BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
@@ -37,7 +36,7 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         api_key_env="OPENROUTER_API_KEY",
         model="meta-llama/llama-3.1-8b-instruct",
     ),
-    "fake": ProviderConfig(name="fake", kind="local", base_url=FAKE_BASE_URL, model="fake"),
+    "fake": FAKE_CONFIG,
 }
 
 
@@ -70,7 +69,7 @@ def load_provider_configs(config_path: Path | None = None) -> dict[str, Provider
 
 
 def create_provider(config: ProviderConfig) -> Provider:
-    if config.base_url == FAKE_BASE_URL:
+    if config.base_url == FAKE_CONFIG.base_url:
         return FakeProvider(config=config)
     api_key = None
     if config.api_key_env is not None:

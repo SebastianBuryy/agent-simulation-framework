@@ -3,9 +3,7 @@
 import operator
 from collections.abc import Callable, Mapping
 
-from convosim.models import Condition, ParamRef, SuccessRule
-
-OutcomeValue = bool | float | str | None
+from convosim.models import Condition, OutcomeValue, ParamRef, SuccessRule
 
 _ORDERING: dict[str, Callable[[float, float], bool]] = {
     ">=": operator.ge,
