@@ -93,6 +93,11 @@ class OpenAICompatProvider:
 
     def _describe(self, error: openai.OpenAIError, model: str) -> ProviderError:
         name = self.config.name
+        if isinstance(error, openai.APITimeoutError):
+            return ProviderError(
+                f"Provider '{name}' timed out after {self.config.timeout_s:g}s. "
+                "Increase timeout_s in convosim.toml or use a smaller model."
+            )
         if isinstance(error, openai.APIConnectionError):
             hint = (
                 "is Ollama running?"

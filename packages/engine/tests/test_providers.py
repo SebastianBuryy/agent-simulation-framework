@@ -107,6 +107,19 @@ async def test_connection_error_message_is_actionable() -> None:
     assert "check your network / base_url" in str(hosted.value)
 
 
+async def test_timeout_is_reported_as_timeout() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=request)
+
+    config = BUILTIN_PROVIDERS["ollama"].model_copy(update={"timeout_s": 30.0})
+    with pytest.raises(ProviderError) as error:
+        await make_provider(handler, config).complete(MESSAGES)
+    assert str(error.value) == (
+        "Provider 'ollama' timed out after 30s. "
+        "Increase timeout_s in convosim.toml or use a smaller model."
+    )
+
+
 async def test_model_not_found_message() -> None:
     body = {"error": {"message": 'model "qwen3:8b" not found'}}
     provider = make_provider(lambda _: httpx.Response(404, json=body))
