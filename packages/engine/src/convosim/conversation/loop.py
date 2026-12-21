@@ -1,0 +1,153 @@
+"""The turn loop that plays one simulated conversation."""
+
+import random
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+
+from convosim.conversation.cleaning import clean_reply
+from convosim.conversation.prompts import (
+    SYSTEM_SPEAKER,
+    build_participant_messages,
+    join_note,
+)
+from convosim.conversation.speaker import SpeakerState, next_speaker
+from convosim.models.run import Turn, Usage
+from convosim.models.scenario import Persona, Scenario, Strategy
+from convosim.providers.base import Provider
+
+
+@dataclass
+class ConversationResult:
+    turns: list[Turn]
+    usage: Usage
+    ended_naturally: bool
+
+
+async def run_conversation(
+    scenario: Scenario,
+    strategy: Strategy,
+    provider: Provider,
+    *,
+    seed: int,
+    temperature: float = 0.8,
+    on_turn: Callable[[Turn], Awaitable[None]] | None = None,
+    before_call: Callable[[], None] | None = None,
+) -> ConversationResult:
+    """Plays one conversation until it ends or `scenario.limits.max_turns` calls are made.
+
+    Each model call counts toward the bound, including calls that yield an empty
+    reply, so a misbehaving model cannot stall the loop. `before_call` runs ahead
+    of every provider call and may raise to stop the run.
+    """
+    return await _Conversation(
+        scenario, strategy, provider, seed, temperature, on_turn, before_call
+    ).run()
+
+
+class _Conversation:
+    def __init__(
+        self,
+        scenario: Scenario,
+        strategy: Strategy,
+        provider: Provider,
+        seed: int,
+        temperature: float,
+        on_turn: Callable[[Turn], Awaitable[None]] | None,
+        before_call: Callable[[], None] | None,
+    ) -> None:
+        self._scenario = scenario
+        self._strategy = strategy
+        self._provider = provider
+        self._temperature = temperature
+        self._on_turn = on_turn
+        self._before_call = before_call
+        rng = random.Random(seed)
+        self._moods = {
+            p.name: rng.choice(p.moods) if p.moods else None for p in scenario.participants()
+        }
+        self._active = [c for c in scenario.counterparts if c.joins_at_turn == 0]
+        self._speaker_state = SpeakerState()
+        self._turns: list[Turn] = []
+        self._usage = Usage()
+        self._last_speaker: str | None = None
+        self._last_text = ""
+
+    async def run(self) -> ConversationResult:
+        for _ in range(self._scenario.limits.max_turns):
+            persona = self._persona(self._pick_speaker())
+            if await self._take_turn(persona):
+                return self._result(ended_naturally=True)
+        return self._result(ended_naturally=False)
+
+    def _result(self, *, ended_naturally: bool) -> ConversationResult:
+        return ConversationResult(self._turns, self._usage, ended_naturally)
+
+    @property
+    def _spoken(self) -> int:
+        return sum(1 for turn in self._turns if turn.speaker != SYSTEM_SPEAKER)
+
+    def _pick_speaker(self) -> str:
+        joiner = self._admit_joiner()
+        if joiner is not None:
+            return joiner.name
+        return next_speaker(
+            self._speaker_state,
+            protagonist=self._scenario.protagonist.name,
+            active_counterparts=[c.name for c in self._active],
+            last_speaker=self._last_speaker,
+            last_text=self._last_text,
+        )
+
+    def _admit_joiner(self) -> Persona | None:
+        spoken = self._spoken
+        if spoken == 0:
+            return None
+        joiners = [
+            c
+            for c in self._scenario.counterparts
+            if c.joins_at_turn == spoken and c not in self._active
+        ]
+        if not joiners:
+            return None
+        self._active.extend(joiners)
+        for joiner in joiners:
+            self._turns.append(Turn(index=spoken, speaker=SYSTEM_SPEAKER, text=join_note(joiner)))
+        return joiners[0]
+
+    def _persona(self, name: str) -> Persona:
+        return next(p for p in self._scenario.participants() if p.name == name)
+
+    async def _take_turn(self, persona: Persona) -> bool:
+        """Requests one reply and returns whether it ended the conversation."""
+        is_protagonist = persona.name == self._scenario.protagonist.name
+        messages = build_participant_messages(
+            self._scenario,
+            persona,
+            strategy=self._strategy if is_protagonist else None,
+            mood=self._moods[persona.name],
+            transcript=self._turns,
+        )
+        if self._before_call:
+            self._before_call()
+        completion = await self._provider.complete(
+            messages, model=persona.model, temperature=self._temperature
+        )
+        self._usage += Usage(
+            calls=1, input_tokens=completion.input_tokens, output_tokens=completion.output_tokens
+        )
+        reply = clean_reply(
+            completion.text,
+            speaker=persona.name,
+            participants=[p.name for p in self._scenario.participants()],
+        )
+        self._last_speaker = persona.name
+        if reply.text:
+            await self._record(persona.name, reply.text)
+        return reply.ended
+
+    async def _record(self, speaker: str, text: str) -> None:
+        turn = Turn(index=self._spoken, speaker=speaker, text=text)
+        self._turns.append(turn)
+        self._last_text = text
+        if self._on_turn:
+            await self._on_turn(turn)

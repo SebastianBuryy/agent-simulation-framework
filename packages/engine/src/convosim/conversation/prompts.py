@@ -1,0 +1,130 @@
+"""All prompt text sent to models, kept in one place."""
+
+from collections.abc import Sequence
+
+from convosim.models.run import Turn
+from convosim.models.scenario import OutcomeSpec, Persona, Scenario, Strategy
+from convosim.providers.base import ChatMessage
+
+SYSTEM_SPEAKER = "system"
+END_MARKER = "[END]"
+
+_RULES = (
+    "Stay in character. Reply with only your next spoken message, 1\u20134 sentences.",
+    "Do not write lines for anyone else.",
+    "If the conversation has reached a natural conclusion (a decision is made or someone "
+    f"leaves), end your message with {END_MARKER}.",
+)
+_NOT_STARTED = "(The conversation is about to begin.)"
+_JUDGE_INSTRUCTIONS = (
+    "You are an impartial analyst. Read the conversation below and report what "
+    "actually happened. Base every answer only on what the participants said. "
+    "Do not guess about anything the conversation does not settle."
+)
+
+
+def join_note(persona: Persona) -> str:
+    """The system note announcing that a persona has entered the conversation."""
+    return f"{persona.name} ({persona.role}) joins the conversation."
+
+
+def build_participant_messages(
+    scenario: Scenario,
+    persona: Persona,
+    *,
+    strategy: Strategy | None,
+    mood: str | None,
+    transcript: Sequence[Turn],
+) -> list[ChatMessage]:
+    """Builds the system and user messages that ask `persona` for its next turn."""
+    return [
+        {
+            "role": "system",
+            "content": _system_prompt(scenario, persona, strategy, mood, transcript),
+        },
+        {"role": "user", "content": _user_prompt(persona, transcript)},
+    ]
+
+
+def build_judge_messages(scenario: Scenario, transcript: Sequence[Turn]) -> list[ChatMessage]:
+    """Builds the messages that ask the judge to extract the scenario's outcomes."""
+    outcomes = "\n".join(_describe_outcome(outcome) for outcome in scenario.outcomes)
+    system = "\n\n".join(
+        (
+            _JUDGE_INSTRUCTIONS,
+            f"Situation: {scenario.situation}",
+            f"Outcomes to report:\n{outcomes}",
+        )
+    )
+    lines = "\n".join(_judge_line(turn) for turn in transcript) or "(No one spoke.)"
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": f"Conversation:\n{lines}"},
+    ]
+
+
+def _system_prompt(
+    scenario: Scenario,
+    persona: Persona,
+    strategy: Strategy | None,
+    mood: str | None,
+    transcript: Sequence[Turn],
+) -> str:
+    sections = [
+        scenario.situation,
+        f"You are {persona.name}, {persona.role}.",
+        f"About you: {persona.public_profile}",
+        f"Private, known only to you: {persona.private_brief}",
+    ]
+    if mood:
+        sections.append(f"Today: {mood}")
+    others = _present_others(scenario, persona, transcript)
+    if others:
+        sections.append(
+            "Others in the conversation:\n" + "\n".join(_describe_other(p) for p in others)
+        )
+    if strategy:
+        sections.append(f"Your approach: {strategy.instructions}")
+    sections.append("\n".join(_RULES))
+    return "\n\n".join(sections)
+
+
+def _present_others(
+    scenario: Scenario, persona: Persona, transcript: Sequence[Turn]
+) -> list[Persona]:
+    announced = {turn.text for turn in transcript if turn.speaker == SYSTEM_SPEAKER}
+    return [
+        other
+        for other in scenario.participants()
+        if other.name != persona.name
+        and (other.joins_at_turn == 0 or join_note(other) in announced)
+    ]
+
+
+def _describe_other(persona: Persona) -> str:
+    return f"- {persona.name}, {persona.role}. {persona.public_profile}"
+
+
+def _user_prompt(persona: Persona, transcript: Sequence[Turn]) -> str:
+    if transcript:
+        body = "Conversation so far:\n" + "\n".join(_transcript_line(turn) for turn in transcript)
+    else:
+        body = _NOT_STARTED
+    return f"{body}\n\nWrite {persona.name}'s next message."
+
+
+def _transcript_line(turn: Turn) -> str:
+    if turn.speaker == SYSTEM_SPEAKER:
+        return f"[{turn.text}]"
+    return f"{turn.speaker}: {turn.text}"
+
+
+def _judge_line(turn: Turn) -> str:
+    return f"#{turn.index} {_transcript_line(turn)}"
+
+
+def _describe_outcome(outcome: OutcomeSpec) -> str:
+    line = f"- {outcome.name} ({outcome.type}): {outcome.description}"
+    if outcome.categories:
+        line += f" Choose one of: {', '.join(outcome.categories)}."
+    return line
