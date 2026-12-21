@@ -1,90 +1,129 @@
-# Multi-Agent Simulation Framework - SwEng Project 22
+# convosim
 
-## 🖼️ Visual Walkthrough
+Run your conversation 100 times before you have it once.
 
-<h3 align="center">Landing Page</h3>
+convosim is a conversation simulator for high-stakes talks such as asking for a raise, pitching an investor or giving hard feedback. You describe the people involved and a few strategies you could take. The engine plays each strategy out many times with language-model personas, then reports the odds: how often each approach worked, how confident that estimate is, and where conversations tended to go wrong. Any run can be replayed turn by turn.
 
-![Landing Page](./frontend/public/images/landingpage.png)
+## Prepare, not predict
 
-<h3 align="center">Configurator</h3>
+Results are labelled "in simulation" on purpose. The personas are model-generated, so the numbers show how a strategy behaves against a plausible counterpart, not what will happen in real life. Use them to find weak spots and rehearse responses. Every report shows its sample size and confidence intervals, and it says so when two strategies are not clearly different.
 
-![Configurator](./frontend/public/images/configurator.png)
+## Status
 
-<h3 align="center">Simulation Catalog</h3>
+This is the first milestone (M1): the simulation engine and a command-line interface. A web app for building scenarios and watching runs live is the next step and is not part of this release.
 
-![Simulation Catalog](./frontend/public/images/simulationcatalog.png)
+The original 2025 university project (SwEng Project 22) is archived at the git tag `v0-sweng-archive`.
 
-<h3 align="center">Renderer</h3>
+## Quickstart
 
-![Renderer](./frontend/public/images/renderer.png)
+Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/). If `uv` is not on your PATH, prefix each command with `python -m` (for example `python -m uv sync`).
 
-<h3 align="center">Dashboard</h3>
-
-![Dashboard](./frontend/public/images/dashboard.png)
-
-## 🔧 Prerequisites
-
-To run this project locally, ensure you have the following installed:
-
-- Node.js with 'npm' installed
-- Python 3.8+ with 'pip' installed
-- MongoDB – a local MongoDB instance is required for database operations.
-- OpenAI API Key
-
-**(Optional):** MongoDB Compass is recommended to visualize how the queue, catalog, and output syncs with the backend.
-
-## 🚀 Getting Started
-
-### Running Backend Service
-
-1. Install required python modules: \
-   `pip install -r backend/src/requirements.txt`
-2. Populate required environment variables in `backend/src/.env`:
-
-```
-OPENAI_API_KEY="..."
-DB_CONNECTION_STRING="mongodb://localhost:27017"
+```sh
+uv sync
+uv run convosim templates list
 ```
 
-3. Run service: \
-   `python backend/src/main.py`
+Run a template with the built-in fake provider. It needs no model and is useful for seeing the output:
 
-### Running Frontend
+```sh
+uv run convosim run --template salary_negotiation --provider fake --runs 2
+```
 
-1. Install required node modules: \
-   `npm install`
-2. Run the frontend: \
-   `npm run dev`
+### With a local model (Ollama)
 
-## ✨ Key Features
+Install [Ollama](https://ollama.com), then:
 
-Our framework makes it easy to create and analyze complex multi-agent simulations powered by LLMs.
+```sh
+ollama pull qwen3:8b
+uv run convosim run --template salary_negotiation --runs 5
+```
 
-- 🛠️ **Agent Configurator**  
-  Define roles, goals, and hyperparameters for agents. Queue your simulation and let the system handle the rest.
+Ollama is the default provider, so no flag is needed.
 
-- 🖼️ **Simulation Renderer**  
-  Visualize multi-agent interactions, including adversarial and partial-information scenarios, for deeper insights.
+### With a hosted model
 
-- 📊 **Analytics Dashboard**  
-  Track performance metrics, outcome distributions, and refine your simulation strategies through continuous feedback.
+Set the provider's API key, then pick the provider. Groq and OpenRouter are built in.
 
-## 🔭 Next Steps
+```sh
+# bash
+export GROQ_API_KEY=...
+```
 
-Here are some planned improvements and future considerations for the project:
+```powershell
+# PowerShell
+$env:GROQ_API_KEY = "..."
+```
 
-- 👤 **User Accounts**  
-  Implement authentication and user-specific simulation management.
+```sh
+uv run convosim run --template salary_negotiation --provider groq --runs 25
+```
 
-- 🖼️ **Enhanced Rendering Capabilities**  
-  Add support for more detailed visualizations, including 3D rendering, and TTS audio output.
+Keys are read from the environment and are never written to disk by convosim.
 
-- 💳 **Simulation Payment System**  
-  Integrate a payment gateway to allow users to pay per simulation or subscribe for premium access.
+## CLI reference
 
-- ☁️ **Deployment & Hosting**  
-  Host the full-stack application online for public access, enabling real-time usage and persistent data storage.
+| Command | Purpose |
+| --- | --- |
+| `convosim run [SCENARIO_PATH]` | Simulate every strategy of a scenario and print the odds report. |
+| `convosim templates list` | List the bundled scenario templates. |
+| `convosim templates show ID` | Print a template as YAML, ready to copy and edit. |
+| `convosim providers list` | List the configured providers. |
+| `convosim providers check [NAME]` | Send one tiny completion to confirm a provider is reachable. |
 
-## 🔓 License
+Options for `convosim run`:
+
+| Option | Description |
+| --- | --- |
+| `--template ID` | Bundled template to run. Omit it when you pass a scenario file. |
+| `--runs N` | Conversations to simulate per strategy. Default 10. |
+| `--provider NAME` | Provider to use. Default `ollama`. |
+| `--model NAME` | Override the provider's model. |
+| `--judge-model NAME` | Model used to judge finished conversations. |
+| `--param key=value` | Override a scenario parameter. Repeatable. |
+| `--seed N` | Base seed for reproducible runs. Default 0. |
+| `--max-cost USD` | Stop making calls after this estimated cost. |
+| `--out PATH` | Write the report and every run as JSON. |
+| `--config PATH` | Provider config file (TOML). |
+
+To write your own scenario, run `convosim templates show salary_negotiation > my_scenario.yaml`, edit it, and pass the file to `convosim run`.
+
+## Provider configuration
+
+Built-in providers are `ollama`, `groq`, `openrouter` and `fake`. Every real provider is an OpenAI-compatible endpoint. To change a built-in or add your own, create a `convosim.toml` in the working directory, or point to one with `--config` or the `CONVOSIM_CONFIG` environment variable. Each `[providers.<name>]` table is merged over the built-in of the same name.
+
+```toml
+[providers.ollama]
+model = "llama3.1:8b"
+
+[providers.together]
+kind = "hosted"
+base_url = "https://api.together.xyz/v1"
+model = "meta-llama/Llama-3.1-8B-Instruct-Turbo"
+api_key_env = "TOGETHER_API_KEY"
+max_concurrency = 8
+input_usd_per_mtok = 0.18
+output_usd_per_mtok = 0.18
+```
+
+The price fields feed the estimated cost shown after a run and the `--max-cost` cap. They default to zero.
+
+## Development
+
+```sh
+uv run ruff check
+uv run ruff format --check
+uv run pyright
+uv run pytest -q
+```
+
+Unit tests use a fake provider and never call a model. A test that talks to a real local model is opt-in:
+
+```sh
+uv run pytest -m ollama -q
+```
+
+The engine lives in `packages/engine`. The design is in `docs/superpowers/specs/2026-12-21-conversation-simulator-design.md`.
+
+## License
 
 This project is licensed under the terms of the [MIT License](LICENSE).
