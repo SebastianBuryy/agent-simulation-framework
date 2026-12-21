@@ -1,0 +1,82 @@
+"""Built-in provider configurations and the TOML overlay that customizes them."""
+
+import os
+import tomllib
+from pathlib import Path
+from typing import Any
+
+from pydantic import ValidationError
+
+from convosim.providers.base import Provider, ProviderConfig, ProviderError
+from convosim.providers.fake import FakeProvider
+from convosim.providers.openai_compat import OpenAICompatProvider
+
+CONFIG_ENV_VAR = "CONVOSIM_CONFIG"
+DEFAULT_CONFIG_FILE = Path("convosim.toml")
+FAKE_BASE_URL = "fake://"
+
+# Model names are placeholders until the benchmark that picks recommended defaults.
+BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
+    "ollama": ProviderConfig(
+        name="ollama",
+        kind="local",
+        base_url="http://localhost:11434/v1",
+        model="qwen3:8b",
+    ),
+    "groq": ProviderConfig(
+        name="groq",
+        kind="hosted",
+        base_url="https://api.groq.com/openai/v1",
+        api_key_env="GROQ_API_KEY",
+        model="llama-3.1-8b-instant",
+    ),
+    "openrouter": ProviderConfig(
+        name="openrouter",
+        kind="hosted",
+        base_url="https://openrouter.ai/api/v1",
+        api_key_env="OPENROUTER_API_KEY",
+        model="meta-llama/llama-3.1-8b-instruct",
+    ),
+    "fake": ProviderConfig(name="fake", kind="local", base_url=FAKE_BASE_URL, model="fake"),
+}
+
+
+def _resolve_config_path(config_path: Path | None) -> Path | None:
+    if config_path is not None:
+        return config_path
+    if env_path := os.environ.get(CONFIG_ENV_VAR):
+        return Path(env_path)
+    return DEFAULT_CONFIG_FILE if DEFAULT_CONFIG_FILE.exists() else None
+
+
+def load_provider_configs(config_path: Path | None = None) -> dict[str, ProviderConfig]:
+    """Returns the built-in providers overlaid with `[providers.<name>]` TOML tables."""
+    configs = dict(BUILTIN_PROVIDERS)
+    path = _resolve_config_path(config_path)
+    if path is None:
+        return configs
+    try:
+        with path.open("rb") as handle:
+            tables: dict[str, dict[str, Any]] = tomllib.load(handle).get("providers", {})
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise ProviderError(f"Cannot read provider config '{path}': {error}") from error
+    for name, table in tables.items():
+        base = configs[name].model_dump() if name in configs else {}
+        try:
+            configs[name] = ProviderConfig.model_validate({**base, **table, "name": name})
+        except ValidationError as error:
+            raise ProviderError(f"Invalid provider '{name}' in '{path}': {error}") from error
+    return configs
+
+
+def create_provider(config: ProviderConfig) -> Provider:
+    if config.base_url == FAKE_BASE_URL:
+        return FakeProvider(config=config)
+    api_key = None
+    if config.api_key_env is not None:
+        api_key = os.environ.get(config.api_key_env)
+        if not api_key:
+            raise ProviderError(
+                f"Provider '{config.name}' needs the {config.api_key_env} environment variable."
+            )
+    return OpenAICompatProvider(config, api_key=api_key)

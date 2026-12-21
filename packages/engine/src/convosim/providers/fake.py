@@ -1,0 +1,102 @@
+"""A deterministic in-process provider for tests and offline demos."""
+
+import hashlib
+import json
+import re
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from convosim.providers.base import ChatMessage, Completion, ProviderConfig
+
+Responder = Callable[[Sequence[ChatMessage], str | None, dict[str, Any] | None], str]
+
+_END_AFTER_TURNS = 6
+_TURN_LINE = re.compile(r"^[^:\n]{1,40}: ", re.MULTILINE)
+_SENTENCES = (
+    "I hear you, and I want to find something that works for both of us.",
+    "Let me explain where I am coming from on this.",
+    "That is a fair point, though I still have some concerns.",
+    "Can we talk about what is realistic here?",
+    "I would like to move this forward if we can agree on the basics.",
+    "Here is what I can offer, and I hope it helps.",
+)
+_END_MARKER = "[END]"
+
+FAKE_CONFIG = ProviderConfig(name="fake", kind="local", base_url="fake://", model="fake")
+
+
+def _digest(messages: Sequence[ChatMessage]) -> int:
+    payload = json.dumps(list(messages), sort_keys=True).encode()
+    return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")
+
+
+def _fake_value(spec: dict[str, Any], seed: int) -> Any:
+    types = spec.get("type", [])
+    kinds = {types} if isinstance(types, str) else set(types)
+    if enum := [value for value in spec.get("enum", []) if value is not None]:
+        return enum[seed % len(enum)]
+    if "boolean" in kinds:
+        return seed % 2 == 0
+    if "number" in kinds or "integer" in kinds:
+        return 5 + seed % 16
+    return "n/a"
+
+
+def _structured_reply(schema: dict[str, Any], seed: int) -> str:
+    outcome_specs = schema.get("properties", {}).get("outcomes", {}).get("properties", {})
+    outcomes = {
+        name: _fake_value(spec, seed + index)
+        for index, (name, spec) in enumerate(outcome_specs.items())
+    }
+    return json.dumps(
+        {
+            "outcomes": outcomes,
+            "turning_point": "The conversation shifted when both sides named their limits.",
+            "objections": ["Concern about timing"] if seed % 3 == 0 else [],
+        }
+    )
+
+
+def _participant_reply(messages: Sequence[ChatMessage], seed: int) -> str:
+    last = messages[-1]["content"] if messages else ""
+    first = _SENTENCES[seed % len(_SENTENCES)]
+    second = _SENTENCES[(seed // len(_SENTENCES)) % len(_SENTENCES)]
+    text = first if first == second else f"{first} {second}"
+    if len(_TURN_LINE.findall(last)) >= _END_AFTER_TURNS:
+        text = f"{text} {_END_MARKER}"
+    return text
+
+
+def default_fake_responder(
+    messages: Sequence[ChatMessage],
+    model: str | None,
+    json_schema: dict[str, Any] | None,
+) -> str:
+    seed = _digest(messages)
+    if json_schema is not None:
+        return _structured_reply(json_schema, seed)
+    return _participant_reply(messages, seed)
+
+
+class FakeProvider:
+    def __init__(
+        self,
+        responder: Responder | None = None,
+        config: ProviderConfig | None = None,
+    ) -> None:
+        self.config = config or FAKE_CONFIG
+        self._responder = responder or default_fake_responder
+        self.calls: list[tuple[list[ChatMessage], dict[str, Any] | None]] = []
+
+    async def complete(
+        self,
+        messages: Sequence[ChatMessage],
+        *,
+        model: str | None = None,
+        temperature: float = 0.8,
+        json_schema: dict[str, Any] | None = None,
+    ) -> Completion:
+        self.calls.append((list(messages), json_schema))
+        text = self._responder(messages, model, json_schema)
+        input_chars = sum(len(message["content"]) for message in messages)
+        return Completion(text=text, input_tokens=input_chars // 4, output_tokens=len(text) // 4)

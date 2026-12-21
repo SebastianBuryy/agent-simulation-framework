@@ -1,0 +1,64 @@
+"""Provider protocol and the types shared by every provider implementation."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any, Literal, Protocol, TypedDict
+
+from pydantic import BaseModel
+
+_LOCAL_CONCURRENCY = 2
+_HOSTED_CONCURRENCY = 8
+
+
+class ChatMessage(TypedDict):
+    role: Literal["system", "user", "assistant"]
+    content: str
+
+
+@dataclass(frozen=True)
+class Completion:
+    text: str
+    input_tokens: int
+    output_tokens: int
+
+
+class ProviderError(RuntimeError):
+    """A provider failure whose message is safe to show to the user."""
+
+
+class ProviderConfig(BaseModel):
+    name: str
+    kind: Literal["local", "hosted"]
+    base_url: str
+    model: str
+    api_key_env: str | None = None
+    max_concurrency: int | None = None
+    input_usd_per_mtok: float = 0.0
+    output_usd_per_mtok: float = 0.0
+    timeout_s: float = 120.0
+
+    @property
+    def concurrency(self) -> int:
+        if self.max_concurrency is not None:
+            return self.max_concurrency
+        return _LOCAL_CONCURRENCY if self.kind == "local" else _HOSTED_CONCURRENCY
+
+    def cost(self, input_tokens: int, output_tokens: int) -> float:
+        return (
+            input_tokens * self.input_usd_per_mtok + output_tokens * self.output_usd_per_mtok
+        ) / 1_000_000
+
+
+class Provider(Protocol):
+    config: ProviderConfig
+
+    async def complete(
+        self,
+        messages: Sequence[ChatMessage],
+        *,
+        model: str | None = None,
+        temperature: float = 0.8,
+        json_schema: dict[str, Any] | None = None,
+    ) -> Completion:
+        """Returns one completion. A non-None `json_schema` requests structured output."""
+        ...

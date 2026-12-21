@@ -1,0 +1,254 @@
+import asyncio
+import json
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+import httpx
+import pytest
+from convosim.providers import base, openai_compat
+from convosim.providers.base import ChatMessage, ProviderConfig, ProviderError
+from convosim.providers.fake import FakeProvider, default_fake_responder
+from convosim.providers.openai_compat import OpenAICompatProvider
+from convosim.providers.registry import (
+    BUILTIN_PROVIDERS,
+    create_provider,
+    load_provider_configs,
+)
+
+MESSAGES: list[ChatMessage] = [{"role": "user", "content": "hello"}]
+OK_BODY = {
+    "choices": [{"message": {"content": "hi"}}],
+    "usage": {"prompt_tokens": 10, "completion_tokens": 2},
+}
+
+Handler = Callable[[httpx.Request], httpx.Response]
+
+
+def make_provider(
+    handler: Callable[[httpx.Request], object],
+    config: ProviderConfig | None = None,
+) -> OpenAICompatProvider:
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))  # type: ignore[arg-type]
+    return OpenAICompatProvider(config or BUILTIN_PROVIDERS["ollama"], http_client=client)
+
+
+@pytest.fixture(autouse=True)
+def no_backoff(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def instant(_: float) -> None:
+        return None
+
+    monkeypatch.setattr(openai_compat, "_sleep", instant)
+
+
+async def test_complete_returns_text_and_usage() -> None:
+    provider = make_provider(lambda _: httpx.Response(200, json=OK_BODY))
+    completion = await provider.complete(MESSAGES)
+    assert (completion.text, completion.input_tokens, completion.output_tokens) == ("hi", 10, 2)
+
+
+async def test_missing_usage_counts_as_zero() -> None:
+    body = {"choices": [{"message": {"content": "hi"}}]}
+    provider = make_provider(lambda _: httpx.Response(200, json=body))
+    completion = await provider.complete(MESSAGES)
+    assert (completion.input_tokens, completion.output_tokens) == (0, 0)
+
+
+async def test_json_schema_sent_as_response_format() -> None:
+    schema = {"type": "object", "properties": {"a": {"type": "boolean"}}}
+    seen: list[dict[str, object]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=OK_BODY)
+
+    await make_provider(handler).complete(MESSAGES, json_schema=schema)
+    assert seen[0]["response_format"] == {
+        "type": "json_schema",
+        "json_schema": {"name": "output", "schema": schema},
+    }
+
+
+async def test_retries_429_then_succeeds() -> None:
+    hits: list[int] = []
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        hits.append(1)
+        return httpx.Response(429 if len(hits) <= 2 else 200, json=OK_BODY)
+
+    completion = await make_provider(handler).complete(MESSAGES)
+    assert completion.text == "hi"
+    assert len(hits) == 3
+
+
+async def test_gives_up_after_4_attempts() -> None:
+    hits: list[int] = []
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        hits.append(1)
+        return httpx.Response(503, json={"error": {"message": "overloaded"}})
+
+    with pytest.raises(ProviderError):
+        await make_provider(handler).complete(MESSAGES)
+    assert len(hits) == 4
+
+
+async def test_connection_error_message_is_actionable() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused", request=request)
+
+    with pytest.raises(ProviderError) as local:
+        await make_provider(handler).complete(MESSAGES)
+    assert "Cannot reach provider 'ollama'" in str(local.value)
+    assert "is Ollama running" in str(local.value)
+
+    with pytest.raises(ProviderError) as hosted:
+        await make_provider(handler, BUILTIN_PROVIDERS["groq"]).complete(MESSAGES)
+    assert "check your network / base_url" in str(hosted.value)
+
+
+async def test_model_not_found_message() -> None:
+    body = {"error": {"message": 'model "qwen3:8b" not found'}}
+    provider = make_provider(lambda _: httpx.Response(404, json=body))
+    with pytest.raises(ProviderError, match="ollama pull qwen3:8b"):
+        await provider.complete(MESSAGES)
+
+
+async def test_400_not_retried() -> None:
+    hits: list[int] = []
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        hits.append(1)
+        return httpx.Response(400, json={"error": {"message": "bad request"}})
+
+    with pytest.raises(ProviderError):
+        await make_provider(handler).complete(MESSAGES)
+    assert len(hits) == 1
+
+
+async def test_concurrency_capped() -> None:
+    config = BUILTIN_PROVIDERS["ollama"].model_copy(update={"max_concurrency": 2})
+    in_flight = 0
+    peak = 0
+    release = asyncio.Event()
+
+    async def handler(_: httpx.Request) -> httpx.Response:
+        nonlocal in_flight, peak
+        in_flight += 1
+        peak = max(peak, in_flight)
+        await release.wait()
+        in_flight -= 1
+        return httpx.Response(200, json=OK_BODY)
+
+    provider = make_provider(handler, config)
+    tasks = [asyncio.create_task(provider.complete(MESSAGES)) for _ in range(6)]
+    await asyncio.sleep(0.05)
+    release.set()
+    await asyncio.gather(*tasks)
+    assert peak == 2
+
+
+def test_registry_overrides_from_toml(tmp_path: Path) -> None:
+    path = tmp_path / "convosim.toml"
+    path.write_text('[providers.ollama]\nmodel = "llama3.1:8b"\n', encoding="utf-8")
+    configs = load_provider_configs(path)
+    assert configs["ollama"].model == "llama3.1:8b"
+    assert configs["ollama"].base_url == BUILTIN_PROVIDERS["ollama"].base_url
+    assert "groq" in configs
+
+
+def test_registry_adds_new_provider_from_toml(tmp_path: Path) -> None:
+    path = tmp_path / "convosim.toml"
+    path.write_text(
+        '[providers.custom]\nkind = "hosted"\nbase_url = "http://x/v1"\nmodel = "m"\n',
+        encoding="utf-8",
+    )
+    assert load_provider_configs(path)["custom"].name == "custom"
+
+
+def test_registry_uses_env_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "other.toml"
+    path.write_text('[providers.ollama]\nmodel = "from-env"\n', encoding="utf-8")
+    monkeypatch.setenv("CONVOSIM_CONFIG", str(path))
+    assert load_provider_configs()["ollama"].model == "from-env"
+
+
+def test_missing_api_key_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    with pytest.raises(
+        ProviderError,
+        match=re.escape("Provider 'groq' needs the GROQ_API_KEY environment variable."),
+    ):
+        create_provider(BUILTIN_PROVIDERS["groq"])
+
+
+def test_create_provider_fake() -> None:
+    assert isinstance(create_provider(BUILTIN_PROVIDERS["fake"]), FakeProvider)
+
+
+def test_concurrency_defaults() -> None:
+    assert BUILTIN_PROVIDERS["ollama"].concurrency == 2
+    assert BUILTIN_PROVIDERS["groq"].concurrency == 8
+
+
+def test_cost() -> None:
+    config = BUILTIN_PROVIDERS["ollama"].model_copy(
+        update={"input_usd_per_mtok": 0.05, "output_usd_per_mtok": 0.08}
+    )
+    assert config.cost(1_000_000, 500_000) == pytest.approx(0.09)
+    assert base.ProviderConfig is ProviderConfig
+
+
+def _schema() -> dict[str, object]:
+    nullable = ["boolean", "null"]
+    return {
+        "type": "object",
+        "properties": {
+            "outcomes": {
+                "type": "object",
+                "properties": {
+                    "agreed": {"type": nullable},
+                    "pct": {"type": ["number", "null"]},
+                    "kind": {"type": ["string", "null"], "enum": [None, "raise", "bonus"]},
+                    "notes": {"type": ["string", "null"]},
+                },
+            },
+            "turning_point": {"type": "string"},
+            "objections": {"type": "array", "items": {"type": "string"}},
+        },
+    }
+
+
+def test_fake_provider_json_matches_schema() -> None:
+    raw = default_fake_responder(MESSAGES, None, _schema())
+    data = json.loads(raw)
+    assert set(data["outcomes"]) == {"agreed", "pct", "kind", "notes"}
+    assert isinstance(data["outcomes"]["agreed"], bool)
+    assert 5 <= data["outcomes"]["pct"] <= 20
+    assert data["outcomes"]["kind"] in {"raise", "bonus"}
+    assert data["outcomes"]["notes"] == "n/a"
+    assert "turning_point" in data
+    assert isinstance(data["objections"], list)
+
+
+def test_fake_participant_ends_after_enough_turns() -> None:
+    def transcript(turns: int) -> list[ChatMessage]:
+        lines = "\n".join(f"Alex: line {i}" for i in range(turns))
+        return [
+            {"role": "system", "content": "You are Sam."},
+            {"role": "user", "content": f"{lines}\n\nWrite Sam's next message."},
+        ]
+
+    assert "[END]" not in default_fake_responder(transcript(2), None, None)
+    assert default_fake_responder(transcript(6), None, None).endswith("[END]")
+    assert default_fake_responder(transcript(2), None, None) == default_fake_responder(
+        transcript(2), None, None
+    )
+
+
+async def test_fake_provider_records_calls() -> None:
+    provider = FakeProvider(lambda *_: "xxxxxxxx")
+    completion = await provider.complete(MESSAGES, json_schema={"type": "object"})
+    assert completion.text == "xxxxxxxx"
+    assert completion.output_tokens == 2
+    assert provider.calls == [(MESSAGES, {"type": "object"})]
