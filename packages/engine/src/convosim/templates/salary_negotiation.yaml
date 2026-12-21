@@ -23,7 +23,15 @@ parameters:
   - name: leverage
     label: Your leverage
     type: text
-    default: Shipped the payments migration two months early; holds a competing offer at 82,000.
+    default: >-
+      You shipped the payments migration two months early. You also hold a
+      competing offer at 82,000.
+  - name: market_range
+    label: Market data
+    type: text
+    default: >-
+      Market data for this role and city puts mid-level salaries between 72,000
+      and 84,000.
 protagonist:
   name: Alex
   role: Mid-level software engineer
@@ -33,7 +41,7 @@ protagonist:
   private_brief: >-
     You are Alex, a mid-level software engineer with two years at the company.
     You earn {{current_salary}} GBP a year and you want a raise of at least
-    {{target_raise_percent}}%. Your leverage: {{leverage}}
+    {{target_raise_percent}}%. Your leverage: {{leverage}} {{market_range}}
     You like your team and would rather stay, but you will not accept a token
     increase. You have never negotiated pay before and feel nervous about it.
     You do not reveal your walk-away point, and you never invent facts that
@@ -103,8 +111,8 @@ outcomes:
     type: boolean
   - name: final_raise_percent
     description: >-
-      The raise percentage agreed or offered at the end of the conversation,
-      0 if none.
+      The immediate raise percentage agreed at the end. 0 if there was no
+      agreement or no immediate raise.
     type: number
   - name: deal_type
     description: >-

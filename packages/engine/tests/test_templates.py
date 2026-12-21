@@ -15,7 +15,9 @@ def test_load_and_resolve_salary() -> None:
     dump = scenario_to_yaml(resolved)
     assert "{{" not in dump
     assert "70000" in dump
-    assert "12" in dump
+    brief = resolved.protagonist.private_brief
+    assert "at least 12%" in brief
+    assert "between 72,000 and 84,000" in brief
 
 
 def test_unknown_template_error_lists_ids() -> None:
@@ -27,3 +29,5 @@ async def test_salary_runs_end_to_end_with_fake() -> None:
     scenario = resolve_parameters(load_template("salary_negotiation"), {})
     result = await run_simulation(scenario, FakeProvider(), runs_per_strategy=2)
     assert len(result.report.strategies) == 4
+    speakers = {turn.speaker for run in result.runs for turn in run.turns}
+    assert {"Alex", "Dana", "Priya"} <= speakers
