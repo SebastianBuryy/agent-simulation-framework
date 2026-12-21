@@ -81,9 +81,11 @@ Options for `convosim run`:
 | `--judge-model NAME` | Model used to judge finished conversations. |
 | `--param key=value` | Override a scenario parameter. Repeatable. |
 | `--seed N` | Base seed for reproducible runs. Default 0. |
-| `--max-cost USD` | Stop making calls after this estimated cost. |
+| `--max-cost USD` | Stop making calls after this estimated cost. Needs token prices for the provider. |
 | `--out PATH` | Write the report and every run as JSON. |
 | `--config PATH` | Provider config file (TOML). |
+
+`convosim run` exits with 0 on success, 1 when no run could be scored (the report still prints, with the most common error per strategy), and 2 for invalid input or an unreachable provider. The usage line shows an estimated cost when the provider has token prices, `free (local)` for unpriced local providers and `cost unknown` for unpriced hosted ones.
 
 To write your own scenario, run `convosim templates show salary_negotiation > my_scenario.yaml`, edit it, and pass the file to `convosim run`.
 
@@ -105,7 +107,7 @@ input_usd_per_mtok = 0.18
 output_usd_per_mtok = 0.18
 ```
 
-The price fields feed the estimated cost shown after a run and the `--max-cost` cap. They default to zero.
+The price fields feed the estimated cost shown after a run and the `--max-cost` cap, which is refused for a provider without prices. They default to zero.
 
 `structured_output` controls how the judge asks for JSON. The default, `json_schema`, sends the full schema to the server. Servers that ignore or reject it can use `json_object`, which requests plain JSON mode and describes the shape in the system message instead. Groq and OpenRouter default to `json_object`, Ollama to `json_schema`.
 

@@ -8,9 +8,12 @@ import pytest
 from convosim import cli
 from convosim.analysis.report import Report, StrategyReport
 from convosim.analysis.stats import NumericSummary
-from convosim.cli_render import render_report, render_usage
-from convosim.models import Usage
+from convosim.cli_render import render_failures, render_report, render_usage
+from convosim.models import Run, RunStatus, Usage
 from convosim.providers.base import ChatMessage, Completion, ProviderConfig, ProviderError
+from convosim.providers.fake import FAKE_CONFIG, FakeProvider, Responder
+from convosim.scenario_io import scenario_to_yaml
+from convosim.templates import load_template
 from rich.console import Console
 from typer.testing import CliRunner
 
@@ -37,9 +40,6 @@ def test_run_writes_json(tmp_path: Path) -> None:
 
 
 def test_run_from_scenario_path(tmp_path: Path) -> None:
-    from convosim.scenario_io import scenario_to_yaml
-    from convosim.templates import load_template
-
     path = tmp_path / "scenario.yaml"
     path.write_text(scenario_to_yaml(load_template("salary_negotiation")), encoding="utf-8")
     result = runner.invoke(cli.app, ["run", str(path), "--provider", "fake", "--runs", "1"])
@@ -115,6 +115,9 @@ class _UnreachableProvider:
         json_schema: dict[str, Any] | None = None,
     ) -> Completion:
         raise ProviderError("Cannot reach provider 'ollama' at localhost. Is Ollama running?")
+
+    async def aclose(self) -> None:
+        return None
 
 
 def test_unreachable_ollama_exit_2(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -230,4 +233,146 @@ def test_render_report_handles_unscored_strategy() -> None:
 
 def test_render_usage_line() -> None:
     usage = Usage(calls=12, input_tokens=1000, output_tokens=500, cost_usd=0.0123)
-    assert render_usage(usage) == "12 calls \u00b7 1,000 in / 500 out tokens \u00b7 est. $0.0123"
+    priced = FAKE_CONFIG.model_copy(update={"input_usd_per_mtok": 1.0})
+    assert (
+        render_usage(usage, priced)
+        == "12 calls \u00b7 1,000 in / 500 out tokens \u00b7 est. $0.0123"
+    )
+
+
+def test_render_usage_marks_local_models_free() -> None:
+    assert render_usage(Usage(calls=1), FAKE_CONFIG).endswith("free (local)")
+
+
+def test_render_usage_marks_unpriced_hosted_models_unknown() -> None:
+    hosted = FAKE_CONFIG.model_copy(update={"kind": "hosted"})
+    assert render_usage(Usage(calls=1), hosted).endswith("cost unknown")
+
+
+def _run(strategy: str, status: RunStatus, error: str | None = None) -> Run:
+    return Run(id=f"{strategy}-{status}", strategy=strategy, seed=0, status=status, error=error)
+
+
+def test_render_failures_summarises_unscored_runs_per_strategy() -> None:
+    runs = [
+        _run("Soft", "failed", "boom"),
+        _run("Soft", "failed", "boom"),
+        _run("Soft", "extraction_failed", "bad json"),
+        _run("Soft", "completed"),
+        _run("Firm", "completed"),
+    ]
+    assert render_failures(runs) == ["Soft: 2 failed, 1 extraction_failed. Most common error: boom"]
+
+
+def test_render_failures_escapes_markup() -> None:
+    lines = render_failures([_run("[b]Soft", "failed", "[/x] broke")])
+    assert lines == ["\\[b]Soft: 1 failed. Most common error: \\[/x] broke"]
+
+
+def test_render_failures_is_empty_when_everything_was_scored() -> None:
+    assert render_failures([_run("Soft", "completed")]) == []
+
+
+class _RecordingProvider(FakeProvider):
+    def __init__(self, config: ProviderConfig, responder: Responder | None = None) -> None:
+        super().__init__(responder, config)
+        self.closed = False
+        self.checked_models: list[str | None] = []
+
+    async def complete(
+        self,
+        messages: Sequence[ChatMessage],
+        *,
+        model: str | None = None,
+        temperature: float = 0.8,
+        json_schema: dict[str, Any] | None = None,
+    ) -> Completion:
+        if messages[-1]["content"] == cli.CHECK_PROMPT:
+            self.checked_models.append(model)
+        return await super().complete(
+            messages, model=model, temperature=temperature, json_schema=json_schema
+        )
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+def _install(monkeypatch: pytest.MonkeyPatch, responder: Responder | None = None) -> list[Any]:
+    created: list[_RecordingProvider] = []
+
+    def factory(config: ProviderConfig) -> _RecordingProvider:
+        provider = _RecordingProvider(config, responder)
+        created.append(provider)
+        return provider
+
+    monkeypatch.setattr(cli, "create_provider", factory)
+    return created
+
+
+def test_provider_is_closed_after_a_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    created = _install(monkeypatch)
+    result = runner.invoke(cli.app, [*FAKE_RUN, "--runs", "1"])
+    assert result.exit_code == 0, result.output
+    assert created[0].closed
+
+
+def test_provider_is_closed_when_the_pre_run_check_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        raise ProviderError("down")
+
+    created = _install(monkeypatch, refuse)
+    result = runner.invoke(cli.app, [*FAKE_RUN, "--runs", "1"])
+    assert result.exit_code == 2
+    assert created[0].closed
+
+
+def test_every_distinct_model_is_checked_before_running(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    scenario = load_template("salary_negotiation")
+    dana = scenario.counterparts[0].model_copy(update={"model": "dana-model"})
+    path = tmp_path / "scenario.yaml"
+    path.write_text(
+        scenario_to_yaml(scenario.model_copy(update={"counterparts": [dana]})), encoding="utf-8"
+    )
+    created = _install(monkeypatch)
+    args = ["run", str(path), "--provider", "fake", "--runs", "1", "--judge-model", "judge-model"]
+    result = runner.invoke(cli.app, [*args, "--model", "main-model"])
+    assert result.exit_code == 0, result.output
+    assert created[0].checked_models == ["main-model", "judge-model", "dana-model"]
+
+
+def test_max_cost_requires_prices() -> None:
+    result = runner.invoke(cli.app, [*FAKE_RUN, "--max-cost", "1"])
+    assert result.exit_code == 2
+    assert "needs token prices for provider 'fake'" in result.output
+    assert "input_usd_per_mtok and output_usd_per_mtok in convosim.toml" in result.output
+
+
+def test_max_cost_is_accepted_for_priced_providers(tmp_path: Path) -> None:
+    config = tmp_path / "convosim.toml"
+    config.write_text("[providers.fake]\ninput_usd_per_mtok = 0.1\n", encoding="utf-8")
+    result = runner.invoke(
+        cli.app, [*FAKE_RUN, "--runs", "1", "--max-cost", "100", "--config", str(config)]
+    )
+    assert result.exit_code == 0, result.output
+    assert "est. $" in result.output
+
+
+def test_run_reports_failures_and_exits_1_when_nothing_was_scored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        if messages[-1]["content"] == cli.CHECK_PROMPT:
+            return "OK"
+        raise ProviderError("model exploded")
+
+    _install(monkeypatch, broken)
+    result = runner.invoke(cli.app, [*FAKE_RUN, "--runs", "2"])
+    assert result.exit_code == 1
+    assert "Market data first: 2 failed. Most common error: model exploded" in result.output
+    assert "simulated conversations" in result.output.lower()

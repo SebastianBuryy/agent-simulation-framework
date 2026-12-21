@@ -12,7 +12,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
-from convosim.cli_render import render_providers, render_report, render_usage
+from convosim.cli_render import render_failures, render_providers, render_report, render_usage
 from convosim.models import ParamValue, Scenario
 from convosim.providers.base import Provider, ProviderConfig, ProviderError
 from convosim.providers.registry import create_provider, load_provider_configs
@@ -35,6 +35,7 @@ from convosim.simulation import (
 from convosim.templates import list_templates, load_template
 
 EXIT_USAGE = 2
+EXIT_NO_RESULTS = 1
 CHECK_PROMPT = "Reply with OK."
 
 app = typer.Typer(
@@ -92,14 +93,22 @@ def run(
     with _reported_errors():
         scenario = _load_source(scenario_path, template)
         scenario = resolve_parameters(scenario, _parse_params(scenario, param or []))
-        active = _create_provider(provider, model, config)
+        selected = _select_config(provider, model, config)
+        if max_cost is not None and not selected.is_priced:
+            raise ProviderError(
+                f"--max-cost needs token prices for provider '{selected.name}'. "
+                "Set input_usd_per_mtok and output_usd_per_mtok in convosim.toml."
+            )
+        active = create_provider(selected)
         budget = default_budget(scenario, runs * len(scenario.strategies), max_cost_usd=max_cost)
         result = asyncio.run(_check_and_simulate(scenario, active, runs, judge_model, seed, budget))
     _out.print(render_report(result.report))
     if result.report.comparison_note:
         _out.print(f"\n{result.report.comparison_note}")
+    for line in render_failures(result.runs):
+        _out.print(f"[dim]{line}[/dim]", highlight=False)
     _out.print(f"[dim]{result.report.disclaimer}[/dim]")
-    _out.print(f"[dim]{render_usage(result.report.usage)}[/dim]")
+    _out.print(f"[dim]{escape(render_usage(result.report.usage, selected))}[/dim]")
     if out is not None:
         payload = {
             "report": result.report.model_dump(mode="json"),
@@ -107,6 +116,8 @@ def run(
         }
         out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         _out.print(f"Wrote {escape(str(out))}")
+    if all(strategy.runs_scored == 0 for strategy in result.report.strategies):
+        raise typer.Exit(EXIT_NO_RESULTS)
 
 
 @templates_app.command("list")
@@ -139,8 +150,8 @@ def providers_check(
 ) -> None:
     """Sends one tiny completion to confirm the provider is reachable."""
     with _reported_errors():
-        active = _create_provider(name, None, config)
-        asyncio.run(_check(active))
+        active = create_provider(_select_config(name, None, config))
+        asyncio.run(_check_and_close(active))
     _out.print(f"[green]ok[/green] {name} ({active.config.model})")
 
 
@@ -165,18 +176,31 @@ def _parse_params(scenario: Scenario, pairs: list[str]) -> dict[str, ParamValue]
     return values
 
 
-def _create_provider(name: str, model: str | None, config_path: Path | None) -> Provider:
+def _select_config(name: str, model: str | None, config_path: Path | None) -> ProviderConfig:
     configs = load_provider_configs(config_path)
     if name not in configs:
         raise ProviderError(f"unknown provider '{name}'. Available: {', '.join(sorted(configs))}")
     selected: ProviderConfig = configs[name]
     if model is not None:
         selected = selected.model_copy(update={"model": model})
-    return create_provider(selected)
+    return selected
 
 
-async def _check(provider: Provider) -> None:
-    await provider.complete([{"role": "user", "content": CHECK_PROMPT}])
+async def _check(provider: Provider, model: str | None = None) -> None:
+    await provider.complete([{"role": "user", "content": CHECK_PROMPT}], model=model)
+
+
+async def _check_and_close(provider: Provider) -> None:
+    try:
+        await _check(provider)
+    finally:
+        await provider.aclose()
+
+
+def _models_in_use(scenario: Scenario, default_model: str, judge_model: str | None) -> list[str]:
+    """The distinct models a simulation will call, in the order they are first needed."""
+    candidates = [default_model, judge_model, *(p.model for p in scenario.participants())]
+    return list(dict.fromkeys(name for name in candidates if name))
 
 
 async def _check_and_simulate(
@@ -188,9 +212,13 @@ async def _check_and_simulate(
     budget: Budget,
 ) -> SimulationResult:
     """Runs on one event loop so the provider's connection pool is never reused across loops."""
-    if provider.config.kind == "local":
-        await _check(provider)
-    return await _simulate(scenario, provider, runs, judge_model, seed, budget)
+    try:
+        if provider.config.kind == "local":
+            for model in _models_in_use(scenario, provider.config.model, judge_model):
+                await _check(provider, model)
+        return await _simulate(scenario, provider, runs, judge_model, seed, budget)
+    finally:
+        await provider.aclose()
 
 
 async def _simulate(

@@ -44,6 +44,10 @@ class ProviderConfig(BaseModel):
             return self.max_concurrency
         return _LOCAL_CONCURRENCY if self.kind == "local" else _HOSTED_CONCURRENCY
 
+    @property
+    def is_priced(self) -> bool:
+        return self.input_usd_per_mtok > 0 or self.output_usd_per_mtok > 0
+
     def cost(self, input_tokens: int, output_tokens: int) -> float:
         return (
             input_tokens * self.input_usd_per_mtok + output_tokens * self.output_usd_per_mtok

@@ -1,14 +1,17 @@
 """Pure helpers that turn reports and configurations into Rich renderables."""
 
+from collections import Counter
 from collections.abc import Iterable
 
+from rich.markup import escape
 from rich.table import Table
 
 from convosim.analysis.report import Report, StrategyReport
-from convosim.models import Usage
+from convosim.models import Run, Usage
 from convosim.providers.base import ProviderConfig
 
 _NOT_AVAILABLE = "n/a"
+_UNSCORED_STATUSES = ("failed", "extraction_failed", "aborted")
 
 
 def render_report(report: Report) -> Table:
@@ -33,10 +36,19 @@ def render_report(report: Report) -> Table:
     return table
 
 
-def render_usage(usage: Usage) -> str:
+def render_failures(runs: Iterable[Run]) -> list[str]:
+    """One markup-safe line per strategy that has runs without a score."""
+    unscored: dict[str, list[Run]] = {}
+    for run in runs:
+        if run.status != "completed":
+            unscored.setdefault(run.strategy, []).append(run)
+    return [_failure_line(strategy, group) for strategy, group in unscored.items()]
+
+
+def render_usage(usage: Usage, config: ProviderConfig) -> str:
     return (
         f"{usage.calls:,} calls \u00b7 {usage.input_tokens:,} in / "
-        f"{usage.output_tokens:,} out tokens \u00b7 est. ${usage.cost_usd:.4f}"
+        f"{usage.output_tokens:,} out tokens \u00b7 {_cost(usage, config)}"
     )
 
 
@@ -49,6 +61,24 @@ def render_providers(configs: Iterable[ProviderConfig]) -> Table:
             config.name, config.kind, config.base_url, config.model, str(config.concurrency)
         )
     return table
+
+
+def _failure_line(strategy: str, runs: list[Run]) -> str:
+    counts = Counter(run.status for run in runs)
+    summary = ", ".join(
+        f"{counts[status]} {status}" for status in _UNSCORED_STATUSES if counts[status]
+    )
+    line = f"{escape(strategy)}: {summary}."
+    errors = Counter(run.error for run in runs if run.error)
+    if errors:
+        line += f" Most common error: {escape(errors.most_common(1)[0][0])}"
+    return line
+
+
+def _cost(usage: Usage, config: ProviderConfig) -> str:
+    if config.is_priced:
+        return f"est. ${usage.cost_usd:.4f}"
+    return "free (local)" if config.kind == "local" else "cost unknown"
 
 
 def _numeric_outcomes(strategies: Iterable[StrategyReport]) -> list[str]:
