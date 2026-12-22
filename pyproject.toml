@@ -2,13 +2,14 @@
 name = "convosim-workspace"
 version = "0.0.0"
 requires-python = ">=3.13"
-dependencies = ["convosim"]
+dependencies = ["convosim", "convosim-api"]
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "apps/api"]
 
 [tool.uv.sources]
 convosim = { workspace = true }
+convosim-api = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -21,9 +22,9 @@ dev = [
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-testpaths = ["packages/engine/tests"]
+testpaths = ["packages/engine/tests", "apps/api/tests"]
 markers = ["ollama: needs a local Ollama server"]
-addopts = "-m 'not ollama'"
+addopts = "-m 'not ollama' --import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
@@ -33,7 +34,9 @@ target-version = "py313"
 select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
 
 [tool.pyright]
-include = ["packages/engine/src"]
+include = ["packages/engine/src", "apps/api/src"]
+exclude = ["**/migrations"]
+extraPaths = ["packages/engine/src", "apps/api/src"]
 typeCheckingMode = "strict"
 pythonVersion = "3.13"
 venvPath = "."

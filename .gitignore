@@ -19,3 +19,8 @@ multi-agent-simulation-main.zip
 *.egg-info/
 convosim.toml
 reports/
+*.db
+*.db-shm
+*.db-wal
+/report.json
+dist/

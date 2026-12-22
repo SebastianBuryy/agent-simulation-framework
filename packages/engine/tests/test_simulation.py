@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from collections import defaultdict
@@ -371,3 +372,24 @@ async def test_runs_record_whether_they_ended_naturally(resolved: Scenario) -> N
     short = resolved.model_copy(update={"limits": Limits(max_turns=2)})
     result = await run_simulation(short, FakeProvider(), runs_per_strategy=1)
     assert all(run.ended_naturally is False for run in result.runs)
+
+
+async def test_conversations_start_in_turn_and_only_as_many_as_fit(resolved: Scenario) -> None:
+    started: list[str] = []
+    playing = 0
+    most = 0
+
+    async def watch(event: SimulationEvent) -> None:
+        nonlocal playing, most
+        await asyncio.sleep(0)
+        if event.type == "run_started":
+            started.append(event.strategy)
+            playing += 1
+            most = max(most, playing)
+        elif event.type == "run_finished":
+            playing -= 1
+
+    await run_simulation(resolved, FakeProvider(), runs_per_strategy=3, on_event=watch)
+
+    assert most == FAKE_CONFIG.concurrency
+    assert started == ["direct", "soft"] * 3

@@ -1,0 +1,230 @@
+"""Drives the HTTP API end to end with the fake provider and a temporary SQLite file."""
+
+import asyncio
+import json
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+from convosim_api.main import create_app
+from convosim_api.settings import Settings
+
+START = {"template_id": "salary_negotiation", "provider": "fake", "runs_per_strategy": 2}
+
+
+@asynccontextmanager
+async def running_app(settings: Settings) -> AsyncGenerator[httpx.AsyncClient]:
+    app = create_app(settings)
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as client:
+            yield client
+
+
+def settings_for(tmp_path: Path, *, delay: float = 0.0) -> Settings:
+    path = (tmp_path / "test.db").as_posix()
+    return Settings(database_url=f"sqlite+aiosqlite:///{path}", fake_delay_s=delay)
+
+
+@pytest.fixture
+async def client(tmp_path: Path) -> AsyncIterator[httpx.AsyncClient]:
+    async with running_app(settings_for(tmp_path)) as client:
+        yield client
+
+
+@pytest.fixture
+async def slow_client(tmp_path: Path) -> AsyncIterator[httpx.AsyncClient]:
+    async with running_app(settings_for(tmp_path, delay=0.02)) as client:
+        yield client
+
+
+async def start(client: httpx.AsyncClient, **overrides: Any) -> str:
+    response = await client.post("/api/simulations", json={**START, **overrides})
+    assert response.status_code == 201, response.text
+    return response.json()["id"]
+
+
+async def wait_until_done(client: httpx.AsyncClient, simulation_id: str) -> dict[str, Any]:
+    for _ in range(500):
+        body = (await client.get(f"/api/simulations/{simulation_id}")).json()
+        if body["status"] != "running":
+            return body
+        await asyncio.sleep(0.01)
+    raise AssertionError("the simulation never finished")
+
+
+async def stream(client: httpx.AsyncClient, simulation_id: str) -> list[dict[str, Any]]:
+    response = await client.get(f"/api/simulations/{simulation_id}/events")
+    assert response.headers["content-type"].startswith("text/event-stream")
+    lines = response.text.splitlines()
+    return [json.loads(line.removeprefix("data: ")) for line in lines if line.startswith("data: ")]
+
+
+async def test_templates_are_listed_with_their_people(client: httpx.AsyncClient) -> None:
+    templates = (await client.get("/api/templates")).json()
+
+    assert {t["id"] for t in templates} >= {"salary_negotiation", "layoff_notice"}
+    assert all(t["protagonist"]["name"] and t["strategies"] for t in templates)
+
+
+async def test_unknown_template_is_404(client: httpx.AsyncClient) -> None:
+    assert (await client.get("/api/templates/nope")).status_code == 404
+
+
+async def test_providers_report_readiness_without_leaking_keys(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GROQ_API_KEY", "secret-value")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    response = await client.get("/api/providers")
+
+    providers = {p["name"]: p for p in response.json()}
+    assert providers["fake"]["ready"] is True
+    assert providers["groq"]["ready"] is True
+    assert providers["openrouter"]["ready"] is False
+    assert "OPENROUTER_API_KEY" in providers["openrouter"]["problem"]
+    assert "secret-value" not in response.text
+
+
+async def test_simulation_runs_to_a_report(client: httpx.AsyncClient) -> None:
+    simulation_id = await start(client)
+    body = await wait_until_done(client, simulation_id)
+
+    assert body["status"] == "finished"
+    assert body["runs_total"] == body["runs_finished"] == 8
+    assert len(body["report"]["strategies"]) == 4
+    assert all(run["shape"] for run in body["runs"])
+    listed = (await client.get("/api/simulations")).json()
+    assert [s["id"] for s in listed] == [simulation_id]
+
+
+async def test_run_detail_has_the_transcript(client: httpx.AsyncClient) -> None:
+    simulation_id = await start(client)
+    body = await wait_until_done(client, simulation_id)
+    run_id = body["runs"][0]["id"]
+
+    run = (await client.get(f"/api/simulations/{simulation_id}/runs/{run_id}")).json()
+    assert run["turns"][0]["speaker"] == "Alex"
+    missing = await client.get(f"/api/simulations/{simulation_id}/runs/nope")
+    assert missing.status_code == 404
+
+
+async def test_parameters_are_applied_and_checked(client: httpx.AsyncClient) -> None:
+    simulation_id = await start(client, parameters={"current_salary": 61000})
+    body = (await client.get(f"/api/simulations/{simulation_id}")).json()
+    assert "61000" in body["scenario"]["protagonist"]["private_brief"]
+    await wait_until_done(client, simulation_id)
+
+    bad = await client.post("/api/simulations", json={**START, "parameters": {"current_salary": 1}})
+    assert bad.status_code == 422
+    assert "current_salary" in bad.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("change", "status"),
+    [
+        ({"template_id": "nope"}, 404),
+        ({"provider": "nope"}, 422),
+        ({"runs_per_strategy": 26}, 422),
+        ({"runs_per_strategy": 0}, 422),
+        ({"max_cost_usd": -1}, 422),
+    ],
+)
+async def test_bad_starts_are_rejected(
+    client: httpx.AsyncClient, change: dict[str, Any], status: int
+) -> None:
+    response = await client.post("/api/simulations", json={**START, **change})
+    assert response.status_code == status
+    assert (await client.get("/api/simulations")).json() == []
+
+
+async def test_events_replay_a_snapshot_then_follow_to_the_end(
+    slow_client: httpx.AsyncClient,
+) -> None:
+    simulation_id = await start(slow_client, runs_per_strategy=1)
+    events = await stream(slow_client, simulation_id)
+
+    kinds = [event["type"] for event in events]
+    assert kinds[0] == "snapshot"
+    assert kinds[-1] == "finished"
+    assert {"turn", "run_finished"} <= set(kinds)
+    assert events[-1]["simulation"]["status"] == "finished"
+    finished = [e for e in events if e["type"] == "run_finished"]
+    assert len(finished) == 4
+    assert finished[-1]["report"]["strategies"]
+
+
+async def test_events_of_a_finished_simulation_end_at_once(client: httpx.AsyncClient) -> None:
+    simulation_id = await start(client)
+    await wait_until_done(client, simulation_id)
+
+    kinds = [event["type"] for event in await stream(client, simulation_id)]
+    assert kinds == ["snapshot", "finished"]
+
+
+async def test_cancel_keeps_finished_runs(slow_client: httpx.AsyncClient) -> None:
+    simulation_id = await start(slow_client, runs_per_strategy=10)
+    for _ in range(500):
+        body = (await slow_client.get(f"/api/simulations/{simulation_id}")).json()
+        if body["runs_finished"]:
+            break
+        await asyncio.sleep(0.01)
+    response = await slow_client.post(f"/api/simulations/{simulation_id}/cancel")
+
+    assert response.json()["status"] == "cancelled"
+    assert 0 < response.json()["runs_finished"] < 40
+    again = await slow_client.post(f"/api/simulations/{simulation_id}/cancel")
+    assert again.status_code == 409
+
+
+async def test_cancel_straight_after_starting(slow_client: httpx.AsyncClient) -> None:
+    simulation_id = await start(slow_client)
+    response = await slow_client.post(f"/api/simulations/{simulation_id}/cancel")
+    assert response.json()["status"] == "cancelled"
+
+
+async def test_only_one_simulation_runs_at_a_time(slow_client: httpx.AsyncClient) -> None:
+    await start(slow_client)
+    second = await slow_client.post("/api/simulations", json=START)
+    assert second.status_code == 409
+
+
+async def test_shutdown_marks_the_simulation_interrupted(tmp_path: Path) -> None:
+    async with running_app(settings_for(tmp_path, delay=0.02)) as client:
+        simulation_id = await start(client, runs_per_strategy=10)
+        await asyncio.sleep(0.3)
+    async with running_app(settings_for(tmp_path)) as client:
+        body = (await client.get(f"/api/simulations/{simulation_id}")).json()
+        assert body["status"] == "interrupted"
+
+
+async def test_crashed_simulation_is_marked_on_startup(tmp_path: Path) -> None:
+    settings = settings_for(tmp_path)
+    async with running_app(settings) as client:
+        simulation_id = await start(client)
+        await wait_until_done(client, simulation_id)
+    import sqlite3
+
+    with sqlite3.connect(tmp_path / "test.db") as connection:
+        connection.execute("UPDATE simulations SET status = 'running'")
+    async with running_app(settings) as client:
+        body = (await client.get(f"/api/simulations/{simulation_id}")).json()
+        assert body["status"] == "interrupted"
+        assert body["runs_finished"] == 8
+
+
+async def test_foreign_hosts_are_refused(client: httpx.AsyncClient) -> None:
+    response = await client.get("/api/templates", headers={"host": "evil.example"})
+    assert response.status_code == 400
+
+
+async def test_estimate_scales_with_runs(client: httpx.AsyncClient) -> None:
+    query = "template_id=salary_negotiation&provider=ollama&runs_per_strategy="
+    ten = (await client.get(f"/api/estimate?{query}10")).json()
+    five = (await client.get(f"/api/estimate?{query}5")).json()
+    assert ten["runs"] == 40
+    assert ten["seconds"] == pytest.approx(2 * five["seconds"])
+    assert ten["cost_usd"] == 0

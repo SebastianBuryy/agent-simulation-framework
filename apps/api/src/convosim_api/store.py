@@ -1,0 +1,140 @@
+"""Reads and writes simulations. The only module that touches the database."""
+
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from alembic import command
+from alembic.config import Config
+from convosim.analysis.report import build_report
+from convosim.models import Run, Scenario
+from sqlalchemy import event, select, update
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+from convosim_api.schemas import (
+    SimulationDetail,
+    SimulationStatus,
+    SimulationSummary,
+    summarise_run,
+)
+from convosim_api.tables import RunRow, SimulationRow
+
+_MIGRATIONS = Path(__file__).parent / "migrations"
+_HISTORY_LIMIT = 50
+
+
+def migrate(database_url: str) -> None:
+    """Brings the database up to the latest schema."""
+    config = Config()
+    config.set_main_option("script_location", str(_MIGRATIONS))
+    config.attributes["database_url"] = database_url.replace("+aiosqlite", "")
+    command.upgrade(config, "head")
+
+
+def now_utc() -> datetime:
+    return datetime.now(UTC).replace(tzinfo=None)
+
+
+class Store:
+    def __init__(self, database_url: str) -> None:
+        self._engine = create_async_engine(database_url)
+        if self._engine.dialect.name == "sqlite":
+            event.listen(self._engine.sync_engine, "connect", _configure_sqlite)
+        self._session = async_sessionmaker(self._engine, expire_on_commit=False)
+
+    async def close(self) -> None:
+        await self._engine.dispose()
+
+    async def add(self, row: SimulationRow) -> None:
+        async with self._session.begin() as session:
+            session.add(row)
+
+    async def add_run(self, simulation_id: str, run: Run) -> None:
+        async with self._session.begin() as session:
+            session.add(
+                RunRow(simulation_id=simulation_id, id=run.id, data=run.model_dump(mode="json"))
+            )
+
+    async def finish(
+        self, simulation_id: str, status: SimulationStatus, error: str | None = None
+    ) -> None:
+        async with self._session.begin() as session:
+            await session.execute(
+                update(SimulationRow)
+                .where(SimulationRow.id == simulation_id)
+                .values(status=status, error=error, finished_at=now_utc())
+            )
+
+    async def mark_interrupted(self) -> None:
+        """Closes simulations that a previous process left running."""
+        async with self._session.begin() as session:
+            await session.execute(
+                update(SimulationRow)
+                .where(SimulationRow.status == "running")
+                .values(status="interrupted", finished_at=now_utc())
+            )
+
+    async def recent(self) -> list[SimulationSummary]:
+        async with self._session() as session:
+            rows = (
+                await session.scalars(
+                    select(SimulationRow)
+                    .order_by(SimulationRow.created_at.desc())
+                    .limit(_HISTORY_LIMIT)
+                )
+            ).all()
+            columns = (RunRow.simulation_id, RunRow.data["success"].as_boolean())
+            ids = [row.id for row in rows]
+            results = await session.execute(select(*columns).where(RunRow.simulation_id.in_(ids)))
+            successes: dict[str, list[bool]] = {row.id: [] for row in rows}
+            for simulation_id, success in results:
+                successes[simulation_id].append(success is True)
+        return [SimulationSummary(**_summary(row, successes[row.id])) for row in rows]
+
+    async def get(self, simulation_id: str) -> SimulationDetail | None:
+        async with self._session() as session:
+            row = await session.get(SimulationRow, simulation_id)
+            if row is None:
+                return None
+            query = select(RunRow.data).where(RunRow.simulation_id == simulation_id)
+            found = (await session.scalars(query.order_by(RunRow.id))).all()
+        runs = [Run.model_validate(data) for data in found]
+        scenario = Scenario.model_validate(row.scenario)
+        return SimulationDetail(
+            **_summary(row, [run.success is True for run in runs]),
+            scenario=scenario,
+            max_cost_usd=row.max_cost_usd,
+            error=row.error,
+            runs=[summarise_run(run) for run in runs],
+            report=build_report(scenario, runs),
+        )
+
+    async def get_run(self, simulation_id: str, run_id: str) -> Run | None:
+        async with self._session() as session:
+            row = await session.get(RunRow, (simulation_id, run_id))
+        return Run.model_validate(row.data) if row else None
+
+
+def _summary(row: SimulationRow, successes: Sequence[bool]) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "template_id": row.template_id,
+        "title": row.title,
+        "provider": row.provider,
+        "model": row.model,
+        "status": row.status,
+        "runs_per_strategy": row.runs_per_strategy,
+        "runs_total": row.runs_per_strategy * len(row.scenario["strategies"]),
+        "runs_finished": len(successes),
+        "successes": sum(successes),
+        "created_at": row.created_at.replace(tzinfo=UTC),
+        "finished_at": row.finished_at and row.finished_at.replace(tzinfo=UTC),
+    }
+
+
+def _configure_sqlite(connection: Any, _record: Any) -> None:
+    cursor = connection.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.execute("PRAGMA journal_mode = WAL")
+    cursor.close()

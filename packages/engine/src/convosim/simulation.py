@@ -110,6 +110,7 @@ class _RunPlan:
     id: str
     strategy: Strategy
     seed: int
+    position: int
 
 
 async def run_simulation(
@@ -142,8 +143,12 @@ async def run_simulation(
         on_event,
     )
     async with asyncio.TaskGroup() as group:
-        tasks = [group.create_task(simulation.execute(plan)) for plan in plans]
-    runs = [task.result() for task in tasks]
+        # Taking one run per strategy at a time lets every strategy's odds fill in evenly.
+        tasks = {
+            plan.id: group.create_task(simulation.execute(plan))
+            for plan in sorted(plans, key=lambda plan: plan.position)
+        }
+    runs = [tasks[plan.id].result() for plan in plans]
     report = build_report(scenario, runs)
     await simulation.emit(SimulationFinished(report=report))
     return SimulationResult(runs=runs, report=report)
@@ -168,7 +173,7 @@ def _plan_runs(scenario: Scenario, runs_per_strategy: int, base_seed: int) -> li
             slug = f"s{position}"
         slugs.add(slug)
         for index in range(runs_per_strategy):
-            plans.append(_RunPlan(f"{slug}-{index:03d}", strategy, base_seed + len(plans)))
+            plans.append(_RunPlan(f"{slug}-{index:03d}", strategy, base_seed + len(plans), index))
     return plans
 
 
@@ -221,6 +226,8 @@ class _Simulation:
         self._judge_model = judge_model
         self._budget = budget
         self._on_event = on_event
+        # Starting every conversation at once would only make them all finish at the end.
+        self._slots = asyncio.Semaphore(provider.config.concurrency)
 
     async def emit(self, event: SimulationEvent) -> None:
         """Delivers `event` to the handler. A failing handler is logged, never propagated."""
@@ -232,7 +239,11 @@ class _Simulation:
             _logger.exception("on_event handler failed for %s event", event.type)
 
     async def execute(self, plan: _RunPlan) -> Run:
-        """Plays one run to a terminal status, emitting its events."""
+        """Waits for a free slot, then plays one run to a terminal status, emitting its events."""
+        async with self._slots:
+            return await self._execute(plan)
+
+    async def _execute(self, plan: _RunPlan) -> Run:
         started = time.perf_counter()
         await self.emit(RunStarted(run_id=plan.id, strategy=plan.strategy.name))
         run = Run(id=plan.id, strategy=plan.strategy.name, seed=plan.seed, status="failed")
