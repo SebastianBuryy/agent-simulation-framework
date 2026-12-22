@@ -150,6 +150,26 @@ export type NumericSummary = {
 };
 
 /**
+ * ObjectionTheme
+ *
+ * A concern and the conversations in which it came up.
+ */
+export type ObjectionTheme = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Run Ids
+     */
+    run_ids: Array<string>;
+    /**
+     * Examples
+     */
+    examples: Array<string>;
+};
+
+/**
  * OutcomeSpec
  *
  * A fact the judge extracts from each finished conversation.
@@ -338,6 +358,10 @@ export type Report = {
      */
     comparison_note: string;
     usage: Usage;
+    /**
+     * Objection Themes
+     */
+    objection_themes?: Array<ObjectionTheme>;
     /**
      * Disclaimer
      */
@@ -865,6 +889,10 @@ export type TurnMark = {
  * The line on which a conversation turned, and why the judge picked it.
  */
 export type TurningLine = {
+    /**
+     * Turn Index
+     */
+    turn_index: number;
     /**
      * Speaker
      */

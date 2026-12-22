@@ -631,6 +631,36 @@
         ],
         "title": "NumericSummary"
       },
+      "ObjectionTheme": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "run_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Run Ids"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Examples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "run_ids",
+          "examples"
+        ],
+        "title": "ObjectionTheme",
+        "description": "A concern and the conversations in which it came up."
+      },
       "OutcomeSpec": {
         "properties": {
           "name": {
@@ -986,6 +1016,14 @@
           },
           "usage": {
             "$ref": "#/components/schemas/Usage"
+          },
+          "objection_themes": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectionTheme"
+            },
+            "type": "array",
+            "title": "Objection Themes",
+            "default": []
           },
           "disclaimer": {
             "type": "string",
@@ -1955,6 +1993,10 @@
       },
       "TurningLine": {
         "properties": {
+          "turn_index": {
+            "type": "integer",
+            "title": "Turn Index"
+          },
           "speaker": {
             "type": "string",
             "title": "Speaker"
@@ -1970,6 +2012,7 @@
         },
         "type": "object",
         "required": [
+          "turn_index",
           "speaker",
           "text",
           "reason"

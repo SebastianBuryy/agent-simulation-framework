@@ -8,6 +8,7 @@ from typing import Any
 from alembic import command
 from alembic.config import Config
 from convosim.analysis.report import build_report
+from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario
 from sqlalchemy import event, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -57,13 +58,22 @@ class Store:
             )
 
     async def finish(
-        self, simulation_id: str, status: SimulationStatus, error: str | None = None
+        self,
+        simulation_id: str,
+        status: SimulationStatus,
+        error: str | None = None,
+        themes: Sequence[ObjectionTheme] = (),
     ) -> None:
         async with self._session.begin() as session:
             await session.execute(
                 update(SimulationRow)
                 .where(SimulationRow.id == simulation_id)
-                .values(status=status, error=error, finished_at=now_utc())
+                .values(
+                    status=status,
+                    error=error,
+                    finished_at=now_utc(),
+                    objection_themes=[theme.model_dump() for theme in themes],
+                )
             )
 
     async def mark_interrupted(self) -> None:
@@ -101,13 +111,14 @@ class Store:
             found = (await session.scalars(query.order_by(RunRow.id))).all()
         runs = [Run.model_validate(data) for data in found]
         scenario = Scenario.model_validate(row.scenario)
+        themes = [ObjectionTheme.model_validate(theme) for theme in row.objection_themes or ()]
         return SimulationDetail(
             **_summary(row, [run.success is True for run in runs]),
             scenario=scenario,
             max_cost_usd=row.max_cost_usd,
             error=row.error,
             runs=[summarise_run(run) for run in runs],
-            report=build_report(scenario, runs),
+            report=build_report(scenario, runs, themes),
         )
 
     async def get_run(self, simulation_id: str, run_id: str) -> Run | None:

@@ -59,6 +59,7 @@ class TurnMark(BaseModel):
 class TurningLine(BaseModel):
     """The line on which a conversation turned, and why the judge picked it."""
 
+    turn_index: int
     speaker: str
     text: str
     reason: str
@@ -155,4 +156,6 @@ def _turning_line(run: Run) -> TurningLine | None:
     if point is None:
         return None
     turn = next((turn for turn in run.turns if turn.index == point.turn_index), None)
-    return turn and TurningLine(speaker=turn.speaker, text=turn.text, reason=point.reason)
+    return turn and TurningLine(
+        turn_index=turn.index, speaker=turn.speaker, text=turn.text, reason=point.reason
+    )

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from convosim import simulation as engine
 from convosim.analysis.report import build_report
+from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario
 from convosim.providers.base import Provider
 
@@ -129,18 +130,20 @@ class Runner:
         live.started.set()
         status: SimulationStatus = "finished"
         error: str | None = None
+        themes: list[ObjectionTheme] = []
 
         async def on_event(event: engine.SimulationEvent) -> None:
             await self._record(simulation_id, live, event)
 
         try:
-            await engine.run_simulation(
+            result = await engine.run_simulation(
                 live.scenario,
                 provider,
                 runs_per_strategy=runs_per_strategy,
                 budget=budget,
                 on_event=on_event,
             )
+            themes = result.report.objection_themes
         except asyncio.CancelledError:
             status = "interrupted" if self._closing else "cancelled"
         except Exception as exc:
@@ -148,7 +151,7 @@ class Runner:
             status, error = "failed", str(exc) or type(exc).__name__
         finally:
             await provider.aclose()
-            await self._store.finish(simulation_id, status, error)
+            await self._store.finish(simulation_id, status, error, themes)
             del self._live[simulation_id]
             live.publish(None)
 

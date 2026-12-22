@@ -8,7 +8,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
-    type_annotation_map = {dict[str, Any]: JSON}  # noqa: RUF012
+    type_annotation_map = {dict[str, Any]: JSON, list[Any]: JSON}  # noqa: RUF012
 
 
 class SimulationRow(Base):
@@ -29,6 +29,7 @@ class SimulationRow(Base):
     # UTC. SQLite keeps no time zone, so values are stored without one.
     created_at: Mapped[datetime] = mapped_column(index=True)
     finished_at: Mapped[datetime | None]
+    objection_themes: Mapped[list[Any] | None]
 
 
 class RunRow(Base):
