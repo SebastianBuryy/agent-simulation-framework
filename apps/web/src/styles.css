@@ -1,37 +1,63 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/mona-sans/standard.css';
 
-@theme {
-  --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
+@theme inline {
+  --font-sans: 'Mona Sans Variable', 'Segoe UI', system-ui, sans-serif;
 
-  --color-page: #f5f6fb;
+  --color-page: #f5f6f8;
   --color-surface: #ffffff;
-  --color-sunken: #eff1f8;
-  --color-line: #e3e6f0;
-  --color-line-strong: #cdd2e2;
-  --color-ink: #171a2b;
-  --color-muted: #595f78;
-  --color-brand: #4f5bd5;
-  --color-brand-strong: #3d48b8;
-  --color-brand-soft: #eceefc;
+  --color-sunken: #eff0f4;
+  --color-line: #e2e4eb;
+  --color-line-strong: #c9cddb;
+  --color-ink: #1b1d33;
+  --color-muted: #585d73;
   --color-good: #14704e;
   --color-good-soft: #e2f4ec;
   --color-bad: #a8323c;
   --color-bad-soft: #fbeaeb;
+  --color-unmet: #abb1c4;
 
-  /* Charts. Checked for colour-blind separation in this order. */
-  --color-met: #4f5bd5;
-  --color-unmet: #a9b1c9;
-  --color-cat-1: #4f5bd5;
-  --color-cat-2: #35b3d1;
-  --color-cat-3: #f2a600;
-  --color-cat-4: #d9568c;
-  --color-cat-5: #7a4fb0;
+  /* Set by the scenario. The other side of the conversation always wears the accent. */
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-light: var(--accent-light);
+  --color-tint: var(--tint);
 
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(23 26 43 / 0.04), 0 4px 16px -6px rgb(23 26 43 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(23 26 43 / 0.05), 0 14px 32px -12px rgb(47 55 140 / 0.28);
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(27 29 51 / 0.04), 0 4px 16px -8px rgb(27 29 51 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(27 29 51 / 0.05), 0 16px 32px -14px rgb(27 29 51 / 0.3);
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* One muted accent per scenario: for marks, for text, on navy, and as a background. */
+:root,
+[data-scene='layoff_notice'] {
+  --accent: #6675cf;
+  --accent-strong: #414da6;
+  --accent-light: #aab5f7;
+  --tint: #e6e9f8;
+  --tint-deep: #d8ddf4;
+}
+[data-scene='salary_negotiation'] {
+  --accent: #c48a1a;
+  --accent-strong: #79540a;
+  --accent-light: #f1c667;
+  --tint: #f7eed8;
+  --tint-deep: #f0e1bd;
+}
+[data-scene='investor_pitch'] {
+  --accent: #d2664b;
+  --accent-strong: #9c3d26;
+  --accent-light: #f8a893;
+  --tint: #f9e7e1;
+  --tint-deep: #f4d6cb;
+}
+[data-scene='parent_driving'] {
+  --accent: #3891a7;
+  --accent-strong: #1c6376;
+  --accent-light: #92d5e5;
+  --tint: #dfeff3;
+  --tint-deep: #cbe4ea;
 }
 
 @layer base {
@@ -48,7 +74,7 @@
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
   button:not(:disabled),
@@ -56,13 +82,25 @@
     cursor: pointer;
   }
   ::selection {
-    background: #cfd4fa;
+    background: #d5d8e6;
   }
 }
 
-/* The one gradient of the product: the main action and the head of a report. */
-@utility brand-gradient {
-  background-image: linear-gradient(135deg, #5f6bea, #434eca 60%, #3a43b4);
+/* Navy carries the main action and everything you say. */
+@utility navy {
+  background-image: linear-gradient(140deg, #33375f, #1b1d33 70%);
+  color: white;
+}
+@utility scene {
+  background-image: linear-gradient(120deg, var(--tint), var(--tint-deep));
+}
+/* Headlines: narrow and heavy, like something said out loud. */
+@utility voice {
+  font-weight: 720;
+  font-stretch: 78%;
+  letter-spacing: -0.022em;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 @utility field {
   width: 100%;
@@ -78,8 +116,8 @@
   }
   &:focus {
     outline: none;
-    border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgb(79 91 213 / 0.18);
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(27 29 51 / 0.12);
   }
   &[aria-invalid='true'] {
     border-color: var(--color-bad);
@@ -96,6 +134,12 @@ input[type='number']::-webkit-inner-spin-button {
 @keyframes appear {
   to {
     opacity: 1;
+  }
+}
+/* A bar grows out of the spine as its message arrives. */
+@keyframes speak {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes typing {

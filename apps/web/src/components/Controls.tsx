@@ -4,7 +4,7 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
 const BUTTONS = {
   primary:
-    'brand-gradient text-white shadow-[0_6px_16px_-6px_rgb(67_78_202/0.7)] hover:brightness-110',
+    'navy shadow-[0_6px_16px_-8px_rgb(27_29_51/0.8)] hover:brightness-125',
   quiet: 'border border-line-strong bg-surface hover:border-[#a9b0c9] hover:bg-sunken',
 }
 
@@ -45,11 +45,11 @@ export function Slider({
       className="relative flex h-6 w-full touch-none items-center select-none"
     >
       <RadixSlider.Track className="relative h-1.5 grow rounded-full bg-line">
-        <RadixSlider.Range className="brand-gradient absolute h-full rounded-full" />
+        <RadixSlider.Range className="absolute h-full rounded-full bg-ink" />
       </RadixSlider.Track>
       <RadixSlider.Thumb
         aria-label={label}
-        className="block size-5 cursor-grab rounded-full border-2 border-brand bg-white shadow-card transition-shadow hover:shadow-[0_0_0_6px_rgb(79_91_213/0.14)] focus-visible:shadow-[0_0_0_6px_rgb(79_91_213/0.22)] focus-visible:outline-none active:cursor-grabbing"
+        className="block size-5 cursor-grab rounded-full border-[3px] border-ink bg-white shadow-card transition-shadow hover:shadow-[0_0_0_6px_rgb(27_29_51/0.14)] focus-visible:shadow-[0_0_0_6px_rgb(27_29_51/0.22)] focus-visible:outline-none active:cursor-grabbing"
       />
     </RadixSlider.Root>
   )
@@ -91,7 +91,7 @@ export function Select({
                 key={option.value}
                 value={option.value}
                 disabled={option.disabled}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 outline-none data-[disabled]:cursor-default data-[disabled]:text-muted data-[highlighted]:bg-brand-soft"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 outline-none data-[disabled]:cursor-default data-[disabled]:text-muted data-[highlighted]:bg-sunken"
               >
                 <span className="min-w-0">
                   <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
@@ -100,7 +100,7 @@ export function Select({
                   )}
                 </span>
                 <RadixSelect.ItemIndicator>
-                  <Check className="size-4 text-brand" aria-hidden="true" />
+                  <Check className="size-4 text-ink" aria-hidden="true" />
                 </RadixSelect.ItemIndicator>
               </RadixSelect.Item>
             ))}
@@ -131,7 +131,7 @@ export function Segmented({
       onValueChange={(next) => {
         if (next) onChange(next)
       }}
-      className="flex max-w-full min-w-0 gap-1 overflow-x-auto rounded-xl bg-sunken p-1"
+      className="flex w-fit max-w-full min-w-0 gap-1 overflow-x-auto rounded-xl bg-sunken p-1"
     >
       {options.map((option) => (
         <ToggleGroup.Item

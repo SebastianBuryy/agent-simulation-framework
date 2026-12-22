@@ -34,7 +34,6 @@ export function Conversations({
   const visible = showsAll ? matching : matching.slice(0, FIRST)
   return (
     <Card
-      className="col-span-full"
       title={`Conversations (${matching.length})`}
       detail="Each with the message that decided it."
       action={
@@ -79,7 +78,7 @@ export function Conversations({
                 )}
               </span>
               <ChevronRight
-                className="size-5 text-line-strong transition group-hover:translate-x-0.5 group-hover:text-brand max-lg:hidden"
+                className="size-5 text-line-strong transition group-hover:translate-x-0.5 group-hover:text-ink max-lg:hidden"
                 aria-hidden="true"
               />
             </Link>

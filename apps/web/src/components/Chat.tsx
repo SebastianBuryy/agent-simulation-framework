@@ -29,8 +29,8 @@ export function Bubble({
     )
   }
   const look = isYou
-    ? 'brand-gradient rounded-br-md text-white'
-    : 'rounded-bl-md bg-sunken text-ink'
+    ? 'navy rounded-br-md'
+    : 'rounded-bl-md bg-tint text-ink'
   return (
     <motion.li
       layout="position"
@@ -44,7 +44,7 @@ export function Bubble({
         <p className="mb-1 px-1 text-xs font-medium text-muted">{turn.speaker}</p>
         <p
           className={`rounded-2xl px-4 py-2.5 text-left leading-relaxed ${look} ${
-            isMarked ? 'ring-2 ring-cat-3 ring-offset-2' : ''
+            isMarked ? 'ring-2 ring-accent ring-offset-2' : ''
           }`}
         >
           {text ?? turn.text}
@@ -57,11 +57,11 @@ export function Bubble({
 
 export function Typing() {
   return (
-    <li className="flex w-fit gap-1.5 rounded-2xl bg-sunken px-4 py-3.5" aria-label="Writing">
+    <li className="flex w-fit gap-1.5 rounded-2xl bg-tint px-4 py-3.5" aria-label="Writing">
       {[0, 1, 2].map((dot) => (
         <span
           key={dot}
-          className="size-2 rounded-full bg-muted [animation:typing_1.2s_infinite]"
+          className="size-2 rounded-full bg-accent [animation:typing_1.2s_infinite]"
           style={{ animationDelay: `${dot * 0.15}s` }}
         />
       ))}

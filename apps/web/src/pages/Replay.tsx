@@ -4,9 +4,10 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { queries } from '../api/client'
 import { turnKey } from '../api/live'
-import type { Run, SimulationDetail } from '../api/generated/types.gen'
+import type { Run, SimulationDetail, Turn } from '../api/generated/types.gen'
 import { Bubble } from '../components/Chat'
 import { Button, buttonClass, Slider } from '../components/Controls'
+import { Bar } from '../components/Figure'
 import { Page } from '../components/Page'
 import { Card, ResultBadge } from '../components/Surface'
 import { runNumber, words } from '../lib/format'
@@ -20,7 +21,7 @@ export function Replay() {
   const { data: run } = useSuspenseQuery(queries.run(simulationId, runId))
   const approach = simulation.scenario.strategies.find((s) => s.name === run.strategy)
   return (
-    <Page>
+    <Page scene={simulation.template_id}>
       <Link
         to="/simulations/$simulationId"
         params={{ simulationId }}
@@ -30,7 +31,7 @@ export function Replay() {
         {simulation.title}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight">
+        <h1 className="voice text-[clamp(2rem,3.2vw,3.25rem)]">
           {run.strategy}, try {runNumber(run.id)}
         </h1>
         <ResultBadge success={run.success} status={run.status} />
@@ -57,7 +58,17 @@ function Player({ run, protagonist }: { run: Run; protagonist: string }) {
   const [shown, setShown] = useState(total)
   const [isPlaying, setIsPlaying] = useState(false)
   const end = useRef<HTMLDivElement>(null)
+  const messages = useRef<HTMLOListElement>(null)
   const plays = isPlaying && shown < total
+
+  function goTo(index: number) {
+    setIsPlaying(false)
+    setShown((current) => Math.max(current, index + 1))
+    // Waits for the message to be on the page, in case it was not shown yet.
+    requestAnimationFrame(() => {
+      messages.current?.children[index]?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    })
+  }
 
   useEffect(() => {
     if (!plays) return
@@ -100,11 +111,13 @@ function Player({ run, protagonist }: { run: Run; protagonist: string }) {
             setShown(next)
           }}
         />
-        <span className="shrink-0 text-sm text-muted tabular-nums">
+        <span className="shrink-0 text-sm text-muted">
           {shown} of {total}
         </span>
       </div>
-      <ol className="space-y-6 overflow-x-hidden p-5 sm:p-8">
+      <div className="flex">
+        <Outline turns={run.turns} shown={shown} protagonist={protagonist} onSelect={goTo} />
+        <ol ref={messages} className="min-w-0 grow space-y-6 overflow-x-hidden p-5 sm:p-8">
         {run.turns.slice(0, shown).map((turn) => {
           const { turning_point: turning, agreement } = run.analysis ?? {}
           const isTurning = turning?.turn_index === turn.index
@@ -129,9 +142,49 @@ function Player({ run, protagonist }: { run: Run; protagonist: string }) {
             </Bubble>
           )
         })}
-      </ol>
+        </ol>
+      </div>
       <div ref={end} className="scroll-mb-8" />
     </section>
+  )
+}
+
+/** The conversation as a figure beside its words. A bar leads to its message. */
+function Outline({
+  turns,
+  shown,
+  protagonist,
+  onSelect,
+}: {
+  turns: Turn[]
+  shown: number
+  protagonist: string
+  onSelect: (index: number) => void
+}) {
+  return (
+    <div className="w-44 shrink-0 border-r border-line max-lg:hidden">
+      <ol className="sticky top-20 p-5" aria-label="Outline">
+        {turns.map((turn, index) => (
+          <li key={turnKey(turn)}>
+            {turn.speaker !== 'system' && (
+              <button
+                type="button"
+                aria-label={`Go to message ${index + 1}, ${turn.speaker}`}
+                onClick={() => {
+                  onSelect(index)
+                }}
+                className={`flex h-6 w-full items-center rounded-md transition hover:bg-sunken ${index < shown ? '' : 'opacity-25'}`}
+              >
+                <Bar
+                  turn={{ speaker: turn.speaker, length: turn.text.length }}
+                  isYou={turn.speaker === protagonist}
+                />
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 

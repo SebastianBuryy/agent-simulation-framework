@@ -78,7 +78,7 @@ function Field({
           onChange={({ target }) => {
             onChange(target.value === '' ? '' : target.valueAsNumber)
           }}
-          className="field pr-20 tabular-nums"
+          className="field pr-20"
         />
         {parameter.unit && (
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">

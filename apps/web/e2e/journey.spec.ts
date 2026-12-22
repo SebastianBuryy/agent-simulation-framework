@@ -23,7 +23,7 @@ test('rehearse a conversation from the home page to a replay', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expectSoundPage(page)
 
-  await page.getByRole('main').getByRole('link', { name: /Ask for a raise.*approaches/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /Ask for a raise, with/ }).click()
   await chooseDemo(page)
   await expect(page.getByRole('form', { name: 'Run' })).toContainText('Conversations20')
   await page.getByRole('button', { name: 'Start simulation' }).click()
@@ -31,12 +31,16 @@ test('rehearse a conversation from the home page to a replay', async ({ page }) 
   await expect(page.getByRole('list', { name: /messages/ }).first()).toBeVisible()
   // Messages are faint while they fade in.
   await expectSoundPage(page, { except: '[aria-label$="messages"]' })
-  await expect(page.getByRole('heading', { name: 'What they pushed back on' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: /^It (worked|didn’t work)/ })).toBeVisible({
     timeout: 20_000,
   })
-  await expectSoundPage(page)
+  await expect(page.getByRole('link', { name: /, try \d+, goal/ })).toHaveCount(20)
+  for (const tab of await page.getByRole('tab').all()) {
+    await tab.click()
+    await expectSoundPage(page)
+  }
 
-  await page.getByRole('link', { name: /Try 1/ }).first().click()
+  await page.getByRole('link', { name: /^Impact first, try 1,/ }).click()
   await expect(page.getByRole('heading', { name: 'How it ended' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Conversation' })).toContainText(/\w+ \w+ \w+/)
   await expectSoundPage(page)
@@ -48,13 +52,15 @@ test('the report can be filtered down to the conversations behind a number', asy
   await page.getByRole('button', { name: 'Start simulation' }).click()
   const listed = (count: number) =>
     page.getByRole('heading', { name: `Conversations (${count})`, exact: true })
-  await expect(listed(20)).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('tab', { name: 'All conversations' }).click({ timeout: 20_000 })
+  await expect(listed(20)).toBeVisible()
 
-  await page.getByRole('button', { name: /^Impact first/ }).click()
+  await page.getByRole('radio', { name: 'Impact first' }).click()
   await expect(listed(5)).toBeVisible()
   await page.getByRole('radio', { name: 'All approaches' }).click()
   await expect(listed(20)).toBeVisible()
 
+  await page.getByRole('tab', { name: 'What they pushed back on' }).click()
   const concern = page.getByRole('button', { name: /The timing is wrong/ })
   const count = /of (\d+) met/.exec((await concern.textContent()) ?? '')?.[1]
   await concern.click()

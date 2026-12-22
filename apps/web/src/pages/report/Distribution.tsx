@@ -49,7 +49,7 @@ export function Distribution({
             <li key={strategy}>
               <p className="flex justify-between gap-4 text-sm">
                 <span className="font-medium">{strategy}</span>
-                <span className="text-muted tabular-nums">
+                <span className="text-muted">
                   Average {mean(own.map(valueOf)).toFixed(1)}
                 </span>
               </p>
@@ -77,7 +77,7 @@ export function Distribution({
           )
         })}
       </ul>
-      <div className="relative mx-2 mt-1 h-5 text-xs text-muted tabular-nums" aria-hidden="true">
+      <div className="relative mx-2 mt-1 h-5 text-xs text-muted" aria-hidden="true">
         {ticks.map((tick) => (
           <span key={tick} className="absolute -translate-x-1/2" style={{ left: left(tick) }}>
             {tick.toLocaleString('en-GB')}

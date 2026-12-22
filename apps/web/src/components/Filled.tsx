@@ -8,7 +8,7 @@ export function Filled({ text, values }: { text: string; values: Values }) {
     index % 2 === 0 ? (
       part
     ) : (
-      <mark key={index} className="rounded bg-brand-soft px-0.5 font-medium text-brand-strong">
+      <mark key={index} className="rounded bg-tint px-0.5 font-medium text-accent-strong">
         {String(values[part] ?? '')}
       </mark>
     ),

@@ -21,7 +21,7 @@ export function Card({
       {title && (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div>
-            <h2 className="text-lg leading-tight font-semibold tracking-tight">{title}</h2>
+            <h2 className="text-xl leading-tight font-bold tracking-tight">{title}</h2>
             {detail && <p className="mt-1 max-w-[62ch] text-sm text-muted">{detail}</p>}
           </div>
           {action}
@@ -53,7 +53,7 @@ export function Avatar({ name, isYou = false }: { name: string; isYou?: boolean 
     <span
       aria-hidden="true"
       className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${
-        isYou ? 'brand-gradient text-white' : 'bg-[#dde1ef] text-ink'
+        isYou ? 'navy' : 'bg-tint text-accent-strong'
       }`}
     >
       {name.charAt(0)}

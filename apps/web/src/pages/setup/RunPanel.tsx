@@ -75,7 +75,7 @@ export function RunPanel({
       <Card title="Run the simulation">
         <div className="flex items-baseline justify-between gap-4">
           <span className="text-sm font-medium">Tries per approach</span>
-          <output className="text-2xl font-semibold tabular-nums">{runs}</output>
+          <output className="voice text-4xl">{runs}</output>
         </div>
         <Slider
           label="Tries per approach"
@@ -84,7 +84,7 @@ export function RunPanel({
           max={provider.max_runs_per_strategy}
           onChange={setWanted}
         />
-        <p className="mt-1 text-xs text-muted">More tries narrow the margin of error.</p>
+        <Plan strategies={scenario.strategies.length} runs={runs} />
 
         <p className="mt-6 mb-1.5 text-sm font-medium">Model</p>
         <Select
@@ -125,11 +125,26 @@ export function RunPanel({
   )
 }
 
+/** Every conversation that will be played, one row per approach. */
+function Plan({ strategies, runs }: { strategies: number; runs: number }) {
+  return (
+    <div className="mt-3 space-y-1.5" aria-hidden="true">
+      {Array.from({ length: strategies }, (_, row) => (
+        <div key={row} className="flex h-5 gap-1">
+          {Array.from({ length: runs }, (_, index) => (
+            <span key={index} className="min-w-px grow basis-0 rounded-[4px] bg-accent/60" />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Fact({ term, value }: { term: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted">{term}</dt>
-      <dd className="text-right font-medium tabular-nums">{value}</dd>
+      <dd className="text-right font-medium">{value}</dd>
     </div>
   )
 }

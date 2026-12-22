@@ -11,7 +11,6 @@ export function Moods({ simulation, runs }: { simulation: SimulationDetail; runs
   if (people.length === 0) return null
   return (
     <Card
-      className="col-span-full"
       title="How much their mood mattered"
       detail="Each conversation starts with the other side in a random mood. This is how often the goal was met in each one."
     >
@@ -46,7 +45,7 @@ function Mood({ mood, runs }: { mood: string; runs: RunSummary[] }) {
     <li>
       <p className="flex items-baseline justify-between gap-4 text-sm">
         <span className="first-letter:uppercase">{mood}</span>
-        <span className="shrink-0 text-muted tabular-nums">
+        <span className="shrink-0 text-muted">
           {runs.length === 0 ? 'Never came up' : `${percent(share)}, ${met} of ${runs.length}`}
         </span>
       </p>
@@ -58,7 +57,7 @@ function Mood({ mood, runs }: { mood: string; runs: RunSummary[] }) {
           className="mt-2 h-2.5 rounded-full bg-line"
         >
           <div
-            className="h-full rounded-full bg-met transition-[width] duration-500 ease-out-soft"
+            className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out-soft"
             style={{ width: percent(share) }}
           />
         </div>

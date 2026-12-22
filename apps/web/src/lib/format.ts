@@ -32,3 +32,8 @@ export function when(iso: string): string {
 export function runNumber(runId: string): number {
   return Number(runId.slice(runId.lastIndexOf('-') + 1)) + 1
 }
+
+/** The model as the user knows it. The scripted provider is not a real one. */
+export function modelName(model: string): string {
+  return model === 'fake' ? 'the scripted demo' : model
+}

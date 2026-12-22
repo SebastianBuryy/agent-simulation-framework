@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { queries } from '../../api/client'
 import type { Persona, ParamValue } from '../../api/generated/types.gen'
 import { Filled, isValid, type Values } from '../../components/Filled'
-import { Page } from '../../components/Page'
+import { Banner, Page } from '../../components/Page'
 import { Avatar, Card } from '../../components/Surface'
+import { lineFor } from '../../lib/lines'
 import { Details } from './Details'
 import { RunPanel } from './RunPanel'
 
@@ -21,12 +22,13 @@ export function Setup() {
   const invalid = parameters.filter((p) => !isValid(p, values[p.name] ?? p.default))
 
   return (
-    <Page>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{scenario.title}</h1>
-      <p className="mt-3 max-w-[72ch] text-lg text-muted">
-        <Filled text={scenario.situation} values={values} />
-      </p>
-      <div className="mt-8 grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_22rem]">
+    <Page scene={templateId}>
+      <Banner title={lineFor(templateId, scenario.title)}>
+        <p className="mt-5 max-w-[68ch] text-lg leading-relaxed">
+          <Filled text={scenario.situation} values={values} />
+        </p>
+      </Banner>
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-6">
           {parameters.length > 0 && (
             <Card title="Your details" detail="Change these to match your own situation.">
@@ -46,7 +48,7 @@ export function Setup() {
             <ul className={`grid auto-rows-fr gap-4 ${columnsFor(strategies.length)}`}>
               {strategies.map((strategy) => (
                 <li key={strategy.name} className="rounded-xl bg-sunken p-5">
-                  <h3 className="font-semibold">{strategy.name}</h3>
+                  <h3 className="text-lg font-bold tracking-tight">{strategy.name}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">
                     <Filled text={strategy.instructions} values={values} />
                   </p>
@@ -96,7 +98,7 @@ function Person({
           <Filled text={person.public_profile} values={values} />
         </p>
         <details className="group mt-2">
-          <summary className="w-fit rounded text-sm font-medium text-brand-strong hover:underline">
+          <summary className="w-fit rounded text-sm font-medium text-accent-strong hover:underline">
             Private brief
           </summary>
           <p className="mt-2 max-w-[75ch] text-sm leading-relaxed text-muted">

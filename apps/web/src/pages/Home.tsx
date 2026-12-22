@@ -1,42 +1,51 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
 import { queries } from '../api/client'
-import type { SimulationSummary, TemplateSummary } from '../api/generated/types.gen'
+import type { SimulationSummary, TemplateSummary, TurnMark } from '../api/generated/types.gen'
+import { Figure } from '../components/Figure'
 import { Page } from '../components/Page'
-import { ScenarioIcon } from '../components/ScenarioIcon'
-import { Avatar, Card } from '../components/Surface'
-import { percent, when } from '../lib/format'
+import { Card } from '../components/Surface'
+import samples from '../data/samples.json'
+import { when } from '../lib/format'
+import { byOrder, lineFor } from '../lib/lines'
+
+/** Real conversations, drawn on the scenario cards. */
+const SAMPLES = samples as Record<string, TurnMark[][]>
+const ROWS = 16
 
 export function Home() {
   const { data: templates } = useSuspenseQuery(queries.templates)
   const { data: simulations } = useSuspenseQuery(queries.simulations)
   return (
     <Page>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        Which conversation is coming up?
-      </h1>
-      <p className="mt-3 max-w-[64ch] text-lg text-muted">
-        Pick one to rehearse. Each approach is played out many times against simulated people, so
-        you can see which holds up and where it breaks.
-      </p>
-      <ul className="mt-8 grid auto-rows-fr gap-5 md:grid-cols-2">
-        {templates.map((template) => (
+      <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-4 pt-6 pb-9">
+        <h1 className="voice max-w-[16ch] text-[clamp(2.75rem,5.4vw,5.5rem)]">
+          Which conversation are you dreading?
+        </h1>
+        <p className="max-w-[46ch] text-lg leading-snug text-muted">
+          Pick it, and rehearse it many times over with simulated people. See which approach holds
+          up before you have the real one.
+        </p>
+      </div>
+      <ul className="grid gap-5 lg:grid-cols-2">
+        {templates.toSorted(byOrder).map((template) => (
           <li key={template.id}>
             <Scenario template={template} />
           </li>
         ))}
       </ul>
       {simulations.length > 0 && (
-        <Card title="Your simulations" className="mt-8">
-          <ul className="-mx-3 -mb-3">
-            {simulations.map((simulation) => (
-              <li key={simulation.id}>
-                <Past simulation={simulation} />
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <div id="past" className="scroll-mt-6 pt-8">
+          <Card title="Past simulations">
+            <ul className="-mx-3 -mb-2">
+              {simulations.map((simulation) => (
+                <li key={simulation.id}>
+                  <Past simulation={simulation} />
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
       )}
     </Page>
   )
@@ -47,31 +56,25 @@ function Scenario({ template }: { template: TemplateSummary }) {
     <Link
       to="/rehearse/$templateId"
       params={{ templateId: template.id }}
-      className="group flex h-full flex-col rounded-card border border-line bg-surface p-6 shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lift"
+      data-scene={template.id}
+      className="scene group flex h-full flex-col rounded-[1.75rem] p-6 transition duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-lift sm:p-9"
     >
-      <span className="flex items-center gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
-          <ScenarioIcon id={template.id} className="size-5.5" />
-        </span>
-        <span className="grow text-xl leading-tight font-semibold tracking-tight">
-          {template.title}
-        </span>
-        <ChevronRight
-          className="size-5 text-line-strong transition group-hover:translate-x-1 group-hover:text-brand"
-          aria-hidden="true"
-        />
+      <span className="voice max-w-[15ch] text-[clamp(2.25rem,3.9vw,4rem)]">
+        {lineFor(template.id, template.title)}
       </span>
-      <span className="mt-4 line-clamp-3 leading-relaxed text-muted">{template.situation}</span>
-      <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-sm">
-        <span className="flex items-center gap-2">
-          <span className="flex -space-x-2 [&>span]:ring-2 [&>span]:ring-surface">
-            {template.counterparts.map((person) => (
-              <Avatar key={person.name} name={person.name} />
-            ))}
-          </span>
-          {template.counterparts.map((person) => person.name).join(' and ')}
-        </span>
-        <span className="ml-auto text-muted">{template.strategies.length} approaches</span>
+      <span className="mt-4 text-lg leading-snug">
+        {template.title}, with {template.counterparts.map((person) => person.name).join(' and ')}
+      </span>
+      <span className="mt-auto flex gap-3 pt-9 sm:gap-5" aria-hidden="true">
+        {(SAMPLES[template.id] ?? []).map((turns, index) => (
+          <Figure
+            key={index}
+            turns={turns}
+            protagonist={template.protagonist.name}
+            rows={ROWS}
+            className="h-24 min-w-0 flex-1 sm:h-28"
+          />
+        ))}
       </span>
     </Link>
   )
@@ -79,25 +82,32 @@ function Scenario({ template }: { template: TemplateSummary }) {
 
 function Past({ simulation }: { simulation: SimulationSummary }) {
   const { status, successes, runs_finished: finished, runs_total: total } = simulation
-  const isRunning = status === 'running'
+  const summary =
+    status === 'running'
+      ? `${finished} of ${total} done`
+      : finished === 0
+        ? 'None finished'
+        : `${successes} of ${finished} met`
   return (
     <Link
       to="/simulations/$simulationId"
       params={{ simulationId: simulation.id }}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 rounded-xl px-3 py-3 transition-colors hover:bg-sunken md:grid-cols-[1.4fr_1fr_12rem_6.5rem]"
+      className="grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-1 rounded-xl px-3 py-3 transition-colors hover:bg-sunken md:grid-cols-[1.2fr_0.8fr_1.4fr_7rem]"
     >
-      <span className="truncate font-medium">{simulation.title}</span>
+      <span className="truncate font-semibold">{simulation.title}</span>
       <span className="truncate text-sm text-muted max-md:row-start-2">
         {when(simulation.created_at)}
       </span>
-      <span className="h-1.5 overflow-hidden rounded-full bg-line max-md:hidden" aria-hidden="true">
-        <span
-          className="block h-full rounded-full bg-brand"
-          style={{ width: percent(isRunning ? finished / total : successes / (finished || 1)) }}
-        />
+      <span className="flex h-4 gap-px max-md:hidden" aria-hidden="true">
+        {Array.from({ length: total }, (_, index) => (
+          <span
+            key={index}
+            className={`max-w-6 grow rounded-[3px] ${index < successes ? 'bg-ink' : index < finished ? 'bg-unmet' : 'bg-line'}`}
+          />
+        ))}
       </span>
-      <span className="text-right text-sm tabular-nums">
-        {isRunning ? `Running, ${finished}/${total}` : `${successes} of ${finished} met`}
+      <span className="text-right text-sm">
+        {summary}
       </span>
     </Link>
   )
