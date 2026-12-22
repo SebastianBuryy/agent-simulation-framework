@@ -6,13 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:designs": "node scripts/build-designs.js",
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
     "api": "uv run --no-sync python -m convosim_api.openapi openapi.json && openapi-ts"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/mona-sans": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "lucide-react": "^1.95.0",

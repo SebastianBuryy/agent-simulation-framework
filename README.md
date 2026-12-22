@@ -44,6 +44,15 @@ uv run convosim-web
 
 It uses Ollama if it is running (see below). To look around without a model, choose "Demo" as the model. Results are kept in `convosim.db` in the folder you start it from.
 
+The two earlier designs of the web app are kept as well. Build them once with `npm run build:designs` in `apps/web`, then name one when you start:
+
+```sh
+uv run convosim-web --design 1   # the poster design
+uv run convosim-web --design 2   # the dashboard design
+```
+
+Without `--design` you get the latest, which is the only one still being developed. All of them show the same simulations.
+
 To work on the web app, keep `convosim-web` running, run `npm run dev` in `apps/web` and open http://localhost:5173. `npm run api` regenerates the API client after a change to the API.
 
 ### Command line

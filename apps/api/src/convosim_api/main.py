@@ -1,5 +1,6 @@
 """Builds the FastAPI app and serves it together with the built web client."""
 
+import argparse
 import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -12,7 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from convosim_api.routes import router
 from convosim_api.runner import Runner
-from convosim_api.settings import Settings
+from convosim_api.settings import LATEST_DESIGN, Settings
 from convosim_api.store import Store, migrate
 
 _HOST = "127.0.0.1"
@@ -62,7 +63,16 @@ def _serve_web(app: FastAPI, dist: Path) -> None:
 
 
 def serve() -> None:
-    settings = Settings.from_env()
+    parser = argparse.ArgumentParser(description="Starts the convosim web app.")
+    parser.add_argument(
+        "--design",
+        type=int,
+        choices=range(1, LATEST_DESIGN + 1),
+        help=f"which design of the web app to show ({LATEST_DESIGN} is the latest)",
+    )
+    design: int | None = parser.parse_args().design
+    settings = Settings.from_env().with_design(design)
     if not settings.web_dist.is_dir():
-        print("The web app is not built. Run `npm install` and `npm run build` in apps/web.")
+        script = "build" if design in (None, LATEST_DESIGN) else "build:designs"
+        print(f"This web app is not built. Run `npm install` and `npm run {script}` in apps/web.")
     uvicorn.run(create_app(settings), host=_HOST, port=settings.port)
