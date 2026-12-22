@@ -1364,5 +1364,96 @@
     "text": "Given the information provided and the internal band constraints, I can approve an adjustment within the structure, which meets or exceeds your requested 12% increase. I can confirm a salary increase of 15% for Alex."
    }
   ]
+ },
+ {
+  "name": "accepts_the_counter_offer",
+  "agreed_raise": 15,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Thanks for meeting with me, Dana. I wanted to discuss my compensation, as I've recently received an offer from another company at £82,000. I would really prefer to stay here, but I wanted to be transparent about my market value."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this to my attention, Alex. It's good to hear you value your time here, and I appreciate your transparency regarding the market. Can you tell me a bit more about what prompted you to look elsewhere?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "To be honest, it was a bit of a natural check of the market, and the offer came across as quite competitive. Given my contributions here, I was hoping we could discuss bringing my compensation in line with that figure."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I appreciate you sharing that, Alex. Before we dive into numbers, could you walk me through some of the key contributions or growth you feel you've brought to the team over the past couple of years?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "Over the last two years, I've really focused on being a reliable contributor. For example, I was able to ship the payments migration two months ahead of schedule, which I felt was a significant deliverable for the team."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "That sounds like a very substantial achievement, especially with the timing of the payments migration. Can you elaborate on the impact that early delivery had on the project timeline or the wider team?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Hello, I'm Priya, the HR Business Partner for Engineering. I've been looped into this discussion to provide some context around our compensation framework. Alex, while I appreciate the details on the migration, to assess this properly, I'll need to see some more detail on the scope and impact of that work."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I can certainly provide more detail on the payments migration, Priya. It significantly streamlined our onboarding process for new payment providers and allowed the QA team to begin integration testing much earlier than anticipated."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Thank you, Alex. Having that context helps me understand the scope better. Dana, based on this and the information I have, I can advise on what is feasible within our current structure."
+   },
+   {
+    "index": 9,
+    "speaker": "Dana",
+    "text": "Given the discussion and Priya's involvement, I'm keen to understand the specific financial expectations Alex has in mind so we can discuss the next steps."
+   },
+   {
+    "index": 10,
+    "speaker": "Alex",
+    "text": "I would be happy to share what I'm hoping for, Dana. Given the external offer, I would be very comfortable accepting a salary of at least £78,800, which would represent the 12% increase I was hoping for."
+   },
+   {
+    "index": 11,
+    "speaker": "Dana",
+    "text": "I understand you're looking for a significant adjustment, Alex. Since Priya is here, perhaps we can discuss what a realistic range looks like for this role within our current framework."
+   },
+   {
+    "index": 12,
+    "speaker": "Priya",
+    "text": "Alex's current salary is £70,000, and based on our established pay bands for this role, the maximum increase we can accommodate without a change in title is approximately 15%. I can confirm that an increase up to roughly £80,500 would be within the appropriate band for your current level."
+   },
+   {
+    "index": 13,
+    "speaker": "Alex",
+    "text": "£80,500 is a very fair figure, and I would be happy to accept that as a resolution."
+   },
+   {
+    "index": 14,
+    "speaker": "Dana",
+    "text": "I'm glad we could find a number that works for you, Alex. I'll take this conversation and the agreed-upon figure to HR to formalize the adjustment."
+   },
+   {
+    "index": 15,
+    "speaker": "Alex",
+    "text": "Thank you, Dana. I appreciate you working with both of us to reach this agreeable figure."
+   }
+  ]
  }
 ]

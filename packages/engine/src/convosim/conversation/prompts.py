@@ -52,6 +52,8 @@ _PROPOSAL_INSTRUCTIONS = (
     "words are then null.\n"
     "Thanks, praise and confirmations after an acceptance are not new proposals, so look past "
     "them to the proposal that was accepted. "
+    "Work back from the end of the conversation. When a proposal was countered and the counter "
+    "was then accepted, the final proposal is the counter. "
     "Use null for final_proposal if nobody made a concrete proposal. The two sides have an "
     "agreement only if the reply is accepted."
 )
