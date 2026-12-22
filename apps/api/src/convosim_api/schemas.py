@@ -56,6 +56,14 @@ class TurnMark(BaseModel):
     length: int
 
 
+class TurningLine(BaseModel):
+    """The line on which a conversation turned, and why the judge picked it."""
+
+    speaker: str
+    text: str
+    reason: str
+
+
 class RunSummary(BaseModel):
     id: str
     strategy: str
@@ -65,6 +73,7 @@ class RunSummary(BaseModel):
     outcome_values: dict[str, OutcomeValue]
     error: str | None
     shape: list[TurnMark]
+    turning_line: TurningLine | None
 
 
 class SimulationSummary(BaseModel):
@@ -135,6 +144,15 @@ StreamEvent = Annotated[
 
 def summarise_run(run: Run) -> RunSummary:
     return RunSummary(
-        **run.model_dump(include=set(RunSummary.model_fields) - {"shape"}),
+        **run.model_dump(include=set(RunSummary.model_fields) - {"shape", "turning_line"}),
         shape=[TurnMark(speaker=turn.speaker, length=len(turn.text)) for turn in run.turns],
+        turning_line=_turning_line(run),
     )
+
+
+def _turning_line(run: Run) -> TurningLine | None:
+    point = run.analysis.turning_point if run.analysis else None
+    if point is None:
+        return None
+    turn = next((turn for turn in run.turns if turn.index == point.turn_index), None)
+    return turn and TurningLine(speaker=turn.speaker, text=turn.text, reason=point.reason)

@@ -12,7 +12,9 @@ _ORDERING_OPS = frozenset({">=", "<=", ">", "<"})
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, json_schema_serialization_defaults_required=True
+    )
 
 
 class Parameter(_Model):

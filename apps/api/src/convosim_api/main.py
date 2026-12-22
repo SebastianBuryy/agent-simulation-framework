@@ -16,7 +16,6 @@ from convosim_api.settings import Settings
 from convosim_api.store import Store, migrate
 
 _HOST = "127.0.0.1"
-_PORT = 8000
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -37,7 +36,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await app.state.runner.close()
             await store.close()
 
-    app = FastAPI(title="convosim", lifespan=lifespan)
+    app = FastAPI(
+        title="convosim",
+        lifespan=lifespan,
+        # Route names become the function names of the generated web client.
+        generate_unique_id_function=lambda route: route.name,
+    )
     # The app has no login, so only pages on this machine may talk to it.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
     app.include_router(router)
@@ -58,4 +62,7 @@ def _serve_web(app: FastAPI, dist: Path) -> None:
 
 
 def serve() -> None:
-    uvicorn.run(create_app(), host=_HOST, port=_PORT)
+    settings = Settings.from_env()
+    if not settings.web_dist.is_dir():
+        print("The web app is not built. Run `npm install` and `npm run build` in apps/web.")
+    uvicorn.run(create_app(settings), host=_HOST, port=settings.port)

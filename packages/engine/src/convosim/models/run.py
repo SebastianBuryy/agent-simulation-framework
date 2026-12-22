@@ -2,7 +2,7 @@
 
 from typing import Literal, Self
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 OutcomeValue = bool | float | str | None
 RunStatus = Literal["completed", "extraction_failed", "failed", "aborted"]
@@ -46,12 +46,16 @@ class Agreement(BaseModel):
 
 
 class RunAnalysis(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     turning_point: TurningPoint | None
     objections: list[str]
     agreement: Agreement | None = None
 
 
 class Run(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     id: str
     strategy: str
     seed: int

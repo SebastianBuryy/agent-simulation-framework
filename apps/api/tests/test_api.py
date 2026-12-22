@@ -97,6 +97,7 @@ async def test_simulation_runs_to_a_report(client: httpx.AsyncClient) -> None:
     assert body["runs_total"] == body["runs_finished"] == 8
     assert len(body["report"]["strategies"]) == 4
     assert all(run["shape"] for run in body["runs"])
+    assert all(run["turning_line"]["text"] for run in body["runs"])
     listed = (await client.get("/api/simulations")).json()
     assert [s["id"] for s in listed] == [simulation_id]
 
@@ -228,3 +229,11 @@ async def test_estimate_scales_with_runs(client: httpx.AsyncClient) -> None:
     assert ten["runs"] == 40
     assert ten["seconds"] == pytest.approx(2 * five["seconds"])
     assert ten["cost_usd"] == 0
+
+
+def test_the_web_client_schema_is_current(tmp_path: Path) -> None:
+    schema = Path(__file__).parents[2] / "web" / "openapi.json"
+    current = create_app(settings_for(tmp_path)).openapi()
+    assert json.loads(schema.read_text(encoding="utf-8")) == json.loads(json.dumps(current)), (
+        "Run `npm run api` in apps/web"
+    )
