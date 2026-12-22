@@ -23,6 +23,7 @@ _SENTENCES = (
     "I would like to move this forward if we can agree on the basics.",
     "Here is what I can offer, and I hope it helps.",
 )
+_CONCERNS = ("The timing is wrong", "It costs too much", "Others would want the same")
 
 FAKE_CONFIG = ProviderConfig(name="fake", kind="local", base_url="fake://", model="fake")
 
@@ -61,18 +62,21 @@ def _fake_proposal(transcript: str) -> dict[str, Any] | None:
 
 def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str:
     properties = schema.get("properties", {})
+    if "themes" in properties:
+        return json.dumps({"themes": []})
     outcome_specs = properties.get("outcomes", {}).get("properties", {})
     outcomes = {
         name: _fake_value(spec, seed + index)
         for index, (name, spec) in enumerate(outcome_specs.items())
     }
+    indices = [int(index) for index, _, _ in _JUDGE_LINE.findall(transcript)]
     reply: dict[str, Any] = {
         "outcomes": outcomes,
         "turning_point": {
-            "turn_index": 0,
+            "turn_index": indices[seed % len(indices)] if indices else 0,
             "reason": "The conversation shifted when both sides named their limits.",
         },
-        "objections": ["Concern about timing"] if seed % 3 == 0 else [],
+        "objections": [text for index, text in enumerate(_CONCERNS) if (seed >> index) % 3 == 0],
     }
     if "final_proposal" in properties:
         reply["final_proposal"] = _fake_proposal(transcript) if seed % 2 == 0 else None

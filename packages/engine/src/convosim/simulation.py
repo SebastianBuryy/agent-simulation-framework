@@ -12,6 +12,8 @@ from pydantic import BaseModel
 
 from convosim.analysis.judge import JudgeFailed, judge_run
 from convosim.analysis.report import Report, build_report
+from convosim.analysis.themes import MAX_CALLS as _GROUPING_CALLS
+from convosim.analysis.themes import ObjectionTheme, group_objections
 from convosim.conversation.loop import run_conversation
 from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import Run, Scenario, Strategy, Turn, Usage
@@ -66,9 +68,9 @@ class Budget:
 def default_budget(
     scenario: Scenario, total_runs: int, *, max_cost_usd: float | None = None
 ) -> Budget:
-    """A call allowance that fits every run's longest conversation plus its judge calls."""
+    """A call allowance for every run's longest conversation, its judge and the final grouping."""
     return Budget(
-        max_calls=total_runs * (scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN),
+        max_calls=total_runs * (scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN) + _GROUPING_CALLS,
         max_cost_usd=max_cost_usd,
     )
 
@@ -149,7 +151,7 @@ async def run_simulation(
             for plan in sorted(plans, key=lambda plan: plan.position)
         }
     runs = [tasks[plan.id].result() for plan in plans]
-    report = build_report(scenario, runs)
+    report = build_report(scenario, runs, await simulation.group(runs))
     await simulation.emit(SimulationFinished(report=report))
     return SimulationResult(runs=runs, report=report)
 
@@ -237,6 +239,15 @@ class _Simulation:
             await self._on_event(event)
         except Exception:
             _logger.exception("on_event handler failed for %s event", event.type)
+
+    async def group(self, runs: Sequence[Run]) -> list[ObjectionTheme]:
+        """Groups objections. The report is still useful without them, so failures are logged."""
+        provider = _MeteredProvider(self._provider, self._budget)
+        try:
+            return await group_objections(runs, provider, model=self._judge_model)
+        except (BudgetExceeded, ProviderError) as exc:
+            _logger.warning("could not group objections: %s", exc)
+            return []
 
     async def execute(self, plan: _RunPlan) -> Run:
         """Waits for a free slot, then plays one run to a terminal status, emitting its events."""

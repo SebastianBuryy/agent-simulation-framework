@@ -245,7 +245,7 @@ def test_budget_limits() -> None:
 
 def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
     budget = default_budget(resolved, total_runs=4)
-    for _ in range(4 * (resolved.limits.max_turns + 3)):
+    for _ in range(4 * (resolved.limits.max_turns + 3) + 3):
         budget.charge_call()
     with pytest.raises(BudgetExceeded):
         budget.charge_call()

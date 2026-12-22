@@ -13,6 +13,7 @@ from convosim.analysis.stats import (
     summarise_numeric,
     wilson_interval,
 )
+from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario, Usage
 
 _MAX_LISTED = 5
@@ -39,10 +40,13 @@ class Report(BaseModel):
     strategies: list[StrategyReport]
     comparison_note: str
     usage: Usage
+    objection_themes: list[ObjectionTheme] = []
     disclaimer: str = _DISCLAIMER
 
 
-def build_report(scenario: Scenario, runs: Sequence[Run]) -> Report:
+def build_report(
+    scenario: Scenario, runs: Sequence[Run], themes: Sequence[ObjectionTheme] = ()
+) -> Report:
     """Summarises `runs` per strategy. Pure and deterministic."""
     by_strategy = sorted(runs, key=lambda run: run.strategy)
     strategies = [
@@ -55,6 +59,7 @@ def build_report(scenario: Scenario, runs: Sequence[Run]) -> Report:
         strategies=strategies,
         comparison_note=_comparison_note(strategies),
         usage=sum((run.usage for run in runs), start=Usage()),
+        objection_themes=list(themes),
     )
 
 
