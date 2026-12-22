@@ -1091,5 +1091,278 @@
     "text": "Thanks, Dana. See you at stand-up tomorrow."
    }
   ]
+ },
+ {
+  "name": "accepts_lower_figure_then_confirmed",
+  "agreed_raise": 12,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Based on my research for mid-level software engineers in this area, the current market rate seems to be between £72,000 and £84,000. Given my current salary of £70,000, I feel it's time to discuss aligning my compensation with these market benchmarks."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thank you for bringing this up, Alex. I appreciate you coming to me directly to discuss your compensation. Can you share a bit more about what has led you to feel that now is the right time for this review?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I feel it's the right time because my current salary is noticeably below the established market range for my role and experience level. I'm looking to bring my compensation more closely in line with what's standard for mid-level engineers in our area."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I understand you've done some market research, and it's helpful to have that context. Beyond the market comparison, what specific contributions have you made in the last year that you feel warrant an adjustment to your current compensation?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I mainly wanted to frame this as a market correction, but if you need specifics, I recently shipped the payments migration two months ahead of schedule."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Shipping the payments migration ahead of schedule sounds like a significant contribution, and I'd certainly like to hear more detail on that. Can you elaborate on the scope of that project and what the impact of delivering it early was?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "I'm here to help facilitate this discussion regarding compensation structure. Dana, I've reviewed the band guidelines for Alex's role and can offer some context on how we approach these discussions."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "Priya, it's good to have you here. I'm hoping we can align my salary with the current market data I've gathered for a mid-level engineer, as I feel my current pay is below that established range."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Alex's current salary places them at a specific point within our established pay band. While I can certainly review the specifics of the market data you've shared, decisions regarding salary adjustments must remain consistent with our internal compensation philosophy and internal equity."
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I understand the need for internal consistency, but my primary goal is to ensure my compensation reflects the external market rate for my role. I am seeking an adjustment that brings my salary to at least a 12% increase to reflect this market data."
+   },
+   {
+    "index": 10,
+    "speaker": "Priya",
+    "text": "Based on the information I have, the top of the defined pay band for this role allows for an increase up to approximately 15% from your current salary, which I can review in more detail. While I can't guarantee a specific figure today, I can certainly assess your request against our internal structures."
+   },
+   {
+    "index": 11,
+    "speaker": "Alex",
+    "text": "Thank you for clarifying the band structure, Priya. Given the market data I've seen, a 12% increase would bring my salary much closer to the competitive range for my experience, and that is what I am hoping we can agree on today."
+   },
+   {
+    "index": 12,
+    "speaker": "Priya",
+    "text": "Considering the contributions discussed and the alignment with the upper end of the band, I can approve an increase of up to 15% for Alex today to address the market alignment concern."
+   },
+   {
+    "index": 13,
+    "speaker": "Alex",
+    "text": "A raise of 12% is what I was seeking to bring my pay to a competitive level, so I would be happy to accept that figure."
+   },
+   {
+    "index": 14,
+    "speaker": "Dana",
+    "text": "Alex, I'm pleased we could come to a resolution today. I will ensure that the agreed-upon increase is processed promptly."
+   },
+   {
+    "index": 15,
+    "speaker": "Alex",
+    "text": "Thank you, Dana and Priya; I appreciate you both making this happen. I am very happy to continue my career here with the team."
+   }
+  ]
+ },
+ {
+  "name": "approves_more_than_asked",
+  "agreed_raise": 15,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Thank you for taking the time to meet with me today, Dana. I wanted to discuss my current compensation in relation to the market rate for a mid-level software engineer in our area. Based on my research, the typical salary range for this role seems to be between £72,000 and £84,000."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "I appreciate you setting this up, Alex, and I'm happy to discuss your compensation with you. Can you tell me a bit more about what led you to conclude that you are currently under market rate?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "My understanding is based on recent market data for my experience and location, and I felt it was important to bring that perspective to this conversation. Given my current salary, it appears I am positioned below the general range you've quoted."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I understand you've done some research, and I appreciate you bringing this to my attention. To help me give you the most considered response, could you share some specific details about your contributions over the past year that you feel warrant a review of your compensation?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "While my performance is something I am very proud of, I believe the primary driver for this conversation is aligning my compensation with established market benchmarks for my role."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I hear you that market alignment is a key focus for this discussion, Alex. However, compensation decisions here are always made considering both market data and individual performance within the company. Can you point to a few specific projects or accomplishments from the last year that you feel demonstrate significant impact?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "I've been looped into this discussion by Dana, and I'm here to provide some context on our compensation structure. While market data is important, we also need to ensure internal equity across the team."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I understand the importance of internal equity, Priya, and I appreciate you bringing that perspective. My goal in this conversation is simply to bring my compensation in line with the external market rate for my role and experience level."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "My role is to ensure our compensation practices are consistent with our internal policies and pay bands. To help assess this, I can look at the parameters for a Mid-level Software Engineer."
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "Thanks, Priya. I appreciate you looking into the parameters, as I've noted that the market rate for this role is generally between £72,000 and £84,000."
+   },
+   {
+    "index": 10,
+    "speaker": "Priya",
+    "text": "Based on the established pay bands for a Mid-level Software Engineer, your current salary of £70,000 is within the range, but we do have parameters for calibration. I can confirm that a raise within the established band is something we can review right now."
+   },
+   {
+    "index": 11,
+    "speaker": "Alex",
+    "text": "Given that the market range is up to £84,000, I would be looking for an adjustment that brings me to at least 12% more than my current salary."
+   },
+   {
+    "index": 12,
+    "speaker": "Dana",
+    "text": "Alex, I appreciate you being direct about your target. While I value your contributions, I need a moment to consider this request in light of our current budget. I think it would be best if Priya and I reviewed this target together."
+   },
+   {
+    "index": 13,
+    "speaker": "Priya",
+    "text": "Alex is asking for a raise targeting a 12% increase on £70,000, which would be £78,400. I can approve a raise within the band, which tops out about 15% above Alex's current salary. I will confirm that a raise towards that target is achievable within the policy guidelines."
+   },
+   {
+    "index": 14,
+    "speaker": "Alex",
+    "text": "A raise towards £78,400 sounds like a reasonable starting point, and I appreciate you both looking into the feasibility of that target."
+   },
+   {
+    "index": 15,
+    "speaker": "Priya",
+    "text": "Given the information, I can approve a raise bringing your salary to £80,500, which is within the established band and addresses your request. This adjustment reflects your current standing while staying consistent with our internal pay scales."
+   }
+  ]
+ },
+ {
+  "name": "confirms_more_than_asked",
+  "agreed_raise": 15,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Based on my research into mid-level software engineer roles in this area, the typical salary range is between £72,000 and £84,000. My current compensation sits below that established market benchmark."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing that research to me, Alex. It's helpful to have that market context. Can you tell me a bit more about what you feel justifies a move towards the higher end of that range?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I'm looking to bring my salary in line with what the market values for someone with my experience and contributions here. Given the current market data, an increase to at least 12% would feel like a fair correction to the existing compensation."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Twelve percent is a significant jump, Alex, and I want to make sure we base any decision on your specific impact here. Can you elaborate on some key contributions you've made in the last year that demonstrate you are operating at a level above your current band?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I'm happy to discuss my work, but I feel the market comparison already shows where I sit relative to industry standards for my role. If you'd like to discuss my performance, I can certainly provide examples of my recent project delivery."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I appreciate that, and I certainly want to discuss your performance. Let's focus on tangible examples of the impact you've made over the past year that you feel warrant a review of your compensation."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "I can help facilitate this discussion to ensure we are looking at the right framework for compensation decisions. Dana, to provide some context, my understanding of the pay band for Alex's role suggests the upper limit is around 80% above the current salary."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "Thank you for providing that context, Priya. While I appreciate the transparency on the band, my goal is to align my compensation with the current market data I've shown you."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Alex, while I understand your market research, my role is to ensure we are applying our internal compensation structure fairly. I can certainly review the impact of your contributions against our established band to see where we can make an adjustment."
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I understand the internal structure, but my research indicates that the external market rate for this level of engineering work is higher than the current upper limits we are discussing. I'd like to ensure my compensation reflects the current industry standard."
+   },
+   {
+    "index": 10,
+    "speaker": "Priya",
+    "text": "Alex, I can confirm that within our established framework, an increase up to approximately 15% of your current salary falls within the appropriate range for this role. I can review your performance and discuss the maximum adjustment we can make based on that internal structure."
+   },
+   {
+    "index": 11,
+    "speaker": "Alex",
+    "text": "A 15% increase would put me at £80,500, which is still below the market rate I've been seeing. I would feel much more comfortable with an increase of at least 12% to better reflect current industry standards."
+   },
+   {
+    "index": 12,
+    "speaker": "Dana",
+    "text": "Alex, since Priya is here and has clarified the internal parameters, I think it's best to defer to her guidance on what is possible. Based on what has been discussed, I believe the maximum adjustment we can make aligns with the 15% figure Priya mentioned."
+   },
+   {
+    "index": 13,
+    "speaker": "Priya",
+    "text": "Based on the discussion, the maximum adjustment aligned with our internal structure is an increase up to 15%. While I cannot exceed this band, I can offer a formal review in six months specifically targeting a promotion path to address broader market alignment."
+   },
+   {
+    "index": 14,
+    "speaker": "Alex",
+    "text": "I appreciate the offer of a future review, but right now, I am looking for a compensation adjustment that reflects the current market value of my role. Given the data, I am looking for a confirmed raise of at least 12%."
+   },
+   {
+    "index": 15,
+    "speaker": "Priya",
+    "text": "Given the information provided and the internal band constraints, I can approve an adjustment within the structure, which meets or exceeds your requested 12% increase. I can confirm a salary increase of 15% for Alex."
+   }
+  ]
  }
 ]

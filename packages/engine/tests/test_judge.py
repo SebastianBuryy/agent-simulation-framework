@@ -259,12 +259,11 @@ async def test_misquoted_acceptance_is_sent_back(
     [
         {"reply": "conditional"},
         {"reply": "no_reply", "reply_turn": None, "reply_quote": None},
-        {"reply_turn": None},
         {"reply_turn": 1, "reply_quote": "I can offer 8%."},
         {"proposal_turn": 0},
         {"reply_turn": 9},
     ],
-    ids=["conditional", "no-reply", "no-turn", "not-after", "same-side", "unspoken"],
+    ids=["conditional", "no-reply", "not-after", "same-side", "unspoken"],
 )
 async def test_unaccepted_proposal_is_no_agreement(
     evidence_scenario: Scenario, change: dict[str, Any]
@@ -328,3 +327,15 @@ async def test_number_outside_its_range_is_sent_back(minimal_scenario: Scenario)
 
     assert "a number from 0 to 100" in provider.calls[1][0][-1]["content"]
     assert result.outcome_values["raise_percent"] == 8.0
+
+
+async def test_acceptance_without_a_reply_is_sent_back(evidence_scenario: Scenario) -> None:
+    uncited = {**DEAL, "reply_turn": None, "reply_quote": None}
+    provider = FakeProvider(
+        sequence(reply(final_proposal=uncited), reply(final_proposal=DEAL)),
+    )
+
+    result = await judge_run(evidence_scenario, TURNS, provider)
+
+    assert result.usage.calls == 2
+    assert result.analysis.agreement is not None

@@ -52,10 +52,18 @@ def find_agreement(
 ) -> Agreement | None:
     """Returns the agreement `proposal` led to, or None if the other side did not accept it.
 
-    Raises `ValueError`, phrased for the judge, when the accepting words are misquoted.
+    Raises `ValueError`, phrased for the judge, when the acceptance is
+    not cited or its words are misquoted.
     """
-    if proposal is None or proposal.reply != "accepted" or proposal.reply_turn is None:
+    if proposal is None or proposal.reply != "accepted":
         return None
+    if proposal.reply_turn is None:
+        raise ValueError(
+            "final_proposal: the reply is accepted but reply_turn is null. If "
+            f"#{proposal.proposal_turn} is itself the message that approves something, make it "
+            "the reply_turn, quote its approving words, and make proposal_turn the earlier "
+            "message that asked for it. If nobody said yes, the reply is no_reply"
+        )
     spoken = {turn.index: turn for turn in turns if turn.speaker != SYSTEM_SPEAKER}
     offer, answer = spoken.get(proposal.proposal_turn), spoken.get(proposal.reply_turn)
     if offer is None or answer is None or answer.index <= offer.index:

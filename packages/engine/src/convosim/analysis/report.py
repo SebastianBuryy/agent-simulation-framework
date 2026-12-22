@@ -5,7 +5,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from itertools import groupby
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from convosim.analysis.stats import (
     NumericSummary,
@@ -36,6 +36,8 @@ class StrategyReport(BaseModel):
 
 
 class Report(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     scenario_title: str
     strategies: list[StrategyReport]
     comparison_note: str
