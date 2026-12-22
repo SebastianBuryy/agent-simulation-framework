@@ -6,6 +6,13 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from convosim.analysis.agreement import (
+    PROPOSAL_SCHEMA,
+    FinalProposal,
+    find_agreement,
+    needs_agreement,
+    without_agreement,
+)
 from convosim.conversation.cleaning import strip_reasoning
 from convosim.conversation.prompts import SYSTEM_SPEAKER, build_judge_messages
 from convosim.models import (
@@ -29,6 +36,7 @@ class _Reply(BaseModel):
     outcomes: dict[str, object]
     turning_point: TurningPoint | None
     objections: list[str]
+    final_proposal: FinalProposal | None = None
 
 
 class JudgeFailed(RuntimeError):
@@ -49,7 +57,7 @@ class JudgeResult:
 def judge_schema(scenario: Scenario) -> dict[str, Any]:
     """Builds the JSON Schema that constrains the judge's reply."""
     names = [outcome.name for outcome in scenario.outcomes]
-    return {
+    schema: dict[str, Any] = {
         "type": "object",
         "properties": {
             "outcomes": {
@@ -76,6 +84,11 @@ def judge_schema(scenario: Scenario) -> dict[str, Any]:
         "required": ["outcomes", "turning_point", "objections"],
         "additionalProperties": False,
     }
+    if needs_agreement(scenario):
+        # Models fill fields in order, so the evidence comes before the verdicts built on it.
+        schema["properties"] = {"final_proposal": PROPOSAL_SCHEMA, **schema["properties"]}
+        schema["required"] = ["final_proposal", *schema["required"]]
+    return schema
 
 
 def _outcome_schema(spec: OutcomeSpec) -> dict[str, Any]:
@@ -135,10 +148,18 @@ def _parse(
     """Parses one reply. Raises `ValueError` (including JSON errors) when it is unusable."""
     reply = _Reply.model_validate_json(strip_reasoning(text).strip())
     values = validate_outcome_values(scenario.outcomes, reply.outcomes)
+    agreement = None
+    if needs_agreement(scenario):
+        if "final_proposal" not in reply.model_fields_set:
+            raise ValueError("final_proposal: missing, expected an object or null")
+        agreement = find_agreement(reply.final_proposal, scenario, turns)
+        if agreement is None:
+            values = without_agreement(scenario.outcomes, values)
     objections = (item.strip() for item in reply.objections)
     analysis = RunAnalysis(
         turning_point=_in_range(reply.turning_point, turns),
         objections=[item for item in objections if item][:MAX_OBJECTIONS],
+        agreement=agreement,
     )
     return values, analysis
 

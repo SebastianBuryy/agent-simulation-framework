@@ -10,6 +10,13 @@ from convosim.simulation import run_simulation
 from convosim.templates import load_template
 
 JUDGE_REPLY = {
+    "final_proposal": {
+        "terms": "A 14% raise",
+        "proposal_turn": 0,
+        "reply": "accepted",
+        "reply_turn": 1,
+        "reply_quote": "That works for me",
+    },
     "outcomes": {
         "agreement_reached": True,
         "final_raise_percent": 14,
@@ -32,6 +39,8 @@ def _completion(content: str) -> httpx.Response:
 def _handler(request: httpx.Request) -> httpx.Response:
     if "response_format" in json.loads(request.content):
         return _completion(json.dumps(JUDGE_REPLY))
+    if "Write Alex's next message" in request.content.decode():
+        return _completion("Could we agree on a 14% raise?")
     return _completion("That works for me, thank you. [END]")
 
 

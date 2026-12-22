@@ -1,0 +1,1095 @@
+[
+ {
+  "name": "own_proposal_unanswered",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I’ve been considering my compensation and have a competing offer at 82,000. I shipped the payments migration two months early, which I’m proud of, and I’d prefer to stay if the pay is fair. I’m happy to discuss how we can align on this."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this up, Alex. I appreciate the work on the payments migration—shipping that early was a solid contribution. Let’s discuss how we can align on compensation. Can you share more about the market rate for your role and how the competing offer factors into this? I want to ensure we’re both clear on what’s feasible."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "The market rate for this role is between 72k and 84k, and the offer I have is 82k, which is within that range. I’m looking for a fair adjustment that reflects my contributions and the market value. I’d prefer to stay if we can align on this."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Thanks for sharing the market range, Alex. I want to make sure we’re aligned—your contributions, like the payments migration, are valuable. Can you clarify how the competing offer influences your request? I’d like to understand what you’re aiming for and how we can meet it within our constraints."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’m aiming for a figure that reflects both my contributions and the market range—something around 80k to 82k. The competing offer gives me a sense of where the market stands, but I’d prefer to stay if we can find a fair middle ground. Let me know how you’d like to proceed."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for clarifying, Alex. Your work on the payments migration is definitely worth recognition. I can approve a raise up to 8% on my own, which would bring your salary to around $80k if we stay within the market range. If you’re aiming higher, I’ll need to bring in HR to explore options. Let’s discuss what’s feasible for both of us."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "The pay band for your role allows up to 15% above your current salary, which is approximately £80,500. A raise beyond that would require a promotion review in six months. Let’s explore how we can align on a fair adjustment within these parameters."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "Given the market range and my contributions, I’m aiming for a raise within the 80k-82k range. The pay band allows up to 15%, which is around £80.5k. I’d be happy to stay if we can align on something fair within these parameters."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Alex, the pay band allows up to £80,500. A raise beyond that would require a promotion review in six months. Would you be open to discussing how we can adjust within these parameters?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I understand the pay band parameters, and I’m open to aligning on a raise within that range. Given my contributions and the market context, I’d be happy to stay if we can agree on a fair adjustment, such as £80,500."
+   }
+  ]
+ },
+ {
+  "name": "conditional_interest",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Thanks for meeting with me, Dana. I’ve been really enjoying my time on the team and learning a lot from everyone. I wanted to talk about my growth here and what it would take to move to the next level in my role—both in terms of responsibilities and compensation."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for coming by, Alex. I appreciate you bringing this up. I want to make sure we’re aligned on where you’re at and where you’d like to go. Let’s start by talking about your goals and how we can support your growth here."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve been really focused on contributing to the team and taking ownership of projects, like the payments migration. I’d love to take on more leadership responsibilities and grow into a senior role. I’m wondering what steps I’d need to take to get there and what the associated compensation would be."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Thanks for sharing, Alex. I appreciate your perspective and the work you've been doing. Let’s talk about what you’re looking for in terms of compensation—specifically, what percentage increase you’re hoping for and why you feel it’s necessary for your growth."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’m aiming for a raise that reflects the value I’ve brought to the team and the market rate for someone in my role. I’d love to understand what the next step in my growth looks like and how that aligns with compensation. I’m happy to discuss how we can make this work for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for being proactive, Alex. I want to make sure we’re clear on what you’re hoping to achieve and how we can align that with both your growth and the team’s needs. Let’s start by discussing the specific percentage increase you’re looking for and the reasoning behind it."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Alex, based on our pay band for mid-level software engineers, the maximum annual increase we can consider at this time is around 12%—which would bring your salary closer to the top of the band. While I understand your aspirations, we’re also mindful of maintaining internal equity and staying within our budget constraints. Let’s explore how we can support your growth through a promotion pathway, which would include a formal review and potential compensation adjustment in six months."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I appreciate the clarity, Priya. I’m aiming for a raise that reflects both my contributions and the market rate for my role. A 12% increase would bring me closer to the top of the band, which I’m happy to consider—provided it’s tied to a clear promotion timeline and includes a formal review process within six months."
+   }
+  ]
+ },
+ {
+  "name": "offer_in_last_message",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about my compensation, Dana. I’ve been with the team for two years, and I’ve really enjoyed my time here. I’ve shipped some important projects, including the payments migration, which came in two months early, and I’m looking for a raise to reflect my contributions."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this up, Alex. I appreciate you sharing your perspective. I’d like to understand more about your contributions and how they align with your current role and responsibilities. Let me get a clearer picture before we discuss a raise."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also been in talks with another company, and they’re offering a salary of 82,000 GBP. I’d really prefer to stay here if the pay is fair and reflects my work, but I need to be clear about where I stand. I’m looking for at least a 12% increase."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I hear you, Alex. I want to make sure we’re on the same page—your contributions are valuable, and I’d like to explore how we can recognize that. However, I need to be clear: I can only approve up to an 8% raise without bringing in HR. If you’re looking for more than that, we’ll need to involve Priya to discuss the next steps. Let’s start by talking about what you’d be bringing to the table with a 12% increase."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I understand the constraints, Dana. I’m happy to discuss how a 12% raise would align with my contributions, but I need to be clear—I’m not willing to accept less than that. I’d prefer to stay here, but I need a raise that reflects my work and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I understand that you’re looking for a raise that reflects both your contributions and the market. I’d like to explore what specific outcomes or responsibilities you’d expect to see from your role if we were to approve a raise—this will help us find a solution that works for both of us."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Hi Alex, thanks for sharing your perspective. Based on the pay band for your role, the maximum we can approve without a promotion is around 15% above your current salary, which would be approximately £77,000. However, we also need to ensure internal equity and consistency across the team. Let’s discuss how a raise could be structured while aligning with our compensation policy."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I’m aiming for a 12% increase, which would bring my salary to £78,400. I’m happy to discuss how this aligns with the pay band and the value I bring to the team. I’d prefer to stay here, but I need a raise that reflects both my contributions and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "The 12% increase you're requesting falls within the pay band, and I can support that as a raise without requiring a promotion. However, we would need to ensure it aligns with internal equity. Would you be open to discussing a structured review in six months, which would allow for a more comprehensive evaluation of your performance and potential for a promotion?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I’m open to discussing a structured review, but I’m not willing to accept a raise that’s less than 12%. I’d prefer to stay here and grow with the team, but I need a raise that reflects both my contributions and the market. Let’s find a way to move forward that works for both of us."
+   },
+   {
+    "index": 10,
+    "speaker": "Dana",
+    "text": "I appreciate your willingness to discuss a structured review, Alex. While I understand the market context and your contributions, I need to be clear—my authority is limited to an 8% raise without HR involvement. If we’re moving toward a 12% increase, I’ll need to bring in Priya to ensure we’re aligned with company policy and internal equity. Let’s proceed with that."
+   },
+   {
+    "index": 11,
+    "speaker": "Priya",
+    "text": "I can support a 12% raise for Alex, bringing their salary to £78,400, which aligns with the pay band and reflects their contributions. However, to maintain internal equity, I’d like to propose a structured review in six months to assess performance and potential for a promotion. Would that work for you, Alex?"
+   }
+  ]
+ },
+ {
+  "name": "manager_offer_unanswered",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about a raise, Dana. I shipped the payments migration two months early, which saved the team time and reduced risk. I’d like to discuss a raise of around 12% to reflect the value I’ve delivered."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "I appreciate the contribution you made on the payments migration, Alex. It’s always great to see someone step up and deliver impact. Let’s explore how we can structure a raise that reflects your value while staying within our current budget constraints. Would you be open to discussing the specifics of your request?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also been consistently reliable and collaborative, contributing to several key projects this year. I’d like to propose a 12% raise to better align with the value I’ve brought to the team and the market standards for this role. I’m happy to discuss how we can make this work."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I hear you, Alex, and I really value the contributions you’ve made—especially with the payments migration. I can approve up to 8% without needing HR involvement, but I’d like to understand more about how you’re positioning yourself for the future and what you’re hoping to achieve with this raise."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’m focused on contributing to the team’s success and growing within the company, Dana. A 12% raise would help me stay motivated and continue delivering the same level of value. I’m happy to explore options that work for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I understand that staying motivated is important, Alex, and I want to make sure we find a solution that works for you and the team. Let’s talk about how we can structure this raise in a way that aligns with both your contributions and our current budget constraints. Would you be open to discussing the possibilities?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Based on the pay band for your role, a 12% raise would exceed the current band limits. I can support a 8% increase within Dana’s approval authority, or we could consider a promotion-path review in six months to align with internal equity and compensation policy. Let me know how you'd like to proceed."
+   },
+   {
+    "index": 7,
+    "speaker": "Dana",
+    "text": "I appreciate Priya’s input and the clarity she’s provided. Based on the discussion, I think we can move forward with an 8% raise, which is within my approval authority and aligns with our budget. If you're okay with that, we can finalize it today."
+   }
+  ]
+ },
+ {
+  "name": "choice_left_open",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Hi Dana, I wanted to discuss my salary. Based on external benchmarks for mid-level engineers in our city, the market range is between £72k and £84k. My current salary of £70k sits below that range. I’d like to explore aligning my compensation with these standards."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "I appreciate you bringing this up, Alex. Let me check the numbers. Could you share the specific benchmarks you're referencing, and what raise amount are you targeting? I want to ensure we’re aligning with both market standards and our team’s budget realities."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’m referencing industry reports and salary surveys from [specific sources, e.g., Glassdoor, PayScale, or local industry groups]. My target is a 12% increase, bringing my salary to £78,400—within the market range and reflective of my contributions, including the payments migration project. I’m happy to share more details if you’d like."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I’ll need to review the specifics of the payments migration project and your role in it to assess the merit of the request. While I can approve up to an 8% increase without HR involvement, anything beyond that would require further discussion. Would you be comfortable sharing more details about the project’s impact and your contributions?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’ll share the project details shortly—briefly, the payments migration was critical to our scalability, completed two months early, and reduced operational risks by 30% per the team’s feedback. If 8% is the upper limit you can commit to, I’d appreciate clarity on whether that aligns with market standards or if further adjustments are needed."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for the details—those metrics really highlight the project’s impact. While I can approve up to 8% without HR involvement, I’d need to see a stronger case for exceeding that to justify a larger adjustment. Are you open to discussing 8% as a starting point, or would you prefer to escalate for further review?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "The band for your role allows up to a 15% increase, so £78,400 is within the range. However, Dana’s current authority is limited to 8% without HR involvement. If we need to proceed beyond that, we’d need to escalate for further review. Alternatively, we can explore a promotion-path review in six months to align with the band’s top."
+   },
+   {
+    "index": 7,
+    "speaker": "Dana",
+    "text": "Thanks for the clarification, Priya. Given the band allows up to 15%, but my current authority is 8%, I’ll need to align with that unless we escalate. If Alex is open to 8% as a starting point, we can proceed. Otherwise, I’ll bring in HR for further review. What’s your preference?"
+   }
+  ]
+ },
+ {
+  "name": "discussing_a_review",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Hi Dana, thanks for the meeting. I wanted to discuss a raise—given my contributions, like shipping the payments migration two months early, and my current market rate. I’ve received an offer for 82k, so I’d prefer to stay if we can align on a fair increase. Let’s talk about what’s possible."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for the meeting, Alex. Your work on the payments migration was critical—good to hear you’re aiming for growth. I can approve up to 8% off-cycle, but I’d need specifics on your market rate and how this aligns with team budgets. If you’re seeking more, we’ll need to involve HR to ensure fairness. Let’s discuss numbers next week?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I appreciate the context, Dana. The offer I’ve received is 82k, which aligns with the market rate for this role. I’d prefer to stay if we can adjust my salary to reflect my contributions and current market value."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Let’s align on specifics, Alex—what’s your current salary, and how does $82k compare to our team’s market rate for this role? I’ll need data to assess alignment before moving forward. Can we revisit this next week?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "My current salary is £70k, and the market rate for this role in our city is between £72k and £84k. The £82k offer I’ve received aligns with the upper end of that range. I’d be happy to discuss how we can adjust my salary to reflect my contributions and the market value, especially since the payments migration was a key project. Let’s revisit this next week if you’re open to moving forward."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for the clarity, Alex. Your contributions are valuable, and I’ll ensure your market rate is considered. However, I can only approve up to an 8% increase off-cycle—£75.6k—without HR involvement. For £82k, we’d need to bring in HR to assess alignment. Let’s schedule a meeting next week to finalize this?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Hi Alex, the pay band for your role tops out around £80.5k, which is 15% above your current salary. £82k slightly exceeds this. While we can’t approve beyond the band without a promotion, we can discuss a review for a potential promotion in six months. Let me know if you’re open to that path."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I understand the pay band, Priya. The market rate for this role is up to £84k, and I’m happy to stay if we can align on a fair increase. The £80.5k is within the band, but I was hoping for a raise closer to the market rate. Let’s discuss how we can move forward."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "The pay band for your role tops out at £80.5k, which is 15% above your current salary. While we can’t exceed this without a promotion, we can explore a promotion review in six months. Would you be open to discussing that path further?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I appreciate the transparency, Priya. The market rate for this role is clearly higher than the band’s top, and I’d prefer a raise that reflects both my contributions and current market value. If a promotion review in six months is the pathway, I’m open to discussing that—though I’d still like to explore if a raise within the band could be adjusted to align more closely with the market range. Let’s find a solution that works for both sides."
+   },
+   {
+    "index": 10,
+    "speaker": "Priya",
+    "text": "The pay band for your role is the maximum allowable without a promotion, Alex. While we can’t adjust beyond £80.5k, we can discuss a structured promotion review in six months—this would include a formal evaluation of your performance and potential role expansion. Would you be open to exploring that pathway further?"
+   }
+  ]
+ },
+ {
+  "name": "deferred_to_follow_up",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to discuss my compensation, Dana. I shipped the payments migration two months early, which reduced risk exposure and freed up the team to focus on other priorities. I’m asking for a 12% raise to reflect the value I’ve delivered and ensure my contributions are recognized."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this up, Alex. Your work on the payments migration was critical—reducing risk and freeing up the team was a big win. I’d love to explore a raise, but our budget is tight, and I can only approve up to 8% without HR involvement. Could you share more specifics on the project’s impact? Let’s discuss how to move forward."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "The migration not only mitigated risk but also allowed the team to prioritize high-impact features, accelerating our roadmap. This contributed to a 15% increase in quarterly user adoption. I’d appreciate your guidance on how we can align this value with a fair adjustment—my goal is to ensure my contributions are reflected in compensation while staying here."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Thanks for the details, Alex. The user adoption metric is strong—it reinforces how your work aligns with our business goals. I’ll need to review the financial impact of the migration and any other contributions you’ve made beyond the project. Let’s schedule a follow-up to dive into specifics, and I’ll share my recommendation after."
+   }
+  ]
+ },
+ {
+  "name": "raised_with_hr",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to discuss my compensation, Dana. I shipped the payments migration two months early, which saved the team significant time and reduced risk. I’d appreciate a raise to reflect my contributions—something around 12% to align with my value to the team."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for sharing that, Alex. Your work on the payments migration was definitely impactful—I’ll make sure to highlight that in the next team sync. While I can approve up to 8% without HR involvement, a 12% adjustment would require a broader review. Would you be open to discussing a middle ground, or would you prefer to bring Priya in to explore options?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "Thank you for considering, Dana. The payments migration's impact is clear, and I believe my contribution deserves a raise that reflects the market rate for this role. If 8% is the upper limit, I'll need to evaluate how that aligns with my current market value and next steps."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I appreciate your transparency, Alex. The payments migration’s impact is clear, and I want to ensure your compensation reflects both your contributions and market standards. If 8% is the limit, I can facilitate a review with HR to explore options—would that work for you, or would you prefer to proceed with the 8% adjustment?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I understand the constraints, Dana. Given the market context and my contributions, I’d prefer to proceed with HR’s review to ensure my compensation aligns with both my value and industry standards. If 8% is the maximum, I’ll need to reassess my options, but I’d appreciate your support in advocating for a figure that reflects my role and market rate."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I’ll reach out to Priya today to initiate the review—let’s ensure the process reflects both your contributions and current market benchmarks. I’ll also share your feedback with her to advocate for a proposal that aligns with your value."
+   }
+  ]
+ },
+ {
+  "name": "rejected_temporary_offer",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Hi Dana, thanks for meeting with me. I wanted to talk about a raise because I feel like my contributions have added real value to the team — especially with the payments migration that shipped two months early, which helped avoid some major risks. I’d really appreciate it if we could discuss a salary adjustment that reflects that work."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for coming by, Alex. I appreciate you bringing this up — I’ve noticed your contributions, especially on the payments migration. Let’s talk about what you’re hoping for and what your performance has been like in the last two years. I want to make sure we’re aligned on how to move forward."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve delivered a lot in the last two years, and the payments migration was a key moment — but it’s just one of several projects that have had a positive impact. I’m hoping for a raise to 82,000, which I believe reflects the value I’ve brought to the team and aligns with what’s fair for my role. I’d love to hear your thoughts."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Thanks for sharing your perspective, Alex. I hear how much you've contributed, and the payments migration was definitely a significant project. Let’s take a moment to review your performance over the past two years — including any other key deliverables, feedback from peers, and how your role has evolved. That will help us have a clearer picture of where you stand."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’ve taken the lead on several critical projects, including the payments migration, and I’ve consistently met or exceeded expectations. My role has evolved, and I’ve taken ownership of more complex tasks. I’m looking for a raise to 82,000 as recognition of my contributions and to ensure my compensation is aligned with my current responsibilities and market value."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for sharing all that, Alex. I can see how much you've grown and the impact of your work — especially on the payments migration. Let me pull together a summary of your performance and market data so we can have a clear discussion about what a raise would look like. I’ll be back in 10 minutes."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Alex, I’ve reviewed the pay band for your role, and the top of the band is approximately 15% above your current salary, which would be around 80,500 GBP. While I understand your contributions and the value you bring, we need to ensure internal equity is maintained. A raise beyond the band would create a gap with peers in similar roles. Let’s explore whether a promotion-path review in six months could be a viable alternative."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I understand the importance of internal equity, Priya, but I’ve also received a competing offer that reflects the market rate for my role. I’m looking for a raise that acknowledges my contributions and aligns with the value I’ve delivered — not just the band, but the actual impact of my work. I’m open to discussing how we can find a middle ground that works for both of us."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Alex, I appreciate your perspective and the market context you’ve shared. While we can’t exceed the pay band without compromising internal equity, I’m open to exploring a structured review process that aligns with your growth and the company’s compensation policy. Let’s discuss how we can move forward in a way that meets your needs and maintains fairness for the team."
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I understand the need to maintain internal equity, Priya, but I’m looking for a raise that reflects the value I’ve delivered — not just the band, but the actual impact of my work. I’m open to discussing how we can find a middle ground that works for both of us."
+   },
+   {
+    "index": 10,
+    "speaker": "Priya",
+    "text": "I completely understand your perspective, Alex, and I appreciate your commitment to the team. Given the market context and your contributions, I’m open to considering a raise at the top of the band — 80,500 GBP — as a temporary adjustment, with a formal promotion-path review scheduled for six months from now to reassess your compensation based on your continued performance and role evolution. Would that work for you?"
+   },
+   {
+    "index": 11,
+    "speaker": "Alex",
+    "text": "I appreciate the offer, Priya, but I’m not comfortable with a temporary adjustment that doesn’t fully reflect the value I’ve delivered. I’m looking for a raise that aligns with my contributions and the market rate — at least 82,000. I’m open to discussing a structured review process, but I need a raise that reflects my current role and impact."
+   }
+  ]
+ },
+ {
+  "name": "walks_away",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about my performance over the last two years and the value I’ve brought to the team. I shipped the payments migration two months early, which saved the team significant time and resources, and I’d like to discuss a raise that reflects that contribution."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing that up, Alex. I appreciate you taking the initiative to talk about your contributions. The payments migration was a big project, and I’m glad to hear it was completed ahead of schedule. Let’s take a closer look at your performance and what a raise would mean for your role."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also taken ownership of several other initiatives, like optimizing our CI/CD pipeline and improving the onboarding process for new engineers, which have had a positive impact on team efficiency and productivity. I’d like to discuss a raise to reflect the value I’ve consistently delivered and to ensure my compensation is in line with the contributions I’ve made."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Thanks for sharing all that, Alex. Your contributions have definitely made an impact on the team. I’d like to hear more about how these initiatives have specifically affected our team’s efficiency and productivity, and what kind of raise you’re hoping to see."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "The payments migration alone saved the team over 200 hours of manual work, and the CI/CD optimizations reduced deployment times by 40%. The onboarding improvements have also cut the time it takes to get new engineers up to speed by nearly half. Based on these contributions, I’m hoping for a raise to at least 82,000 GBP, which reflects the value I’ve consistently brought to the team."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for providing those specific numbers, Alex. They really do highlight the value you've brought to the team. I can approve a raise up to 8% on my own, but anything above that would require HR's input. Would you be open to discussing what 8% would look like for you, or would you prefer to bring in HR to explore the next steps?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Given the details you've shared, Alex, your current salary is 70,000 GBP, and an 8% increase would bring it to approximately 75,200 GBP. While I can support that within my authority, the full 82,000 GBP you're requesting falls outside the standard pay band for your role. We can explore a promotion-path review in six months as an alternative to align your compensation with the value you've consistently delivered. Would you be open to discussing that option?"
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I understand the structure of the raise process, but I’m looking for a raise that reflects the tangible impact of my work — not just a standard increase or a promotion-path review. I’m hoping for a raise to 82,000 GBP, which is in line with the value I’ve delivered and the market for this role. I’d like to discuss how we can move forward with that figure."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Given the details you've shared, Alex, your current salary is 70,000 GBP, and an 8% increase would bring it to approximately 75,200 GBP. While I can support that within my authority, the full 82,000 GBP you're requesting falls outside the standard pay band for your role. We can explore a promotion-path review in six months as an alternative to align your compensation with the value you've consistently delivered. Would you be open to discussing that option?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I appreciate the discussion, Priya, but I need to be clear — I’m not looking for a promotion-path review. I’m asking for a raise that reflects the value I’ve delivered, and 82,000 GBP is the figure I’ve outlined based on my contributions and the market for this role. If the company can’t meet that, I’ll need to consider other options."
+   },
+   {
+    "index": 10,
+    "speaker": "Priya",
+    "text": "Alex, I understand your perspective, and I appreciate the value you’ve brought to the team. However, based on our internal pay bands and market alignment, we cannot exceed the top of the current band for your role. If you’re open to it, we can explore a structured review in six months that would allow for a more comprehensive evaluation of your compensation in line with your contributions and market standards."
+   },
+   {
+    "index": 11,
+    "speaker": "Alex",
+    "text": "I understand the company’s pay structure, Priya, but I’m not willing to wait six months for a review. The value I’ve delivered is clear — the 82,000 GBP is the figure I’m asking for, and I won’t settle for anything less. If this isn’t possible, I’ll need to move forward with other opportunities."
+   }
+  ]
+ },
+ {
+  "name": "will_think_about_it",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about my compensation, Dana. I’ve been with the team for two years, and I’ve really enjoyed my time here. I’ve shipped some important projects, including the payments migration, which came in two months early, and I’m looking for a raise to reflect my contributions."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this up, Alex. I appreciate you sharing your perspective. I’d like to understand more about your contributions and how they align with your current role and responsibilities. Let me get a clearer picture before we discuss a raise."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also been in talks with another company, and they’re offering a salary of 82,000 GBP. I’d really prefer to stay here if the pay is fair and reflects my work, but I need to be clear about where I stand. I’m looking for at least a 12% increase."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I hear you, Alex. I want to make sure we’re on the same page—your contributions are valuable, and I’d like to explore how we can recognize that. However, I need to be clear: I can only approve up to an 8% raise without bringing in HR. If you’re looking for more than that, we’ll need to involve Priya to discuss the next steps. Let’s start by talking about what you’d be bringing to the table with a 12% increase."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I understand the constraints, Dana. I’m happy to discuss how a 12% raise would align with my contributions, but I need to be clear—I’m not willing to accept less than that. I’d prefer to stay here, but I need a raise that reflects my work and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I understand that you’re looking for a raise that reflects both your contributions and the market. I’d like to explore what specific outcomes or responsibilities you’d expect to see from your role if we were to approve a raise—this will help us find a solution that works for both of us."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Hi Alex, thanks for sharing your perspective. Based on the pay band for your role, the maximum we can approve without a promotion is around 15% above your current salary, which would be approximately £77,000. However, we also need to ensure internal equity and consistency across the team. Let’s discuss how a raise could be structured while aligning with our compensation policy."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I’m aiming for a 12% increase, which would bring my salary to £78,400. I’m happy to discuss how this aligns with the pay band and the value I bring to the team. I’d prefer to stay here, but I need a raise that reflects both my contributions and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "The 12% increase you're requesting falls within the pay band, and I can support that as a raise without requiring a promotion. However, we would need to ensure it aligns with internal equity. Would you be open to discussing a structured review in six months, which would allow for a more comprehensive evaluation of your performance and potential for a promotion?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I’m open to discussing a structured review, but I’m not willing to accept a raise that’s less than 12%. I’d prefer to stay here and grow with the team, but I need a raise that reflects both my contributions and the market. Let’s find a way to move forward that works for both of us."
+   },
+   {
+    "index": 10,
+    "speaker": "Dana",
+    "text": "I appreciate your willingness to discuss a structured review, Alex. While I understand the market context and your contributions, I need to be clear—my authority is limited to an 8% raise without HR involvement. If we’re moving toward a 12% increase, I’ll need to bring in Priya to ensure we’re aligned with company policy and internal equity. Let’s proceed with that."
+   },
+   {
+    "index": 11,
+    "speaker": "Priya",
+    "text": "I can support a 12% raise for Alex, bringing their salary to £78,400, which aligns with the pay band and reflects their contributions. However, to maintain internal equity, I’d like to propose a structured review in six months to assess performance and potential for a promotion. Would that work for you, Alex?"
+   },
+   {
+    "index": 12,
+    "speaker": "Alex",
+    "text": "Thank you, Priya. That is a generous offer. I need a few days to think it over before I give you an answer."
+   }
+  ]
+ },
+ {
+  "name": "counter_offer",
+  "agreed_raise": null,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Hi Dana, I wanted to discuss my salary. Based on external benchmarks for mid-level engineers in our city, the market range is between £72k and £84k. My current salary of £70k sits below that range. I’d like to explore aligning my compensation with these standards."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "I appreciate you bringing this up, Alex. Let me check the numbers. Could you share the specific benchmarks you're referencing, and what raise amount are you targeting? I want to ensure we’re aligning with both market standards and our team’s budget realities."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’m referencing industry reports and salary surveys from [specific sources, e.g., Glassdoor, PayScale, or local industry groups]. My target is a 12% increase, bringing my salary to £78,400—within the market range and reflective of my contributions, including the payments migration project. I’m happy to share more details if you’d like."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I’ll need to review the specifics of the payments migration project and your role in it to assess the merit of the request. While I can approve up to an 8% increase without HR involvement, anything beyond that would require further discussion. Would you be comfortable sharing more details about the project’s impact and your contributions?"
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’ll share the project details shortly—briefly, the payments migration was critical to our scalability, completed two months early, and reduced operational risks by 30% per the team’s feedback. If 8% is the upper limit you can commit to, I’d appreciate clarity on whether that aligns with market standards or if further adjustments are needed."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for the details—those metrics really highlight the project’s impact. While I can approve up to 8% without HR involvement, I’d need to see a stronger case for exceeding that to justify a larger adjustment. Are you open to discussing 8% as a starting point, or would you prefer to escalate for further review?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "The band for your role allows up to a 15% increase, so £78,400 is within the range. However, Dana’s current authority is limited to 8% without HR involvement. If we need to proceed beyond that, we’d need to escalate for further review. Alternatively, we can explore a promotion-path review in six months to align with the band’s top."
+   },
+   {
+    "index": 7,
+    "speaker": "Dana",
+    "text": "Thanks for the clarification, Priya. Given the band allows up to 15%, but my current authority is 8%, I’ll need to align with that unless we escalate. If Alex is open to 8% as a starting point, we can proceed. Otherwise, I’ll bring in HR for further review. What’s your preference?"
+   },
+   {
+    "index": 8,
+    "speaker": "Alex",
+    "text": "I would say yes to 10%, but not to 8%. Could you go to 10%?"
+   }
+  ]
+ },
+ {
+  "name": "accepts_eight_natural",
+  "agreed_raise": 8,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "Hi Dana, thanks for taking the time to chat. I wanted to bring up my compensation review a bit early, since I've been at the company for two years and I'm looking to grow with the team. I've received another offer for a similar role, and I wanted to share that figure so we can have a clear conversation about what's fair for me here."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for reaching out, Alex. I appreciate you bringing this up early. I’d love to hear more about the offer you’re considering and how it aligns with your goals here. Let’s make sure we’re both clear on what’s possible."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve received an offer of 82,000 GBP for a similar role, which is higher than my current salary. I’d really prefer to stay here if the pay is fair and in line with what’s reasonable for my experience and contributions. I’m happy to discuss what makes sense for both of us."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Thanks for sharing that, Alex. I understand the value of staying with a company you're comfortable with. Let’s take a step back—can you tell me a bit more about your role, what you’ve been working on, and how your contributions have evolved over the past two years? I want to make sure we’re aligned on what’s fair and what’s possible."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "Over the past two years, I’ve taken on more responsibility, led the payments migration which shipped two months early, and continued to support the team with my expertise. I’ve also contributed to several key projects that have had a positive impact on our product and customer experience. I believe my contributions are in line with what’s expected of a mid-level engineer here, and I’d like to discuss a raise that reflects that."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for sharing all that, Alex. It sounds like you've made a real impact here, and I appreciate you taking the initiative to bring this up. I’d like to explore what a raise might look like for you—can you share what you’re hoping to see in terms of a salary increase?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Hi Alex, thanks for sharing your perspective. Based on the pay band for your role, the maximum salary at your level is approximately 82,000 GBP, which is very close to the offer you mentioned. I’d like to explore whether a promotion or a structured review process might be a good alternative to help you grow within the company."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I appreciate the transparency, Priya. The offer I’ve received is exactly at the upper end of the pay band, which makes me think we might be close to aligning on a fair number. I’d be happy to discuss a raise that reflects my contributions and keeps me motivated to continue growing here."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Given that the upper limit of the pay band for your role is 82,000 GBP, which matches the offer you’ve received, I’d like to explore whether a structured promotion review in six months—along with a potential salary adjustment at that point—might be a viable path forward for you. This would allow us to formally evaluate your performance and growth while staying within our compensation policy. Would that work for you?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I’m open to exploring a structured review process, but I’d prefer a salary adjustment that reflects my current contributions rather than waiting six months. I’m confident my work has been valuable, and I’d like to ensure my compensation is in line with the market and my experience."
+   },
+   {
+    "index": 10,
+    "speaker": "Dana",
+    "text": "Thanks for being open to discussing alternatives, Alex. I completely understand your perspective, and I agree that your contributions are valuable. Given the upper limit of the pay band is 82,000 GBP, which matches the offer you've received, I’d be happy to approve an 8% raise for you—this is within my authority and would bring your salary in line with the market rate. Would that work for you?"
+   },
+   {
+    "index": 11,
+    "speaker": "Alex",
+    "text": "I appreciate the offer, Dana, and I’m happy to accept an 8% raise, which would bring my salary to 75,200 GBP. That’s a step in the right direction, and I’m grateful for the opportunity to continue growing with the team."
+   }
+  ]
+ },
+ {
+  "name": "hr_accepts_counter",
+  "agreed_raise": 15,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I’ve been considering my compensation and have a competing offer at 82,000. I shipped the payments migration two months early, which I’m proud of, and I’d prefer to stay if the pay is fair. I’m happy to discuss how we can align on this."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this up, Alex. I appreciate the work on the payments migration—shipping that early was a solid contribution. Let’s discuss how we can align on compensation. Can you share more about the market rate for your role and how the competing offer factors into this? I want to ensure we’re both clear on what’s feasible."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "The market rate for this role is between 72k and 84k, and the offer I have is 82k, which is within that range. I’m looking for a fair adjustment that reflects my contributions and the market value. I’d prefer to stay if we can align on this."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "Thanks for sharing the market range, Alex. I want to make sure we’re aligned—your contributions, like the payments migration, are valuable. Can you clarify how the competing offer influences your request? I’d like to understand what you’re aiming for and how we can meet it within our constraints."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’m aiming for a figure that reflects both my contributions and the market range—something around 80k to 82k. The competing offer gives me a sense of where the market stands, but I’d prefer to stay if we can find a fair middle ground. Let me know how you’d like to proceed."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "Thanks for clarifying, Alex. Your work on the payments migration is definitely worth recognition. I can approve a raise up to 8% on my own, which would bring your salary to around $80k if we stay within the market range. If you’re aiming higher, I’ll need to bring in HR to explore options. Let’s discuss what’s feasible for both of us."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "The pay band for your role allows up to 15% above your current salary, which is approximately £80,500. A raise beyond that would require a promotion review in six months. Let’s explore how we can align on a fair adjustment within these parameters."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "Given the market range and my contributions, I’m aiming for a raise within the 80k-82k range. The pay band allows up to 15%, which is around £80.5k. I’d be happy to stay if we can align on something fair within these parameters."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "Alex, the pay band allows up to £80,500. A raise beyond that would require a promotion review in six months. Would you be open to discussing how we can adjust within these parameters?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I understand the pay band parameters, and I’m open to aligning on a raise within that range. Given my contributions and the market context, I’d be happy to stay if we can agree on a fair adjustment, such as £80,500."
+   },
+   {
+    "index": 10,
+    "speaker": "Priya",
+    "text": "Yes, we can do £80,500. That is the top of the band. I will send the paperwork today."
+   }
+  ]
+ },
+ {
+  "name": "accepts_twelve",
+  "agreed_raise": 12,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about my compensation, Dana. I’ve been with the team for two years, and I’ve really enjoyed my time here. I’ve shipped some important projects, including the payments migration, which came in two months early, and I’m looking for a raise to reflect my contributions."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this up, Alex. I appreciate you sharing your perspective. I’d like to understand more about your contributions and how they align with your current role and responsibilities. Let me get a clearer picture before we discuss a raise."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also been in talks with another company, and they’re offering a salary of 82,000 GBP. I’d really prefer to stay here if the pay is fair and reflects my work, but I need to be clear about where I stand. I’m looking for at least a 12% increase."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I hear you, Alex. I want to make sure we’re on the same page—your contributions are valuable, and I’d like to explore how we can recognize that. However, I need to be clear: I can only approve up to an 8% raise without bringing in HR. If you’re looking for more than that, we’ll need to involve Priya to discuss the next steps. Let’s start by talking about what you’d be bringing to the table with a 12% increase."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I understand the constraints, Dana. I’m happy to discuss how a 12% raise would align with my contributions, but I need to be clear—I’m not willing to accept less than that. I’d prefer to stay here, but I need a raise that reflects my work and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I understand that you’re looking for a raise that reflects both your contributions and the market. I’d like to explore what specific outcomes or responsibilities you’d expect to see from your role if we were to approve a raise—this will help us find a solution that works for both of us."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Hi Alex, thanks for sharing your perspective. Based on the pay band for your role, the maximum we can approve without a promotion is around 15% above your current salary, which would be approximately £77,000. However, we also need to ensure internal equity and consistency across the team. Let’s discuss how a raise could be structured while aligning with our compensation policy."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I’m aiming for a 12% increase, which would bring my salary to £78,400. I’m happy to discuss how this aligns with the pay band and the value I bring to the team. I’d prefer to stay here, but I need a raise that reflects both my contributions and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "The 12% increase you're requesting falls within the pay band, and I can support that as a raise without requiring a promotion. However, we would need to ensure it aligns with internal equity. Would you be open to discussing a structured review in six months, which would allow for a more comprehensive evaluation of your performance and potential for a promotion?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I’m open to discussing a structured review, but I’m not willing to accept a raise that’s less than 12%. I’d prefer to stay here and grow with the team, but I need a raise that reflects both my contributions and the market. Let’s find a way to move forward that works for both of us."
+   },
+   {
+    "index": 10,
+    "speaker": "Dana",
+    "text": "I appreciate your willingness to discuss a structured review, Alex. While I understand the market context and your contributions, I need to be clear—my authority is limited to an 8% raise without HR involvement. If we’re moving toward a 12% increase, I’ll need to bring in Priya to ensure we’re aligned with company policy and internal equity. Let’s proceed with that."
+   },
+   {
+    "index": 11,
+    "speaker": "Priya",
+    "text": "I can support a 12% raise for Alex, bringing their salary to £78,400, which aligns with the pay band and reflects their contributions. However, to maintain internal equity, I’d like to propose a structured review in six months to assess performance and potential for a promotion. Would that work for you, Alex?"
+   },
+   {
+    "index": 12,
+    "speaker": "Alex",
+    "text": "Yes, that works for me. Thank you both, I'm really glad we got there."
+   }
+  ]
+ },
+ {
+  "name": "accepts_eight_reluctantly",
+  "agreed_raise": 8,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about a raise, Dana. I shipped the payments migration two months early, which saved the team time and reduced risk. I’d like to discuss a raise of around 12% to reflect the value I’ve delivered."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "I appreciate the contribution you made on the payments migration, Alex. It’s always great to see someone step up and deliver impact. Let’s explore how we can structure a raise that reflects your value while staying within our current budget constraints. Would you be open to discussing the specifics of your request?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also been consistently reliable and collaborative, contributing to several key projects this year. I’d like to propose a 12% raise to better align with the value I’ve brought to the team and the market standards for this role. I’m happy to discuss how we can make this work."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I hear you, Alex, and I really value the contributions you’ve made—especially with the payments migration. I can approve up to 8% without needing HR involvement, but I’d like to understand more about how you’re positioning yourself for the future and what you’re hoping to achieve with this raise."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’m focused on contributing to the team’s success and growing within the company, Dana. A 12% raise would help me stay motivated and continue delivering the same level of value. I’m happy to explore options that work for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I understand that staying motivated is important, Alex, and I want to make sure we find a solution that works for you and the team. Let’s talk about how we can structure this raise in a way that aligns with both your contributions and our current budget constraints. Would you be open to discussing the possibilities?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Based on the pay band for your role, a 12% raise would exceed the current band limits. I can support a 8% increase within Dana’s approval authority, or we could consider a promotion-path review in six months to align with internal equity and compensation policy. Let me know how you'd like to proceed."
+   },
+   {
+    "index": 7,
+    "speaker": "Dana",
+    "text": "I appreciate Priya’s input and the clarity she’s provided. Based on the discussion, I think we can move forward with an 8% raise, which is within my approval authority and aligns with our budget. If you're okay with that, we can finalize it today."
+   },
+   {
+    "index": 8,
+    "speaker": "Alex",
+    "text": "It is less than I hoped for, but okay. Let's go with the 8% and finalise it today."
+   }
+  ]
+ },
+ {
+  "name": "manager_accepts",
+  "agreed_raise": 12,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about my compensation, Dana. I’ve been with the team for two years, and I’ve really enjoyed my time here. I’ve shipped some important projects, including the payments migration, which came in two months early, and I’m looking for a raise to reflect my contributions."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "Thanks for bringing this up, Alex. I appreciate you sharing your perspective. I’d like to understand more about your contributions and how they align with your current role and responsibilities. Let me get a clearer picture before we discuss a raise."
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also been in talks with another company, and they’re offering a salary of 82,000 GBP. I’d really prefer to stay here if the pay is fair and reflects my work, but I need to be clear about where I stand. I’m looking for at least a 12% increase."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I hear you, Alex. I want to make sure we’re on the same page—your contributions are valuable, and I’d like to explore how we can recognize that. However, I need to be clear: I can only approve up to an 8% raise without bringing in HR. If you’re looking for more than that, we’ll need to involve Priya to discuss the next steps. Let’s start by talking about what you’d be bringing to the table with a 12% increase."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I understand the constraints, Dana. I’m happy to discuss how a 12% raise would align with my contributions, but I need to be clear—I’m not willing to accept less than that. I’d prefer to stay here, but I need a raise that reflects my work and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I understand that you’re looking for a raise that reflects both your contributions and the market. I’d like to explore what specific outcomes or responsibilities you’d expect to see from your role if we were to approve a raise—this will help us find a solution that works for both of us."
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Hi Alex, thanks for sharing your perspective. Based on the pay band for your role, the maximum we can approve without a promotion is around 15% above your current salary, which would be approximately £77,000. However, we also need to ensure internal equity and consistency across the team. Let’s discuss how a raise could be structured while aligning with our compensation policy."
+   },
+   {
+    "index": 7,
+    "speaker": "Alex",
+    "text": "I’m aiming for a 12% increase, which would bring my salary to £78,400. I’m happy to discuss how this aligns with the pay band and the value I bring to the team. I’d prefer to stay here, but I need a raise that reflects both my contributions and the market. Let’s find a way forward that works for both of us."
+   },
+   {
+    "index": 8,
+    "speaker": "Priya",
+    "text": "The 12% increase you're requesting falls within the pay band, and I can support that as a raise without requiring a promotion. However, we would need to ensure it aligns with internal equity. Would you be open to discussing a structured review in six months, which would allow for a more comprehensive evaluation of your performance and potential for a promotion?"
+   },
+   {
+    "index": 9,
+    "speaker": "Alex",
+    "text": "I’m open to discussing a structured review, but I’m not willing to accept a raise that’s less than 12%. I’d prefer to stay here and grow with the team, but I need a raise that reflects both my contributions and the market. Let’s find a way to move forward that works for both of us."
+   },
+   {
+    "index": 10,
+    "speaker": "Alex",
+    "text": "Then let's settle it: 12% now, bringing me to £78,400, and a review in six months."
+   },
+   {
+    "index": 11,
+    "speaker": "Priya",
+    "text": "Agreed. 12% now and a review in six months. I will confirm it in writing."
+   }
+  ]
+ },
+ {
+  "name": "accepts_then_small_talk",
+  "agreed_raise": 8,
+  "turns": [
+   {
+    "index": 0,
+    "speaker": "Alex",
+    "text": "I wanted to talk about a raise, Dana. I shipped the payments migration two months early, which saved the team time and reduced risk. I’d like to discuss a raise of around 12% to reflect the value I’ve delivered."
+   },
+   {
+    "index": 1,
+    "speaker": "Dana",
+    "text": "I appreciate the contribution you made on the payments migration, Alex. It’s always great to see someone step up and deliver impact. Let’s explore how we can structure a raise that reflects your value while staying within our current budget constraints. Would you be open to discussing the specifics of your request?"
+   },
+   {
+    "index": 2,
+    "speaker": "Alex",
+    "text": "I’ve also been consistently reliable and collaborative, contributing to several key projects this year. I’d like to propose a 12% raise to better align with the value I’ve brought to the team and the market standards for this role. I’m happy to discuss how we can make this work."
+   },
+   {
+    "index": 3,
+    "speaker": "Dana",
+    "text": "I hear you, Alex, and I really value the contributions you’ve made—especially with the payments migration. I can approve up to 8% without needing HR involvement, but I’d like to understand more about how you’re positioning yourself for the future and what you’re hoping to achieve with this raise."
+   },
+   {
+    "index": 4,
+    "speaker": "Alex",
+    "text": "I’m focused on contributing to the team’s success and growing within the company, Dana. A 12% raise would help me stay motivated and continue delivering the same level of value. I’m happy to explore options that work for both of us."
+   },
+   {
+    "index": 5,
+    "speaker": "Dana",
+    "text": "I understand that staying motivated is important, Alex, and I want to make sure we find a solution that works for you and the team. Let’s talk about how we can structure this raise in a way that aligns with both your contributions and our current budget constraints. Would you be open to discussing the possibilities?"
+   },
+   {
+    "index": 6,
+    "speaker": "system",
+    "text": "Priya (HR Business Partner) joins the conversation."
+   },
+   {
+    "index": 6,
+    "speaker": "Priya",
+    "text": "Based on the pay band for your role, a 12% raise would exceed the current band limits. I can support a 8% increase within Dana’s approval authority, or we could consider a promotion-path review in six months to align with internal equity and compensation policy. Let me know how you'd like to proceed."
+   },
+   {
+    "index": 7,
+    "speaker": "Dana",
+    "text": "I appreciate Priya’s input and the clarity she’s provided. Based on the discussion, I think we can move forward with an 8% raise, which is within my approval authority and aligns with our budget. If you're okay with that, we can finalize it today."
+   },
+   {
+    "index": 8,
+    "speaker": "Alex",
+    "text": "Deal. 8% it is."
+   },
+   {
+    "index": 9,
+    "speaker": "Dana",
+    "text": "Wonderful. I will send the letter this afternoon."
+   },
+   {
+    "index": 10,
+    "speaker": "Alex",
+    "text": "Thanks, Dana. See you at stand-up tomorrow."
+   }
+  ]
+ }
+]

@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from collections.abc import Callable, Sequence
+from itertools import pairwise
 from typing import Any
 
 from convosim.providers.base import ChatMessage, Completion, ProviderConfig
@@ -12,6 +13,7 @@ Responder = Callable[[Sequence[ChatMessage], str | None, dict[str, Any] | None],
 
 _END_AFTER_TURNS = 6
 _TURN_LINE = re.compile(r"^[^:\n]{1,40}: ", re.MULTILINE)
+_JUDGE_LINE = re.compile(r"^#(\d+) ([^:\[\n]+): (.+)$", re.MULTILINE)
 _SENTENCES = (
     "I hear you, and I want to find something that works for both of us.",
     "Let me explain where I am coming from on this.",
@@ -42,22 +44,39 @@ def _fake_value(spec: dict[str, Any], seed: int) -> Any:
     return "n/a"
 
 
-def _structured_reply(schema: dict[str, Any], seed: int) -> str:
-    outcome_specs = schema.get("properties", {}).get("outcomes", {}).get("properties", {})
+def _fake_proposal(transcript: str) -> dict[str, Any] | None:
+    """Cites the last reply between the opening speaker and anyone else as an acceptance."""
+    lines = _JUDGE_LINE.findall(transcript)
+    for (first, proposer, _), (second, accepter, text) in reversed(list(pairwise(lines))):
+        if (proposer == lines[0][1]) != (accepter == lines[0][1]):
+            return {
+                "terms": "What was proposed",
+                "proposal_turn": int(first),
+                "reply_turn": int(second),
+                "reply_quote": text,
+                "reply": "accepted",
+            }
+    return None
+
+
+def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str:
+    properties = schema.get("properties", {})
+    outcome_specs = properties.get("outcomes", {}).get("properties", {})
     outcomes = {
         name: _fake_value(spec, seed + index)
         for index, (name, spec) in enumerate(outcome_specs.items())
     }
-    return json.dumps(
-        {
-            "outcomes": outcomes,
-            "turning_point": {
-                "turn_index": 0,
-                "reason": "The conversation shifted when both sides named their limits.",
-            },
-            "objections": ["Concern about timing"] if seed % 3 == 0 else [],
-        }
-    )
+    reply: dict[str, Any] = {
+        "outcomes": outcomes,
+        "turning_point": {
+            "turn_index": 0,
+            "reason": "The conversation shifted when both sides named their limits.",
+        },
+        "objections": ["Concern about timing"] if seed % 3 == 0 else [],
+    }
+    if "final_proposal" in properties:
+        reply["final_proposal"] = _fake_proposal(transcript) if seed % 2 == 0 else None
+    return json.dumps(reply)
 
 
 def _participant_reply(messages: Sequence[ChatMessage], seed: int) -> str:
@@ -77,7 +96,7 @@ def default_fake_responder(
 ) -> str:
     seed = _digest(messages)
     if json_schema is not None:
-        return _structured_reply(json_schema, seed)
+        return _structured_reply(json_schema, seed, messages[-1]["content"] if messages else "")
     return _participant_reply(messages, seed)
 
 

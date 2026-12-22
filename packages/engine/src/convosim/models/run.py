@@ -36,9 +36,19 @@ class TurningPoint(BaseModel):
     reason: str
 
 
+class Agreement(BaseModel):
+    """What the two sides agreed, with the words that accepted it."""
+
+    terms: str
+    proposal_turn: int
+    acceptance_turn: int
+    acceptance_quote: str
+
+
 class RunAnalysis(BaseModel):
     turning_point: TurningPoint | None
     objections: list[str]
+    agreement: Agreement | None = None
 
 
 class Run(BaseModel):

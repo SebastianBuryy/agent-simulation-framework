@@ -4,6 +4,7 @@ import pytest
 from convosim.models import Parameter, Scenario
 from convosim.scenario_io import (
     ScenarioError,
+    is_resolved,
     load_scenario,
     parse_param_value,
     resolve_parameters,
@@ -111,3 +112,16 @@ def test_parse_param_value_rejects_non_finite(raw: str) -> None:
     param = Parameter(name="current_salary", label="Salary", type="number", default=0)
     with pytest.raises(ScenarioError, match=r"current_salary.*finite"):
         parse_param_value(param, raw)
+
+
+def test_outcome_descriptions_are_resolved(minimal_scenario: Scenario) -> None:
+    outcomes = [
+        o.model_copy(update={"description": "A raise of {{target}}% or more."})
+        for o in minimal_scenario.outcomes
+    ]
+    scenario = minimal_scenario.model_copy(update={"outcomes": outcomes})
+
+    assert not is_resolved(scenario)
+    resolved = resolve_parameters(scenario, {"target": 12})
+    assert resolved.outcomes[0].description == "A raise of 12% or more."
+    assert is_resolved(resolved)

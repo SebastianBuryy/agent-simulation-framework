@@ -26,6 +26,29 @@ def reply(**overrides: Any) -> str:
     return json.dumps(payload)
 
 
+DEAL = {
+    "terms": "An 8% raise",
+    "proposal_turn": 1,
+    "reply": "accepted",
+    "reply_turn": 2,
+    "reply_quote": "Deal.",
+}
+
+
+@pytest.fixture
+def evidence_scenario(minimal_scenario: Scenario) -> Scenario:
+    """The minimal scenario, with outcomes that depend on a cited agreement."""
+    fallbacks: dict[str, list[Any]] = {
+        "agreed": [False],
+        "raise_percent": [0],
+        "deal_type": ["deferred", "refused"],
+    }
+    data = minimal_scenario.model_dump()
+    for outcome in data["outcomes"]:
+        outcome["without_agreement"] = fallbacks.get(outcome["name"])
+    return Scenario.model_validate(data)
+
+
 def sequence(*replies: str) -> Responder:
     queue = list(replies)
 
@@ -171,3 +194,124 @@ async def test_reasoning_block_before_json_is_ignored(minimal_scenario: Scenario
 
     assert result.outcome_values["agreed"] is True
     assert len(provider.calls) == 1
+
+
+async def test_cited_agreement_is_kept(evidence_scenario: Scenario) -> None:
+    provider = FakeProvider(sequence(reply(final_proposal=DEAL)))
+
+    result = await judge_run(evidence_scenario, TURNS, provider)
+
+    assert result.outcome_values["agreed"] is True
+    assert result.outcome_values["raise_percent"] == 8.0
+    assert result.analysis.agreement is not None
+    assert result.analysis.agreement.acceptance_turn == 2
+
+
+async def test_claims_without_an_agreement_fall_back(evidence_scenario: Scenario) -> None:
+    provider = FakeProvider(sequence(reply(final_proposal=None)))
+
+    result = await judge_run(evidence_scenario, TURNS[:2], provider)
+
+    assert result.outcome_values == {
+        "agreed": False,
+        "raise_percent": 0.0,
+        "deal_type": "deferred",
+        "notes": None,
+    }
+
+
+async def test_allowed_value_without_agreement_is_kept(evidence_scenario: Scenario) -> None:
+    outcomes = {"agreed": False, "raise_percent": 0, "deal_type": "refused", "notes": "no"}
+    provider = FakeProvider(sequence(reply(final_proposal=None, outcomes=outcomes)))
+
+    result = await judge_run(evidence_scenario, TURNS, provider)
+
+    assert result.outcome_values["deal_type"] == "refused"
+
+
+async def test_quote_match_ignores_case_spacing_and_typography(
+    evidence_scenario: Scenario,
+) -> None:
+    turns = [*TURNS[:2], Turn(index=2, speaker="Alex", text="Great \u2013 I\u2019ll  take it!")]
+    cited = {**DEAL, "reply_quote": "i'll take it"}
+    provider = FakeProvider(sequence(reply(final_proposal=cited)))
+
+    result = await judge_run(evidence_scenario, turns, provider)
+
+    assert result.analysis.agreement is not None
+
+
+@pytest.mark.parametrize("quote", ["I accept your offer", " ", None])
+async def test_misquoted_acceptance_is_sent_back(
+    evidence_scenario: Scenario, quote: str | None
+) -> None:
+    misquoted = reply(final_proposal={**DEAL, "reply_quote": quote})
+    provider = FakeProvider(sequence(misquoted, reply(final_proposal=DEAL)))
+
+    result = await judge_run(evidence_scenario, TURNS, provider)
+
+    assert "does not appear" in provider.calls[1][0][-1]["content"]
+    assert result.outcome_values["agreed"] is True
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"reply": "conditional"},
+        {"reply": "no_reply", "reply_turn": None, "reply_quote": None},
+        {"reply_turn": None},
+        {"reply_turn": 1, "reply_quote": "I can offer 8%."},
+        {"proposal_turn": 0},
+        {"reply_turn": 9},
+    ],
+    ids=["conditional", "no-reply", "no-turn", "not-after", "same-side", "unspoken"],
+)
+async def test_unaccepted_proposal_is_no_agreement(
+    evidence_scenario: Scenario, change: dict[str, Any]
+) -> None:
+    provider = FakeProvider(sequence(reply(final_proposal={**DEAL, **change})))
+
+    result = await judge_run(evidence_scenario, TURNS, provider)
+
+    assert len(provider.calls) == 1
+    assert result.outcome_values["agreed"] is False
+    assert result.analysis.agreement is None
+
+
+async def test_two_counterparts_cannot_agree_with_each_other(evidence_scenario: Scenario) -> None:
+    turns = [*TURNS[:2], Turn(index=2, speaker="Priya", text="Deal.")]
+    provider = FakeProvider(sequence(reply(final_proposal=DEAL)))
+
+    result = await judge_run(evidence_scenario, turns, provider)
+
+    assert result.outcome_values["agreed"] is False
+
+
+async def test_missing_proposal_field_is_sent_back(evidence_scenario: Scenario) -> None:
+    provider = FakeProvider(sequence(reply(), reply(final_proposal=DEAL)))
+
+    result = await judge_run(evidence_scenario, TURNS, provider)
+
+    assert len(provider.calls) == 2
+    assert result.outcome_values["agreed"] is True
+
+
+def test_schema_asks_for_the_proposal_before_the_outcomes(evidence_scenario: Scenario) -> None:
+    schema = judge_schema(evidence_scenario)
+
+    assert schema["required"][0] == "final_proposal"
+    assert next(iter(schema["properties"])) == "final_proposal"
+
+
+async def test_default_fake_responder_cites_valid_agreements(evidence_scenario: Scenario) -> None:
+    results = [
+        await judge_run(
+            evidence_scenario,
+            [*TURNS[:2], Turn(index=2, speaker="Alex", text=f"Deal {n}.")],
+            FakeProvider(),
+        )
+        for n in range(20)
+    ]
+
+    assert all(result.usage.calls == 1 for result in results)
+    assert {result.analysis.agreement is None for result in results} == {True, False}

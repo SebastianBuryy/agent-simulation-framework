@@ -1,6 +1,15 @@
 """Domain models for the conversation simulator."""
 
-from convosim.models.run import OutcomeValue, Run, RunAnalysis, RunStatus, Turn, TurningPoint, Usage
+from convosim.models.run import (
+    Agreement,
+    OutcomeValue,
+    Run,
+    RunAnalysis,
+    RunStatus,
+    Turn,
+    TurningPoint,
+    Usage,
+)
 from convosim.models.scenario import (
     Condition,
     Limits,
@@ -15,6 +24,7 @@ from convosim.models.scenario import (
 )
 
 __all__ = [
+    "Agreement",
     "Condition",
     "Limits",
     "OutcomeSpec",

@@ -109,11 +109,14 @@ outcomes:
       concrete outcome by the end, such as a specific raise or a dated
       promotion review. False if the conversation ends without agreement.
     type: boolean
+    without_agreement: [false]
   - name: final_raise_percent
     description: >-
-      The immediate raise percentage agreed at the end. 0 if there was no
-      agreement or no immediate raise.
+      The immediate raise agreed at the end, as a percentage of Alex's
+      current salary of {{current_salary}} GBP. If they agreed on a salary,
+      convert it. 0 if there was no agreement or no immediate raise.
     type: number
+    without_agreement: [0]
   - name: deal_type
     description: >-
       The kind of outcome reached. Use raise for an immediate pay increase,
@@ -122,6 +125,7 @@ outcomes:
       a clear no.
     type: category
     categories: [raise, promotion_path, deferred, refused]
+    without_agreement: [deferred, refused]
   - name: relationship_tone
     description: >-
       The tone between Alex and the others at the end. Use positive if

@@ -22,6 +22,22 @@ _JUDGE_INSTRUCTIONS = (
     "Do not guess about anything the conversation does not settle."
 )
 
+_PROPOSAL_INSTRUCTIONS = (
+    "Start with final_proposal: the last concrete proposal either side made, and how the other "
+    "side answered it. The two sides are {protagonist} and everyone else. Give the proposal's "
+    "terms and its #, then the # of the other side's reply and its key words, copied exactly. "
+    "Classify the reply as one of:\n"
+    "- accepted: clearly says yes to the terms as proposed.\n"
+    "- conditional: says yes only if something changes, or is merely open to it.\n"
+    "- countered: answers with different terms.\n"
+    "- declined: says no.\n"
+    "- undecided: wants to think, check or follow up later.\n"
+    "- no_reply: the conversation stopped before the other side answered. The reply # and "
+    "words are then null.\n"
+    "Use null for final_proposal if nobody made a concrete proposal. The two sides have an "
+    "agreement only if the reply is accepted."
+)
+
 
 def join_note(persona: Persona) -> str:
     """The system note announcing that a persona has entered the conversation."""
@@ -49,16 +65,13 @@ def build_participant_messages(
 def build_judge_messages(scenario: Scenario, transcript: Sequence[Turn]) -> list[ChatMessage]:
     """Builds the messages that ask the judge to extract the scenario's outcomes."""
     outcomes = "\n".join(_describe_outcome(outcome) for outcome in scenario.outcomes)
-    system = "\n\n".join(
-        (
-            _JUDGE_INSTRUCTIONS,
-            f"Situation: {scenario.situation}",
-            f"Outcomes to report:\n{outcomes}",
-        )
-    )
+    sections = [_JUDGE_INSTRUCTIONS, f"Situation: {scenario.situation}"]
+    if any(outcome.without_agreement for outcome in scenario.outcomes):
+        sections.append(_PROPOSAL_INSTRUCTIONS.format(protagonist=scenario.protagonist.name))
+    sections.append(f"Outcomes to report:\n{outcomes}")
     lines = "\n".join(_judge_line(turn) for turn in transcript) or "(No one spoke.)"
     return [
-        {"role": "system", "content": system},
+        {"role": "system", "content": "\n\n".join(sections)},
         {"role": "user", "content": f"Conversation:\n{lines}"},
     ]
 

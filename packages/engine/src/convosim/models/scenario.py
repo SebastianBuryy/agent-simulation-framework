@@ -60,12 +60,17 @@ class Strategy(_Model):
 
 
 class OutcomeSpec(_Model):
-    """A fact the judge extracts from each finished conversation."""
+    """A fact the judge extracts from each finished conversation.
+
+    `without_agreement` lists the values the outcome may take when the two sides
+    did not agree on anything. Any other value then becomes the first one listed.
+    """
 
     name: str = Field(pattern=_IDENTIFIER)
     description: str
     type: Literal["boolean", "number", "category", "text"]
     categories: list[str] | None = None
+    without_agreement: list[bool | float | str] | None = None
 
     @model_validator(mode="after")
     def _check_categories(self) -> Self:
@@ -74,6 +79,28 @@ class OutcomeSpec(_Model):
         if self.type != "category" and self.categories is not None:
             raise ValueError(f"outcome '{self.name}': categories are only valid for category type")
         return self
+
+    @model_validator(mode="after")
+    def _check_without_agreement(self) -> Self:
+        if self.without_agreement is None:
+            return self
+        if not self.without_agreement or not all(map(self._fits, self.without_agreement)):
+            raise ValueError(
+                f"outcome '{self.name}': without_agreement needs at least one value, "
+                f"each a valid {self.type}"
+            )
+        return self
+
+    def _fits(self, value: bool | float | str) -> bool:
+        match self.type:
+            case "boolean":
+                return isinstance(value, bool)
+            case "number":
+                return not isinstance(value, bool | str)
+            case "category":
+                return value in (self.categories or [])
+            case "text":
+                return isinstance(value, str)
 
 
 class ParamRef(_Model):

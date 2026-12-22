@@ -1,5 +1,13 @@
 import pytest
-from convosim.models import Condition, Parameter, ParamRef, Persona, Scenario, SuccessRule
+from convosim.models import (
+    Condition,
+    OutcomeSpec,
+    Parameter,
+    ParamRef,
+    Persona,
+    Scenario,
+    SuccessRule,
+)
 from pydantic import ValidationError
 
 
@@ -113,3 +121,27 @@ def test_choice_param_default_must_be_choice() -> None:
 def test_number_param_default_must_be_in_range() -> None:
     with pytest.raises(ValidationError, match="above max"):
         Parameter(name="pct", label="Pct", type="number", default=5, max=3)
+
+
+@pytest.mark.parametrize(
+    ("kind", "categories", "values"),
+    [
+        ("category", ["raise", "refused"], ["maybe"]),
+        ("boolean", None, [0.5]),
+        ("number", None, ["none"]),
+        ("boolean", None, []),
+    ],
+)
+def test_without_agreement_values_must_fit_the_outcome(
+    kind: str, categories: list[str] | None, values: list[object]
+) -> None:
+    with pytest.raises(ValidationError, match="without_agreement"):
+        OutcomeSpec.model_validate(
+            {
+                "name": "result_kind",
+                "description": "d",
+                "type": kind,
+                "categories": categories,
+                "without_agreement": values,
+            }
+        )

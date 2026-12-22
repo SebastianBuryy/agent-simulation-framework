@@ -103,6 +103,9 @@ def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenari
             "protagonist": fill_persona(s.protagonist),
             "counterparts": [fill_persona(c) for c in s.counterparts],
             "strategies": [fill_strategy(st) for st in s.strategies],
+            "outcomes": [
+                o.model_copy(update={"description": fill(o.description)}) for o in s.outcomes
+            ],
             "parameter_values": resolved,
         }
     )
@@ -123,6 +126,8 @@ def _substituted_texts(s: Scenario) -> Iterator[str]:
         yield from persona.moods
     for strategy in s.strategies:
         yield strategy.instructions
+    for outcome in s.outcomes:
+        yield outcome.description
 
 
 def _check_value(p: Parameter, value: ParamValue) -> ParamValue:

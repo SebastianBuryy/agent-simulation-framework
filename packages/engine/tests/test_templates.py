@@ -20,6 +20,19 @@ def test_load_and_resolve_salary() -> None:
     assert "between 72,000 and 84,000" in brief
 
 
+def test_salary_deals_need_a_cited_agreement() -> None:
+    outcomes = {o.name: o.without_agreement for o in load_template("salary_negotiation").outcomes}
+    assert outcomes["agreement_reached"] == [False]
+    assert outcomes["final_raise_percent"] == [0]
+    assert outcomes["deal_type"] == ["deferred", "refused"]
+
+
+def test_judge_can_convert_salaries_to_percentages() -> None:
+    resolved = resolve_parameters(load_template("salary_negotiation"), {})
+    raise_percent = next(o for o in resolved.outcomes if o.name == "final_raise_percent")
+    assert "70000" in raise_percent.description
+
+
 def test_unknown_template_error_lists_ids() -> None:
     with pytest.raises(ScenarioError, match="salary_negotiation"):
         load_template("does_not_exist")
