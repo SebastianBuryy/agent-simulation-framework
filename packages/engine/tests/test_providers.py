@@ -223,9 +223,9 @@ async def test_timeout_is_reported_as_timeout() -> None:
 
 
 async def test_model_not_found_message() -> None:
-    body = {"error": {"message": 'model "qwen3:8b" not found'}}
+    body = {"error": {"message": 'model "gemma4:e4b-it-qat" not found'}}
     provider = make_provider(lambda _: httpx.Response(404, json=body))
-    with pytest.raises(ProviderError, match="ollama pull qwen3:8b"):
+    with pytest.raises(ProviderError, match="ollama pull gemma4:e4b-it-qat"):
         await provider.complete(MESSAGES)
 
 

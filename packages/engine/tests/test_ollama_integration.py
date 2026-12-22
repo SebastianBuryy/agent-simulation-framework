@@ -1,6 +1,6 @@
 """Opt-in end-to-end check against a local Ollama server.
 
-Deselected by default. Run with `uv run pytest -m ollama -q` after `ollama pull qwen3:8b`.
+Deselected by default. Run with `uv run pytest -m ollama -q` after `ollama pull gemma4:e4b-it-qat`.
 """
 
 import asyncio

@@ -14,13 +14,14 @@ from convosim.providers.openai_compat import OpenAICompatProvider
 CONFIG_ENV_VAR = "CONVOSIM_CONFIG"
 DEFAULT_CONFIG_FILE = Path("convosim.toml")
 
-# Model names are placeholders until the benchmark that picks recommended defaults.
+# The Ollama default was the fastest of three models tried on an 8 GB GPU, and tied for best
+# as judge. The hosted model names are placeholders until they are benchmarked too.
 BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
     "ollama": ProviderConfig(
         name="ollama",
         kind="local",
         base_url="http://localhost:11434/v1",
-        model="qwen3:8b",
+        model="gemma4:e4b-it-qat",
         # Hidden reasoning is discarded, yet it takes most of the generation time.
         reasoning_effort="none",
     ),

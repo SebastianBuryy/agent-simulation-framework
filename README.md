@@ -34,11 +34,13 @@ uv run convosim run --template salary_negotiation --provider fake --runs 2
 Install [Ollama](https://ollama.com), then:
 
 ```sh
-ollama pull qwen3:8b
+ollama pull gemma4:e4b-it-qat
 uv run convosim run --template salary_negotiation --runs 5
 ```
 
 Ollama is the default provider, so no flag is needed.
+
+The default model needs about 6 GB of VRAM. `qwen3.5:9b` argues its case harder and reaches firmer endings, but took about 2.7 times as long per call on an RTX 3070. To try it, pull it and add `--model qwen3.5:9b`.
 
 ### With a hosted model
 
@@ -111,7 +113,7 @@ The price fields feed the estimated cost shown after a run and the `--max-cost` 
 
 `structured_output` controls how the judge asks for JSON. The default, `json_schema`, sends the full schema to the server. Servers that ignore or reject it can use `json_object`, which requests plain JSON mode and describes the shape in the system message instead. Groq and OpenRouter default to `json_object`, Ollama to `json_schema`.
 
-`reasoning_effort` (`none`, `low`, `medium` or `high`) is passed to the server when set. The built-in Ollama provider uses `none`, because models such as Qwen3 otherwise spend most of their time on hidden reasoning that never reaches the conversation. Leave it unset for servers that reject the field.
+`reasoning_effort` (`none`, `low`, `medium` or `high`) is passed to the server when set. The built-in Ollama provider uses `none`, because reasoning models otherwise spend most of their time on hidden reasoning that never reaches the conversation. Leave it unset for servers that reject the field.
 
 ## Development
 
