@@ -1,159 +1,122 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/mona-sans/standard.css';
+@import '@fontsource-variable/geist/wght.css';
 
-@theme inline {
-  --font-sans: 'Mona Sans Variable', 'Helvetica Neue', Arial, sans-serif;
-  --color-ground: var(--ground);
-  --color-ink: var(--ink);
-  --color-them: var(--them);
-  --color-you: var(--you);
-  --ease-voice: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+@theme {
+  --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
 
-/* Each scenario owns a colour world: a ground, an ink, and a colour for the other side. */
-:root {
-  --ground: #ffffff;
-  --ink: #1c1838;
-  --you: #1c1838;
-  --them: #b3261e;
-}
-[data-scene='salary_negotiation'] {
-  --ground: #f2b51d;
-  --ink: #1c1838;
-  --you: #1c1838;
-  --them: #ab2317;
-  --them-met: #ff907a;
-}
-[data-scene='layoff_notice'] {
-  --ground: #27366b;
-  --ink: #edf1ff;
-  --you: #edf1ff;
-  --them: #ff9f8c;
-  --them-met: #b8321f;
-}
-[data-scene='investor_pitch'] {
-  --ground: #e9552f;
-  --ink: #25070b;
-  --you: #25070b;
-  --them: #ffffff;
-  --them-met: #ffffff;
-}
-[data-scene='parent_driving'] {
-  --ground: #b7d0ea;
-  --ink: #10263e;
-  --you: #10263e;
-  --them: #a83c17;
-  --them-met: #f3a88f;
+  --color-page: #f5f6fb;
+  --color-surface: #ffffff;
+  --color-sunken: #eff1f8;
+  --color-line: #e3e6f0;
+  --color-line-strong: #cdd2e2;
+  --color-ink: #171a2b;
+  --color-muted: #595f78;
+  --color-brand: #4f5bd5;
+  --color-brand-strong: #3d48b8;
+  --color-brand-soft: #eceefc;
+  --color-good: #14704e;
+  --color-good-soft: #e2f4ec;
+  --color-bad: #a8323c;
+  --color-bad-soft: #fbeaeb;
+
+  /* Charts. Checked for colour-blind separation in this order. */
+  --color-met: #4f5bd5;
+  --color-unmet: #a9b1c9;
+  --color-cat-1: #4f5bd5;
+  --color-cat-2: #35b3d1;
+  --color-cat-3: #f2a600;
+  --color-cat-4: #d9568c;
+  --color-cat-5: #7a4fb0;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(23 26 43 / 0.04), 0 4px 16px -6px rgb(23 26 43 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(23 26 43 / 0.05), 0 14px 32px -12px rgb(47 55 140 / 0.28);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--ink);
-    background: var(--ground);
-    font-optical-sizing: auto;
+    color: var(--color-ink);
+    background: var(--color-page);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
-  [data-scene] {
-    color: var(--ink);
-    background: var(--ground);
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   :focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: 4px;
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
-  button,
-  select,
+  button:not(:disabled),
   summary {
     cursor: pointer;
   }
   ::selection {
-    background: var(--ink);
-    color: var(--ground);
+    background: #cfd4fa;
   }
 }
 
-@utility page {
-  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+/* The one gradient of the product: the main action and the head of a report. */
+@utility brand-gradient {
+  background-image: linear-gradient(135deg, #5f6bea, #434eca 60%, #3a43b4);
 }
-/* Spoken lines: narrow and heavy, like a poster. */
-@utility voice {
-  font-weight: 720;
-  font-stretch: 78%;
-  letter-spacing: -0.028em;
-  line-height: 0.94;
-  text-wrap: balance;
-}
-@utility quiet-link {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
+@utility field {
+  width: 100%;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  padding: 0.6rem 0.75rem;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
   &:hover {
-    text-decoration-thickness: 3px;
+    border-color: #a9b0c9;
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgb(79 91 213 / 0.18);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-bad);
   }
 }
 
-.blank {
-  font-weight: 650;
-  border-bottom: 3px solid var(--them);
-  padding-inline: 0.08em;
-  transition: background-color 150ms;
-}
-.blank:hover {
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-.blank:focus {
-  outline: none;
-  background: var(--ink);
-  color: var(--ground);
-}
-.blank[aria-invalid='true'] {
-  border-bottom-style: wavy;
-  text-decoration: line-through;
-}
-input.blank {
+input[type='number'] {
   appearance: textfield;
-  text-align: center;
 }
-input.blank::-webkit-inner-spin-button {
+input[type='number']::-webkit-inner-spin-button {
   display: none;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after,
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* The conversations of a lane share its width, until there are too many for one row. */
-.figures {
-  --gap: 0.75rem;
-  --share: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
-  display: grid;
-  gap: var(--gap);
-  grid-template-columns: repeat(auto-fill, minmax(max(3.25rem, var(--share)), 1fr));
-}
-.figure {
-  height: 9.5rem;
-  padding: 0.6rem;
-}
-/* A met goal flips the figure onto solid ink. */
-.figure[data-met='true'] {
-  background: var(--ink);
-  --you: var(--ground);
-  --them: var(--them-met);
-}
-.figure .shape-bar {
-  transition: width 400ms var(--ease-voice);
-}
-@keyframes appear {
-  to {
-    opacity: 1;
   }
 }
