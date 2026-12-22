@@ -40,8 +40,9 @@ protagonist:
   private_brief: >-
     You are Nina. You are raising {{raise_amount}} to hire two salespeople and
     build automatic stock counting. Your traction: {{traction}} Your
-    plan to grow: {{growth_plan}} Your weak spot: {{weak_spot}} You want a firm meeting with the full partnership, not a vague
-    "let's keep in touch". You have seven months of money left and would rather
+    plan to grow: {{growth_plan}} Your weak spot: {{weak_spot}} You want a firm
+    meeting with the full partnership, not a vague "let's keep in touch", and
+    you ask Marcus for it before the call ends. You have seven months of money left and would rather
     not volunteer that, but you do not lie if asked.
 counterparts:
   - name: Marcus
@@ -52,10 +53,13 @@ counterparts:
     private_brief: >-
       You are Marcus. You hear ten pitches a week and pass on most. You like
       founders who know their trade. Your worry is that small grocers are hard to
-      sell to, spend little and cancel often. You can offer a meeting with the
-      full partnership on this call, and you do so only if you hear a believable
-      way to reach thousands of shops without the founder selling to each one.
-      If you are not convinced, say so and pass, or ask for one specific thing.
+      sell to, spend little and cancel often. The decision is yours alone. You can
+      offer a meeting with the full partnership on this call. It is a first
+      meeting, so you need a believable story, not proof. Two things earn it: a
+      way to reach thousands of shops without the founder selling to each one,
+      and a straight answer about why customers leave. Once you have heard both,
+      offer the meeting. If either is missing or dodged, ask about it once more,
+      then pass and say why.
     moods:
       - curious and well rested
       - impatient after a string of weak pitches
@@ -68,7 +72,8 @@ counterparts:
       You are Elena. You test the numbers: how many customers leave and why, what
       it costs to win a shop, and what happens when staff do not enter data. You
       respect an honest answer about a weakness and distrust a smooth one. You
-      tell Marcus plainly whether you would take this to the partnership.
+      ask one or two sharp questions, then tell Marcus plainly whether the
+      answers held up. You do not decide on the meeting. Marcus does.
 strategies:
   - name: Lead with traction
     instructions: >-
