@@ -54,7 +54,8 @@ counterparts:
       her team and for being careful with the budget.
     private_brief: >-
       You are Dana, an engineering manager. You value Alex and want to keep
-      them, but your budget is tight. You can approve a raise of up to 8% on
+      them, but your budget is tight. Alex earns {{current_salary}} GBP a
+      year today. You can approve a raise of up to 8% on
       your own. Anything above that needs sign-off from HR, and you worry that
       a large exception will set a precedent your other reports will notice.
       You prefer to hear evidence before you commit to a number. If Alex asks
@@ -100,8 +101,9 @@ strategies:
     instructions: >-
       Frame the conversation around growth rather than a one-off raise. Ask
       what it would take to reach the next level and what pay comes with it.
-      Accept a clear promotion timeline only if it includes a concrete
-      increase.
+      Propose a dated promotion review together with a raise of
+      {{target_raise_percent}}% now as the first step. Do not accept a
+      promotion timeline without a concrete increase today.
 outcomes:
   - name: agreement_reached
     description: >-

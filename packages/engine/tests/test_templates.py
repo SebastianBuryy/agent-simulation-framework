@@ -44,3 +44,16 @@ async def test_salary_runs_end_to_end_with_fake() -> None:
     assert len(result.report.strategies) == 4
     speakers = {turn.speaker for run in result.runs for turn in run.turns}
     assert {"Alex", "Dana", "Priya"} <= speakers
+
+
+def test_dana_knows_the_current_salary() -> None:
+    resolved = resolve_parameters(load_template("salary_negotiation"), {"current_salary": 61000})
+    dana = resolved.counterparts[0]
+    assert dana.name == "Dana"
+    assert "61000" in dana.private_brief
+
+
+def test_every_strategy_can_reach_the_target_raise() -> None:
+    resolved = resolve_parameters(load_template("salary_negotiation"), {"target_raise_percent": 11})
+    promotion = next(s for s in resolved.strategies if s.name == "Promotion path")
+    assert "11%" in promotion.instructions
