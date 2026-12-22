@@ -21,6 +21,8 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         kind="local",
         base_url="http://localhost:11434/v1",
         model="qwen3:8b",
+        # Hidden reasoning is discarded, yet it takes most of the generation time.
+        reasoning_effort="none",
     ),
     "groq": ProviderConfig(
         name="groq",

@@ -131,6 +131,35 @@ def test_structured_output_defaults_and_override(tmp_path: Path) -> None:
     assert load_provider_configs(path)["groq"].structured_output == "json_schema"
 
 
+async def test_reasoning_effort_is_sent_when_configured() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=OK_BODY)
+
+    config = BUILTIN_PROVIDERS["ollama"].model_copy(update={"reasoning_effort": "low"})
+    await make_provider(handler, config).complete(MESSAGES)
+
+    assert seen[0]["reasoning_effort"] == "low"
+
+
+async def test_reasoning_effort_is_omitted_by_default() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=OK_BODY)
+
+    await make_provider(handler, BUILTIN_PROVIDERS["groq"]).complete(MESSAGES)
+
+    assert "reasoning_effort" not in seen[0]
+
+
+def test_ollama_runs_without_reasoning_by_default() -> None:
+    assert BUILTIN_PROVIDERS["ollama"].reasoning_effort == "none"
+
+
 async def test_aclose_closes_the_http_client() -> None:
     client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(200)))
     provider = OpenAICompatProvider(BUILTIN_PROVIDERS["ollama"], http_client=client)

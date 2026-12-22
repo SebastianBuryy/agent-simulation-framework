@@ -79,6 +79,7 @@ class OpenAICompatProvider:
     ) -> Completion:
         model_name = model or self.config.model
         response_format: Any = openai.NOT_GIVEN
+        reasoning_effort: Any = self.config.reasoning_effort or openai.NOT_GIVEN
         payload: Any = [dict(message) for message in messages]
         if json_schema is not None:
             response_format = self._response_format(json_schema)
@@ -92,6 +93,7 @@ class OpenAICompatProvider:
                         messages=payload,
                         temperature=temperature,
                         response_format=response_format,
+                        reasoning_effort=reasoning_effort,
                     )
                 except _RETRYABLE as error:
                     if attempt == _MAX_ATTEMPTS - 1:

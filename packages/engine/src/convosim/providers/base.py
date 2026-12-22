@@ -37,6 +37,7 @@ class ProviderConfig(BaseModel):
     output_usd_per_mtok: float = 0.0
     timeout_s: float = 120.0
     structured_output: Literal["json_schema", "json_object"] = "json_schema"
+    reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
 
     @property
     def concurrency(self) -> int:

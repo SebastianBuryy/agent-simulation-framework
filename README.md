@@ -111,6 +111,8 @@ The price fields feed the estimated cost shown after a run and the `--max-cost` 
 
 `structured_output` controls how the judge asks for JSON. The default, `json_schema`, sends the full schema to the server. Servers that ignore or reject it can use `json_object`, which requests plain JSON mode and describes the shape in the system message instead. Groq and OpenRouter default to `json_object`, Ollama to `json_schema`.
 
+`reasoning_effort` (`none`, `low`, `medium` or `high`) is passed to the server when set. The built-in Ollama provider uses `none`, because models such as Qwen3 otherwise spend most of their time on hidden reasoning that never reaches the conversation. Leave it unset for servers that reject the field.
+
 ## Development
 
 ```sh
