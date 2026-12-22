@@ -27,7 +27,7 @@ from convosim.models import (
 from convosim.outcomes import OutcomeValidationError, validate_outcome_values
 from convosim.providers.base import ChatMessage, Provider
 
-MAX_OBJECTIONS = 5
+MAX_OBJECTIONS = 3
 
 _JSON_TYPES = {"boolean": "boolean", "number": "number", "category": "string", "text": "string"}
 

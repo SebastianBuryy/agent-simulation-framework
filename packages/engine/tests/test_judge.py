@@ -154,7 +154,7 @@ async def test_objections_trimmed_and_capped(minimal_scenario: Scenario) -> None
 
     result = await judge_run(minimal_scenario, TURNS, provider)
 
-    assert result.analysis.objections == [f"objection {n}" for n in range(5)]
+    assert result.analysis.objections == [f"objection {n}" for n in range(3)]
 
 
 def test_schema_shape(minimal_scenario: Scenario) -> None:
@@ -167,7 +167,7 @@ def test_schema_shape(minimal_scenario: Scenario) -> None:
     assert outcomes["properties"]["agreed"]["type"] == ["boolean", "null"]
     assert outcomes["properties"]["raise_percent"]["type"] == ["number", "null"]
     assert outcomes["required"] == ["agreed", "raise_percent", "deal_type", "notes"]
-    assert schema["properties"]["objections"]["maxItems"] == 5
+    assert schema["properties"]["objections"]["maxItems"] == 3
 
 
 async def test_json_schema_passed_to_provider(minimal_scenario: Scenario) -> None:

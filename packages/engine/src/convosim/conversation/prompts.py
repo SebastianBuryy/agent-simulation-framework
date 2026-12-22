@@ -52,6 +52,14 @@ _PROPOSAL_INSTRUCTIONS = (
     "agreement only if the reply is accepted."
 )
 
+_FINDINGS_INSTRUCTIONS = (
+    "For turning_point, give the # of the message that decided how this conversation ended, and "
+    "one sentence on why it did. For objections, list the reasons the others gave for resisting "
+    "what {protagonist} wanted, at most three, most important first. Write each as a short "
+    "phrase in general terms, without names or # numbers, for example 'The timing is wrong'. "
+    "Leave out {protagonist}'s own requests and complaints. Use an empty list if nobody resisted."
+)
+
 
 def join_note(persona: Persona) -> str:
     """The system note announcing that a persona has entered the conversation."""
@@ -87,6 +95,7 @@ def build_judge_messages(scenario: Scenario, transcript: Sequence[Turn]) -> list
     if any(outcome.without_agreement for outcome in scenario.outcomes):
         sections.append(_PROPOSAL_INSTRUCTIONS.format(protagonist=scenario.protagonist.name))
     sections.append(f"Outcomes to report:\n{outcomes}")
+    sections.append(_FINDINGS_INSTRUCTIONS.format(protagonist=scenario.protagonist.name))
     lines = "\n".join(_judge_line(turn) for turn in transcript) or "(No one spoke.)"
     return [
         {"role": "system", "content": "\n\n".join(sections)},
