@@ -10,6 +10,32 @@ def test_list_templates() -> None:
     assert templates["salary_negotiation"] == "Ask for a raise"
 
 
+TEMPLATE_IDS = ["investor_pitch", "layoff_notice", "parent_driving", "salary_negotiation"]
+
+
+def test_every_template_is_listed() -> None:
+    assert sorted(t.id for t in list_templates()) == TEMPLATE_IDS
+
+
+@pytest.mark.parametrize("template_id", TEMPLATE_IDS)
+def test_every_parameter_is_used(template_id: str) -> None:
+    template = load_template(template_id)
+    text = scenario_to_yaml(template)
+    for parameter in template.parameters:
+        in_text = f"{{{{{parameter.name}}}}}" in text
+        in_rule = f"param: {parameter.name}" in text
+        assert in_text or in_rule, parameter.name
+
+
+@pytest.mark.parametrize("template_id", TEMPLATE_IDS)
+async def test_every_template_runs_with_fake(template_id: str) -> None:
+    scenario = resolve_parameters(load_template(template_id), {})
+    result = await run_simulation(scenario, FakeProvider(), runs_per_strategy=1)
+    assert [run.status for run in result.runs] == ["completed"] * len(scenario.strategies)
+    speakers = {turn.speaker for run in result.runs for turn in run.turns}
+    assert {p.name for p in scenario.participants()} <= speakers
+
+
 def test_load_and_resolve_salary() -> None:
     resolved = resolve_parameters(load_template("salary_negotiation"), {})
     dump = scenario_to_yaml(resolved)

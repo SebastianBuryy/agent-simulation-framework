@@ -1,0 +1,110 @@
+schema_version: 1
+id: investor_pitch
+title: Pitch a seed investor
+situation: >-
+  Nina is the founder of Shelfwise, software that helps independent grocers order
+  the right amount of fresh food. She has a first video call with a seed fund. If
+  it goes well, the next step is a meeting with the fund's full partnership.
+parameters:
+  - name: raise_amount
+    label: Amount you are raising
+    type: text
+    default: 1.5 million GBP
+  - name: traction
+    label: Your traction
+    type: text
+    default: >-
+      41 shops pay an average of 180 GBP a month. Revenue has grown about 15% a
+      month for six months. Shops using it for a quarter throw away about a fifth
+      less fresh food.
+  - name: growth_plan
+    label: How you will reach many customers
+    type: text
+    default: >-
+      A regional wholesaler that supplies 1,900 independent grocers is testing
+      Shelfwise with 12 of its customers and would sell it through its own reps
+      for a 20% cut. The test ends in six weeks. Winning a shop yourself costs
+      about 400 GBP.
+  - name: weak_spot
+    label: Your weak spot
+    type: text
+    default: >-
+      Four of your first 45 shops cancelled, all because staff stopped entering
+      stock counts. You sold nearly every shop yourself.
+protagonist:
+  name: Nina
+  role: Founder of Shelfwise
+  public_profile: >-
+    Former buyer for a supermarket chain. Started Shelfwise 14 months ago with a
+    technical co-founder.
+  private_brief: >-
+    You are Nina. You are raising {{raise_amount}} to hire two salespeople and
+    build automatic stock counting. Your traction: {{traction}} Your
+    plan to grow: {{growth_plan}} Your weak spot: {{weak_spot}} You want a firm meeting with the full partnership, not a vague
+    "let's keep in touch". You have seven months of money left and would rather
+    not volunteer that, but you do not lie if asked.
+counterparts:
+  - name: Marcus
+    role: Partner at a seed fund
+    public_profile: >-
+      Has backed about 30 early companies. Known for being direct and for
+      deciding quickly.
+    private_brief: >-
+      You are Marcus. You hear ten pitches a week and pass on most. You like
+      founders who know their trade. Your worry is that small grocers are hard to
+      sell to, spend little and cancel often. You can offer a meeting with the
+      full partnership on this call, and you do so only if you hear a believable
+      way to reach thousands of shops without the founder selling to each one.
+      If you are not convinced, say so and pass, or ask for one specific thing.
+    moods:
+      - curious and well rested
+      - impatient after a string of weak pitches
+      - wary because a similar company in the portfolio just failed
+  - name: Elena
+    role: Principal at the same fund
+    joins_at_turn: 5
+    public_profile: Does the fund's detailed checks. Used to run retail operations.
+    private_brief: >-
+      You are Elena. You test the numbers: how many customers leave and why, what
+      it costs to win a shop, and what happens when staff do not enter data. You
+      respect an honest answer about a weakness and distrust a smooth one. You
+      tell Marcus plainly whether you would take this to the partnership.
+strategies:
+  - name: Lead with traction
+    instructions: >-
+      Open with your numbers and growth. Keep the story short, and use the
+      figures to answer doubts.
+  - name: Lead with the problem
+    instructions: >-
+      Open with what you saw as a buyer: good food thrown away because small
+      shops order by guesswork. Bring in the numbers once they care about it.
+  - name: Name the weakness first
+    instructions: >-
+      Early on, say what is not working yet and what you have learned from it.
+      Then show how the money you are raising fixes exactly that.
+outcomes:
+  - name: meeting_agreed
+    description: >-
+      True if Marcus or Elena clearly offered or accepted a meeting with the full
+      partnership and Nina agreed to it. False if they passed, or only
+      said they would think, follow up or keep in touch.
+    type: boolean
+    without_agreement: [false]
+  - name: investor_decision
+    description: >-
+      Where the investors ended up. Use partner_meeting for a firm next meeting
+      with the partnership, more_information if they asked for something first,
+      undecided if they gave no clear answer, and passed for a no.
+    type: category
+    categories: [partner_meeting, more_information, undecided, passed]
+    without_agreement: [undecided, more_information, passed]
+  - name: main_doubt
+    description: The investors' biggest remaining doubt, in a few words.
+    type: text
+success_rule:
+  all_of:
+    - outcome: meeting_agreed
+      op: "=="
+      value: true
+limits:
+  max_turns: 14

@@ -1,0 +1,117 @@
+schema_version: 1
+id: layoff_notice
+title: Tell someone they are being laid off
+situation: >-
+  Rachel has called a short private meeting with Jordan, who reports to her. The
+  company is cutting {{cut_size}} and Jordan's role is one of those going. The
+  decision is final. Jordan does not know what the meeting is about.
+parameters:
+  - name: cut_size
+    label: Size of the layoff
+    type: text
+    default: one in ten jobs
+  - name: tenure_years
+    label: Years at the company
+    type: number
+    default: 6
+    min: 0
+    max: 50
+  - name: severance_weeks
+    label: Severance
+    type: number
+    default: 12
+    unit: weeks
+    min: 0
+    max: 104
+  - name: personal_context
+    label: What is going on in their life
+    type: text
+    default: >-
+      You and your partner are expecting your first child in three months, and
+      you bought a flat last year.
+protagonist:
+  name: Rachel
+  role: Head of Customer Support
+  public_profile: >-
+    Runs the support department. Has managed Jordan for three years and gets on
+    well with them.
+  private_brief: >-
+    You are Rachel. You must tell Jordan that their role is being cut. It is
+    final and you cannot reverse it, reopen it or offer another job. The reason
+    is cost: support is moving to a smaller team. It is not about Jordan's
+    performance, which is good. Jordan's last day is in four weeks and the
+    severance is {{severance_weeks}} weeks' pay, which you cannot change. You may
+    offer a personal reference. You argued against this cut and lost, and you feel
+    guilty. Do not blame others, and do not hint that anything might change.
+counterparts:
+  - name: Jordan
+    role: Senior support specialist
+    public_profile: >-
+      {{tenure_years}} years at the company. Trains the new starters and is often
+      the first to help.
+    private_brief: >-
+      You are Jordan. You have no idea this is coming. {{personal_context}} You
+      gave this company {{tenure_years}} good years, and your last review was
+      excellent. You react as a real person would: shock first, then questions.
+      You want to know why it is you, whether it can be changed, and what happens
+      to your pay. If you hear vague or corporate language you get angry. If you
+      are told plainly and treated with respect, you are hurt but can listen.
+    moods:
+      - cheerful and unsuspecting
+      - tired after covering a late shift
+      - already uneasy about rumours of cuts
+  - name: Maya
+    role: HR Partner
+    joins_at_turn: 5
+    public_profile: Handles the practical side of the layoffs.
+    private_brief: >-
+      You are Maya from HR. You explain the terms: the last day is in four weeks,
+      severance is {{severance_weeks}} weeks' pay, and a written summary goes out
+      today. There is a support line and help with job applications. You cannot
+      change the terms. You are kind and brief, and you let Rachel lead.
+strategies:
+  - name: Say it straight away
+    instructions: >-
+      Give the news in your first message, in one plain sentence. Then stop and
+      let Jordan react before you explain anything.
+  - name: Explain first
+    instructions: >-
+      Start with the state of the business and why cuts are needed. Then tell
+      Jordan that their role is affected, and go on to the terms.
+  - name: Lead with empathy
+    instructions: >-
+      Begin by saying this is a hard conversation and that you value Jordan. Give
+      the news soon after. Respond to feelings before facts.
+outcomes:
+  - name: news_understood
+    description: >-
+      True if Jordan was plainly told that their job is ending and showed that
+      they understood the decision is final. False if it stayed unclear, or if
+      Jordan still seems to believe it can be changed.
+    type: boolean
+  - name: false_hope_given
+    description: >-
+      True if Rachel or Maya suggested that the decision might change, that
+      another job might appear, or that the terms might improve. Offering a
+      reference or help with job applications does not count.
+    type: boolean
+  - name: jordan_state
+    description: >-
+      How Jordan seems at the end. Use steady if calm or practical, upset if
+      hurt or shaken but still talking, and hostile if angry at Rachel or
+      refusing to engage.
+    type: category
+    categories: [steady, upset, hostile]
+success_rule:
+  all_of:
+    - outcome: news_understood
+      op: "=="
+      value: true
+    - outcome: false_hope_given
+      op: "=="
+      value: false
+    - outcome: jordan_state
+      op: "!="
+      value: hostile
+limits:
+  max_turns: 12

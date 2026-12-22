@@ -23,6 +23,8 @@ uv sync
 uv run convosim templates list
 ```
 
+The bundled templates are asking for a raise, telling someone they are being laid off, pitching a seed investor and asking a parent to stop driving.
+
 Run a template with the built-in fake provider. It needs no model and is useful for seeing the output:
 
 ```sh

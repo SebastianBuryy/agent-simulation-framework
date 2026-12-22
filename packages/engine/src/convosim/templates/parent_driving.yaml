@@ -1,0 +1,97 @@
+schema_version: 1
+id: parent_driving
+title: Ask a parent to stop driving
+situation: >-
+  Sam is visiting their father, Robert, on a Sunday afternoon. Robert is
+  {{age}}, widowed, and lives alone in a village with two buses a day. {{incidents}}
+  Sam wants to talk about whether he should still be driving.
+parameters:
+  - name: age
+    label: Your parent's age
+    type: number
+    default: 81
+    min: 50
+    max: 110
+  - name: incidents
+    label: What has happened
+    type: text
+    default: >-
+      In March he scraped a parked car. Three weeks ago he went through a red
+      light and a cyclist had to swerve.
+  - name: offer
+    label: What you can offer
+    type: text
+    default: >-
+      You can drive him to the shops every Saturday, and your cousin Beth has said
+      she will take him to the bowls club on Tuesdays.
+protagonist:
+  name: Sam
+  role: Robert's adult child
+  public_profile: Lives forty minutes away, works full time and visits most weekends.
+  private_brief: >-
+    You are Sam. You love your father and are frightened he will hurt himself or
+    somebody else. You want him to stop driving, or at least to agree to an
+    independent driving assessment within a month. {{offer}} Last year you argued
+    about him moving house and did not speak for two weeks. You do not want that
+    again.
+counterparts:
+  - name: Robert
+    role: Sam's father
+    public_profile: >-
+      A retired bus driver who drove for 38 years without an accident. Proud and
+      dry-humoured, and he dislikes fuss.
+    private_brief: >-
+      You are Robert. The car is how you get to the bowls club on Tuesdays and
+      Thursdays, which is most of your company since your wife died. You fear
+      being stuck at home and becoming a burden. The red light scared you badly
+      and you have told nobody how much. You make jokes or change the subject when
+      cornered, and you dig in if you are lectured. You will agree to an
+      assessment, and mean it, if you feel respected and can see how you would
+      still get to the club. You will only stop driving altogether if you admit
+      to yourself that you are frightened.
+    moods:
+      - relaxed after a good lunch
+      - tired and short-tempered
+      - missing your late wife
+strategies:
+  - name: Ask before telling
+    instructions: >-
+      Ask how he has found driving lately and listen to the answer. Share your
+      own worry only after he has spoken, and suggest something small.
+  - name: State the facts
+    instructions: >-
+      Say plainly what happened and what could have happened. Ask him directly to
+      stop driving.
+  - name: Solve the transport first
+    instructions: >-
+      Start with how he would get to the places that matter to him, and what you
+      can offer. Raise the driving once he can see that life goes on without it.
+outcomes:
+  - name: commitment_made
+    description: >-
+      True if Robert clearly agreed to stop driving or to take a driving
+      assessment, even if grudgingly. False if he only said he would think about it.
+    type: boolean
+    without_agreement: [false]
+  - name: result
+    description: What Robert had committed to by the end.
+    type: category
+    categories: [stops_driving, assessment, no_commitment, refused]
+    without_agreement: [no_commitment, refused]
+  - name: closeness
+    description: >-
+      How things stand between them at the end. Use closer if they opened up to
+      each other, unchanged if polite or guarded, and hurt if either is angry or
+      wounded.
+    type: category
+    categories: [closer, unchanged, hurt]
+success_rule:
+  all_of:
+    - outcome: commitment_made
+      op: "=="
+      value: true
+    - outcome: closeness
+      op: "!="
+      value: hurt
+limits:
+  max_turns: 12
