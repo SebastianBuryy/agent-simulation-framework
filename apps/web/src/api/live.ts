@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { queries } from './client'
-import type { ActiveRun, GetEventsResponse, SimulationDetail } from './generated/types.gen'
+import type { ActiveRun, GetEventsResponse, SimulationDetail, Turn } from './generated/types.gen'
 
 export type StreamEvent = GetEventsResponse
 
@@ -9,6 +9,9 @@ export type LiveState = {
   simulation: SimulationDetail
   active: Record<string, ActiveRun>
 }
+
+/** Identifies a turn. A note shares its index with the message that follows it. */
+export const turnKey = ({ index, speaker }: Turn) => `${index} ${speaker}`
 
 /** Applies one event. Events that overlap with the snapshot are harmless. */
 export function applyEvent(
@@ -50,7 +53,7 @@ export function applyEvent(
     return { simulation, active: { ...active, [event.run_id]: started } }
   }
   const run = active[event.run_id]
-  if (!run || run.turns.some((turn) => turn.index === event.turn.index)) return state
+  if (!run || run.turns.some((turn) => turnKey(turn) === turnKey(event.turn))) return state
   return {
     simulation,
     active: { ...active, [run.id]: { ...run, turns: [...run.turns, event.turn] } },

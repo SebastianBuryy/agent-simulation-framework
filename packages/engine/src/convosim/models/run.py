@@ -60,6 +60,7 @@ class Run(BaseModel):
     strategy: str
     seed: int
     status: RunStatus
+    moods: dict[str, str] = {}
     turns: list[Turn] = []
     ended_naturally: bool | None = None
     outcome_values: dict[str, OutcomeValue] = {}

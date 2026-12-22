@@ -1036,7 +1036,9 @@
           "scenario_title",
           "strategies",
           "comparison_note",
-          "usage"
+          "usage",
+          "objection_themes",
+          "disclaimer"
         ],
         "title": "Report"
       },
@@ -1063,6 +1065,14 @@
               "aborted"
             ],
             "title": "Status"
+          },
+          "moods": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Moods",
+            "default": {}
           },
           "turns": {
             "items": {
@@ -1157,6 +1167,7 @@
           "strategy",
           "seed",
           "status",
+          "moods",
           "turns",
           "ended_naturally",
           "outcome_values",
@@ -1294,6 +1305,13 @@
             ],
             "title": "Ended Naturally"
           },
+          "moods": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Moods"
+          },
           "outcome_values": {
             "additionalProperties": {
               "anyOf": [
@@ -1350,6 +1368,7 @@
           "status",
           "success",
           "ended_naturally",
+          "moods",
           "outcome_values",
           "error",
           "shape",

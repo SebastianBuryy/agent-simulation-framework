@@ -361,11 +361,11 @@ export type Report = {
     /**
      * Objection Themes
      */
-    objection_themes?: Array<ObjectionTheme>;
+    objection_themes: Array<ObjectionTheme>;
     /**
      * Disclaimer
      */
-    disclaimer?: string;
+    disclaimer: string;
 };
 
 /**
@@ -388,6 +388,12 @@ export type Run = {
      * Status
      */
     status: 'completed' | 'extraction_failed' | 'failed' | 'aborted';
+    /**
+     * Moods
+     */
+    moods: {
+        [key: string]: string;
+    };
     /**
      * Turns
      */
@@ -484,6 +490,12 @@ export type RunSummary = {
      * Ended Naturally
      */
     ended_naturally: boolean | null;
+    /**
+     * Moods
+     */
+    moods: {
+        [key: string]: string;
+    };
     /**
      * Outcome Values
      */

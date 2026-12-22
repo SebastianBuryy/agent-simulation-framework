@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from convosim.analysis.report import Report
+from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import OutcomeValue, ParamValue, Run, RunStatus, Scenario, Turn
 from convosim.simulation import DEFAULT_RUNS_PER_STRATEGY
 from pydantic import BaseModel, Field
@@ -71,6 +72,7 @@ class RunSummary(BaseModel):
     status: RunStatus
     success: bool | None
     ended_naturally: bool | None
+    moods: dict[str, str]
     outcome_values: dict[str, OutcomeValue]
     error: str | None
     shape: list[TurnMark]
@@ -155,7 +157,9 @@ def _turning_line(run: Run) -> TurningLine | None:
     point = run.analysis.turning_point if run.analysis else None
     if point is None:
         return None
-    turn = next((turn for turn in run.turns if turn.index == point.turn_index), None)
+    # A note that someone joined has the same index as the message after it.
+    spoken = (turn for turn in run.turns if turn.speaker != SYSTEM_SPEAKER)
+    turn = next((turn for turn in spoken if turn.index == point.turn_index), None)
     return turn and TurningLine(
         turn_index=turn.index, speaker=turn.speaker, text=turn.text, reason=point.reason
     )

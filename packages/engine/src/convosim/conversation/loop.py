@@ -25,6 +25,12 @@ class ConversationResult:
     ended_naturally: bool
 
 
+def pick_moods(scenario: Scenario, seed: int) -> dict[str, str]:
+    """The mood each participant is in. The same seed always gives the same moods."""
+    rng = random.Random(seed)
+    return {p.name: rng.choice(p.moods) for p in scenario.participants() if p.moods}
+
+
 async def run_conversation(
     scenario: Scenario,
     strategy: Strategy,
@@ -57,10 +63,7 @@ class _Conversation:
         self._provider = provider
         self._temperature = temperature
         self._on_turn = on_turn
-        rng = random.Random(seed)
-        self._moods = {
-            p.name: rng.choice(p.moods) if p.moods else None for p in scenario.participants()
-        }
+        self._moods = pick_moods(scenario, seed)
         self._active = [c for c in scenario.counterparts if c.joins_at_turn == 0]
         self._speaker_state = SpeakerState()
         self._turns: list[Turn] = []
@@ -141,7 +144,7 @@ class _Conversation:
             self._scenario,
             persona,
             strategy=self._strategy if is_protagonist else None,
-            mood=self._moods[persona.name],
+            mood=self._moods.get(persona.name),
             transcript=self._turns,
             turns_left=turns_left,
         )

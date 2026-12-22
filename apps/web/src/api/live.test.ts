@@ -26,6 +26,14 @@ describe('applyEvent', () => {
     expect(s?.active['a-000']?.turns.map((t) => t.index)).toEqual([0, 1])
   })
 
+  it('keeps the message that follows a note with the same index', () => {
+    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A' })
+    const note = { index: 6, speaker: 'system', text: 'Priya joins the conversation.' }
+    s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: note })
+    s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: turn(6) })
+    expect(s?.active['a-000']?.turns).toHaveLength(2)
+  })
+
   it('moves a finished run out of the active ones and counts it once', () => {
     let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A' })
     s = applyEvent(s, { type: 'run_finished', run: run('a-000', true), report })
