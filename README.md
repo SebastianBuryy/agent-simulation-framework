@@ -10,7 +10,7 @@ Results are labelled "in simulation" on purpose. The personas are model-generate
 
 ## Status
 
-This is the first milestone (M1): the simulation engine and a command-line interface. A web app for building scenarios and watching runs live is the next step and is not part of this release.
+The simulation engine, the command line and a web app that runs on your own machine all work. In the web app you pick a scenario, edit its details, watch the conversations happen and read or replay the results. Writing your own scenario in the browser is not built yet. Until then, use a YAML file with the command line.
 
 The original 2025 university project (SwEng Project 22) is archived at the git tag `v0-sweng-archive`.
 
@@ -24,6 +24,29 @@ uv run convosim templates list
 ```
 
 The bundled templates are asking for a raise, telling someone they are being laid off, pitching a seed investor and asking a parent to stop driving.
+
+### Web app
+
+Needs [Node.js](https://nodejs.org) 24 or later. Build it once:
+
+```sh
+cd apps/web
+npm install
+npm run build
+cd ../..
+```
+
+Then start everything with one command and open http://127.0.0.1:8000:
+
+```sh
+uv run convosim-web
+```
+
+It uses Ollama if it is running (see below). To look around without a model, choose "Demo, scripted replies" next to the start button. Results are kept in `convosim.db` in the folder you start it from.
+
+To work on the web app, keep `convosim-web` running, run `npm run dev` in `apps/web` and open http://localhost:5173. `npm run api` regenerates the API client after a change to the API.
+
+### Command line
 
 Run a template with the built-in fake provider. It needs no model and is useful for seeing the output:
 
