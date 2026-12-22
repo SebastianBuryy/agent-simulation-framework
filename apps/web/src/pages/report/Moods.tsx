@@ -15,14 +15,14 @@ export function Moods({ simulation, runs }: { simulation: SimulationDetail; runs
       title="How much their mood mattered"
       detail="Each conversation starts with the other side in a random mood. This is how often the goal was met in each one."
     >
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+      <div className="space-y-8">
         {people.map((person) => (
           <section key={person.name}>
             <h3 className="mb-4 flex items-center gap-3 font-medium">
               <Avatar name={person.name} />
               {person.name}
             </h3>
-            <ul className="space-y-4">
+            <ul className="grid gap-x-10 gap-y-4 md:grid-cols-3">
               {person.moods.map((mood) => (
                 <Mood
                   key={mood}

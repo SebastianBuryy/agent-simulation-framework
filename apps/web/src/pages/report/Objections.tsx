@@ -66,7 +66,7 @@ export function Objections({
               >
                 <span className="flex items-baseline justify-between gap-4 text-sm">
                   <span className="font-medium">{row.label}</span>
-                  <span className="text-muted tabular-nums">
+                  <span className="shrink-0 text-muted tabular-nums">
                     {row.met} of {row.count} met
                   </span>
                 </span>
