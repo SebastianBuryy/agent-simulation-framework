@@ -8,7 +8,9 @@ A **conversation simulator**: a flight simulator for high-stakes human conversat
 
 **Hook:** "Run your conversation 100 times before you have it once." The user defines personas and several strategies. The engine runs many simulations per strategy and produces an **odds report**: success rates with intervals, the most frequent objections, and where it tends to go wrong. Any run can be replayed.
 
-The authoritative design is `docs/superpowers/specs/2026-12-21-conversation-simulator-design.md`. Read it before any significant work.
+The authoritative design is `docs/superpowers/specs/2026-12-21-conversation-simulator-design.md`. Read it before any significant work. The scenario builder has its own, `2026-12-22-scenario-builder-design.md`, in the same folder.
+
+`docs/lessons.md` records what testing with real models taught us. Read it before changing prompts, the judge or a template, and add to it.
 
 **History:** this began as a 2025 university project (SwEng Project 22, with Quantexa NLP) built on Flask, MongoDB, AutoGen and GPT-4o. That code is being archived under the tag `v0-sweng-archive` and replaced. Don't extend the old `backend/` or `frontend/` code; build in the new layout.
 
