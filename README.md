@@ -63,6 +63,15 @@ Run a template with the built-in fake provider. It needs no model and is useful 
 uv run convosim run --template salary_negotiation --provider fake --runs 2
 ```
 
+### Your own conversation
+
+Describe it, and a model drafts the people, the approaches and the goal. This needs a real model, such as one from Ollama (see below). Read the draft and edit it before you run it:
+
+```sh
+uv run convosim new "My flatmate owes me 340 euro and I want it back by the end of January" --out flatmate.yaml
+uv run convosim run flatmate.yaml --runs 5
+```
+
 ### With a local model (Ollama)
 
 Install [Ollama](https://ollama.com), then:

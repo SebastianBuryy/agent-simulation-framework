@@ -1,0 +1,174 @@
+import asyncio
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+from convosim import cli
+from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
+from convosim.builder.draft import MAX_CALLS, MAX_DESCRIPTION
+from convosim.models import OutcomeSpec, Scenario, Usage
+from convosim.providers.fake import FakeProvider
+from convosim.scenario_io import load_scenario, scenario_from_yaml, scenario_to_yaml
+from typer.testing import CliRunner
+
+
+def person(name: str, *, joins_later: bool = False) -> dict[str, Any]:
+    return {
+        "name": name,
+        "role": "Flatmate",
+        "background": "Shares the flat.",
+        "wants": f"{name} wants to avoid the subject",
+        "limit": f"{name} has no money until payday.",
+        "would_change_their_mind": "Paying in two parts",
+        "moods": ["tired after work", "in a good mood"],
+        "joins_later": joins_later,
+    }
+
+
+@pytest.fixture
+def form() -> dict[str, Any]:
+    return {
+        "title": "Ask for the rent",
+        "situation": "Tom owes Alex 340 euro.",
+        "main_person": {
+            "name": "Alex",
+            "role": "Flatmate",
+            "background": "Pays on time.",
+            "private_facts": "You would accept two payments.",
+        },
+        "others": [
+            person("Tom"),
+            person("Mia", joins_later=True)
+            | {
+                "wants": "Peace in the kitchen",
+                "limit": "Mia will not take sides, because both are friends",
+                "would_change_their_mind": "Seeing that the electricity could be cut off",
+            },
+        ],
+        "approaches": [
+            {"name": "Approach 1: Facts first", "instructions": "Show the bills."},
+            {"name": "Ask what is wrong", "instructions": "Find out why it is late."},
+        ],
+        "goal": {"statement": "Tom agreed to pay by January", "needs_agreement": True},
+        "endings": ["Agreed a date", "Put off", "put off"],
+    }
+
+
+def replies(*texts: str) -> FakeProvider:
+    queue = list(texts)
+    responder: Callable[..., str] = lambda *_: queue.pop(0)  # noqa: E731
+    return FakeProvider(responder)
+
+
+async def draft(form: dict[str, Any]) -> Scenario:
+    return (await draft_scenario("Tom owes me money", replies(json.dumps(form)))).scenario
+
+
+async def test_a_form_becomes_a_scenario_that_can_be_saved(form: dict[str, Any]) -> None:
+    scenario = await draft(form)
+    assert scenario.id == "ask_for_the_rent"
+    assert [s.name for s in scenario.strategies] == ["Facts first", "Ask what is wrong"]
+    assert [p.joins_at_turn for p in scenario.counterparts] == [0, 4]
+    brief = scenario.counterparts[0].private_brief
+    assert "avoid the subject." in brief and "payday." in brief and "two parts." in brief
+    assert scenario_from_yaml(scenario_to_yaml(scenario)) == scenario
+
+
+async def test_the_goal_decides_success(form: dict[str, Any]) -> None:
+    goal, ending, _ = (await draft(form)).outcomes
+    assert goal.without_agreement == [False]
+    assert "Tom agreed to pay by January." in goal.description
+    assert ending.categories == ["agreed_a_date", "put_off"]
+
+    form["goal"]["needs_agreement"] = False
+    assert (await draft(form)).outcomes[0].without_agreement is None
+
+
+async def test_someone_is_always_there_from_the_start(form: dict[str, Any]) -> None:
+    form["others"] = [person("Tom", joins_later=True), person("Mia", joins_later=True)]
+    assert [p.joins_at_turn for p in (await draft(form)).counterparts] == [0, 4]
+
+
+async def test_an_invalid_form_is_sent_back_with_the_reason(form: dict[str, Any]) -> None:
+    clash = form | {"others": [person("Alex")]}
+    provider = replies("{}", json.dumps(clash), json.dumps(form))
+    result = await draft_scenario("Tom owes me money", provider)
+    assert result.usage.calls == 3
+    assert "names must be unique" in provider.calls[2][0][-1]["content"]
+
+
+async def test_the_model_is_told_what_each_field_is_for(form: dict[str, Any]) -> None:
+    provider = replies(json.dumps(form))
+    await draft_scenario("Tom owes me money", provider)
+    prompt = provider.calls[0][0][0]["content"]
+    assert "- situation: Two or three sentences in the third person" in prompt
+    assert "- others.limit: By name: what this person cannot" in prompt
+
+
+async def test_drafting_gives_up_after_a_few_calls() -> None:
+    with pytest.raises(DraftFailed) as failure:
+        await draft_scenario("Tom owes me money", replies(*["no"] * 9))
+    assert failure.value.usage.calls == MAX_CALLS
+
+
+@pytest.mark.parametrize("description", ["", "  ", "x" * (MAX_DESCRIPTION + 1)])
+async def test_an_unusable_description_makes_no_call(description: str) -> None:
+    provider = replies()
+    with pytest.raises(ValueError, match="descri"):
+        await draft_scenario(description, provider)
+    assert provider.calls == []
+
+
+async def test_a_full_draft_has_no_hints(form: dict[str, Any]) -> None:
+    assert find_hints(await draft(form)) == []
+
+
+async def test_hints_name_the_weak_fields(form: dict[str, Any]) -> None:
+    scenario = await draft(form)
+    tom, mia = scenario.counterparts
+    first, second = scenario.strategies
+    thin = scenario.model_copy(
+        update={
+            "counterparts": [
+                tom.model_copy(update={"private_brief": "Be nice."}),
+                mia.model_copy(update={"private_brief": "Be nice!"}),
+            ],
+            "strategies": [
+                first,
+                second.model_copy(update={"instructions": "Show the bills!"}),
+            ],
+            "outcomes": [OutcomeSpec(name="result", description="It went well.", type="boolean")],
+        }
+    )
+    assert [hint.field for hint in find_hints(thin)] == [
+        "counterparts.0.private_brief",
+        "counterparts.1.private_brief",
+        "counterparts.1.private_brief",
+        "strategies.1.instructions",
+        "outcomes.0.name",
+    ]
+    alone = scenario.model_copy(update={"strategies": [first]})
+    assert [hint.field for hint in find_hints(alone)] == ["strategies"]
+
+
+async def test_new_writes_a_draft_and_never_overwrites(
+    form: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scenario = await draft(form)
+
+    async def drafted(*_: object, **__: object) -> DraftResult:
+        return DraftResult(scenario, Usage())
+
+    monkeypatch.setattr(cli, "draft_scenario", drafted)
+    path = tmp_path / "tom.yaml"
+    # Typer runs its own event loop, so it needs a thread of its own here.
+
+    def invoke() -> int:
+        arguments = ["new", "Tom owes me money", "--provider", "fake", "--out", str(path)]
+        return CliRunner().invoke(cli.app, arguments).exit_code
+
+    assert await asyncio.to_thread(invoke) == 0
+    assert load_scenario(path) == scenario
+    assert await asyncio.to_thread(invoke) == cli.EXIT_USAGE

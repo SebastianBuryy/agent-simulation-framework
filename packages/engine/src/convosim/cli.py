@@ -1,4 +1,4 @@
-"""Command line interface: `convosim run`, `templates` and `providers`."""
+"""Command line interface: `convosim run`, `new`, `templates` and `providers`."""
 
 import asyncio
 import json
@@ -12,6 +12,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
+from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
 from convosim.cli_render import render_failures, render_providers, render_report, render_usage
 from convosim.models import ParamValue, Scenario
 from convosim.providers.base import Provider, ProviderConfig, ProviderError
@@ -118,6 +119,41 @@ def run(
         _out.print(f"Wrote {escape(str(out))}")
     if all(strategy.runs_scored == 0 for strategy in result.report.strategies):
         raise typer.Exit(EXIT_NO_RESULTS)
+
+
+@app.command()
+def new(
+    description: Annotated[str, typer.Argument(help="The conversation, in your own words.")],
+    out: Annotated[Path, typer.Option("--out", help="Where to write the draft.")] = Path(
+        "scenario.yaml"
+    ),
+    provider: Annotated[str, typer.Option(help="Provider name.")] = "ollama",
+    model: Annotated[str | None, typer.Option(help="Model, if not the provider's own.")] = None,
+    config: ConfigOption = None,
+) -> None:
+    """Drafts a scenario from a description, for you to edit and run."""
+    with _reported_errors():
+        if out.exists():
+            raise ValueError(f"{out} already exists, choose another file with --out")
+        configs = load_provider_configs(config)
+        if provider not in configs:
+            raise ValueError(f"unknown provider '{provider}'")
+        try:
+            result = asyncio.run(_draft(description, configs[provider], model))
+        except DraftFailed as error:
+            raise ValueError(str(error)) from error
+        out.write_text(scenario_to_yaml(result.scenario), encoding="utf-8")
+    _out.print(f"Wrote {escape(str(out))}. Edit it, then run: convosim run {escape(str(out))}")
+    for hint in find_hints(result.scenario):
+        _out.print(f"{hint.field}: {hint.message}", markup=False)
+
+
+async def _draft(description: str, config: ProviderConfig, model: str | None) -> DraftResult:
+    provider = create_provider(config)
+    try:
+        return await draft_scenario(description, provider, model=model)
+    finally:
+        await provider.aclose()
 
 
 @templates_app.command("list")

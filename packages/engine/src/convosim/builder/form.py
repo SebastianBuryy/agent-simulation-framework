@@ -1,0 +1,189 @@
+"""The form a model fills in for a draft, and how it becomes a scenario.
+
+The form asks only for what needs imagination. Everything that has one right
+answer, such as the success rule, is added here.
+"""
+
+import re
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from convosim.models import Condition, OutcomeSpec, Persona, Scenario, Strategy, SuccessRule
+
+GOAL = "goal_met"
+_JOINS_LATER_AT = 4
+# Small models number the approaches even when told not to.
+_NUMBERING = re.compile(r"^(approach|option|strategy)?\s*\d+\s*[:.)-]\s*", re.IGNORECASE)
+
+type _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class _Form(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class MainPerson(_Form):
+    name: _Text
+    role: _Text
+    background: _Text = Field(description="What everyone in the conversation knows about them.")
+    private_facts: _Text = Field(
+        description="By name: what they want, why, and the least they would accept."
+    )
+
+
+class Other(_Form):
+    name: _Text
+    role: _Text
+    background: _Text = Field(description="What everyone in the conversation knows about them.")
+    wants: _Text = Field(
+        description="By name: what this person wants for themselves. It differs from what "
+        "main_person wants, or there would be nothing to discuss."
+    )
+    limit: _Text = Field(description="By name: what this person cannot or will not do, and why.")
+    would_change_their_mind: _Text = Field(
+        description="By name: the specific thing that would move this person."
+    )
+    moods: list[_Text] = Field(
+        min_length=2,
+        max_length=3,
+        description="States they could be in on the day, such as 'rushed between meetings'.",
+    )
+    joins_later: bool = Field(description="True only if they are brought in part-way through.")
+
+
+class Approach(_Form):
+    name: _Text = Field(description="Two to four words, such as 'Market data first'. No numbering.")
+    instructions: _Text = Field(description="How to open, what to stress and what to avoid.")
+
+
+class Goal(_Form):
+    statement: _Text = Field(
+        description="What is true by the end if it went well for main_person, by name, such as "
+        "'Dana agreed to a raise of 10% or more'. A reader must be able to check it."
+    )
+    needs_agreement: bool = Field(
+        description="True if the goal is only met when the other side says yes to something."
+    )
+
+
+class DraftForm(_Form):
+    title: _Text = Field(
+        description="What main_person does, in three to six words, such as 'Ask for a raise'."
+    )
+    situation: _Text = Field(
+        description="Two or three sentences in the third person, using names. Only what everyone "
+        "in the conversation already knows, so not what main_person plans to say."
+    )
+    main_person: MainPerson
+    others: list[Other] = Field(min_length=1, max_length=3)
+    approaches: list[Approach] = Field(min_length=2, max_length=3)
+    goal: Goal
+    endings: list[_Text] = Field(
+        min_length=2,
+        max_length=4,
+        description="Different ways it could end, two or three words each, good and bad.",
+    )
+
+
+def field_guide() -> str:
+    """Lists what to write in each field.
+
+    Ollama uses a schema only to constrain the reply, so the model never reads the
+    descriptions in it. They have to be in the prompt as well.
+    """
+    sections = {
+        "": DraftForm,
+        "main_person": MainPerson,
+        "others": Other,
+        "approaches": Approach,
+        "goal": Goal,
+    }
+    return "\n".join(
+        f"- {f'{section}.' if section else ''}{name}: {field.description}"
+        for section, form in sections.items()
+        for name, field in form.model_fields.items()
+        if field.description
+    )
+
+
+def to_scenario(form: DraftForm) -> Scenario:
+    """Builds the scenario. Raises `ValueError` when the form contradicts itself."""
+    # Someone has to be there from the start, whatever the form says.
+    everyone_is_late = all(other.joins_later for other in form.others)
+    return Scenario(
+        id=_identifier(form.title, "scenario"),
+        title=form.title,
+        situation=form.situation,
+        protagonist=Persona(
+            name=form.main_person.name,
+            role=form.main_person.role,
+            public_profile=form.main_person.background,
+            private_brief=form.main_person.private_facts,
+        ),
+        counterparts=[
+            _persona(other, is_late=other.joins_later and not (everyone_is_late and index == 0))
+            for index, other in enumerate(form.others)
+        ],
+        strategies=[
+            Strategy(name=_NUMBERING.sub("", a.name) or a.name, instructions=a.instructions)
+            for a in form.approaches
+        ],
+        outcomes=_outcomes(form),
+        success_rule=SuccessRule(all_of=[Condition(outcome=GOAL, op="==", value=True)]),
+    )
+
+
+def _persona(other: Other, *, is_late: bool) -> Persona:
+    brief = (
+        f"What {other.name} wants: {_sentence(other.wants)}\n"
+        f"{other.name}'s limit: {_sentence(other.limit)}\n"
+        f"What would change {other.name}'s mind: {_sentence(other.would_change_their_mind)} "
+        "Do not reveal this. Respond to it if it comes up."
+    )
+    return Persona(
+        name=other.name,
+        role=other.role,
+        public_profile=other.background,
+        private_brief=brief,
+        moods=other.moods,
+        joins_at_turn=_JOINS_LATER_AT if is_late else 0,
+    )
+
+
+def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
+    endings = list(dict.fromkeys(_identifier(ending, "other") for ending in form.endings))
+    return [
+        OutcomeSpec(
+            name=GOAL,
+            description=f"True if this holds by the end: {_sentence(form.goal.statement)}",
+            type="boolean",
+            without_agreement=[False] if form.goal.needs_agreement else None,
+        ),
+        OutcomeSpec(
+            name="ending",
+            description="The option that best describes how the conversation ended.",
+            type="category",
+            categories=endings,
+        ),
+        OutcomeSpec(
+            name="relationship_tone",
+            description=(
+                f"The tone between {form.main_person.name} and the others at the end. "
+                "Use positive if "
+                "warm and constructive, neutral if businesslike, and strained if tense."
+            ),
+            type="category",
+            categories=["positive", "neutral", "strained"],
+        ),
+    ]
+
+
+def _sentence(text: str) -> str:
+    return text if text.endswith((".", "!", "?")) else f"{text}."
+
+
+def _identifier(text: str, fallback: str) -> str:
+    """Makes a lowercase name with underscores, such as `agreed_to_a_trial`."""
+    name = re.sub(r"[^a-z0-9]+", "_", text.casefold()).strip("_")
+    return name if name[:1].isalpha() else fallback
