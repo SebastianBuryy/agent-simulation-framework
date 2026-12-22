@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from convosim.conversation.cleaning import clean_reply
 from convosim.conversation.prompts import (
     SYSTEM_SPEAKER,
+    WRAP_UP_TURNS,
     build_participant_messages,
     join_note,
 )
@@ -65,13 +66,29 @@ class _Conversation:
         self._usage = Usage()
         self._last_speaker: str | None = None
         self._last_text = ""
+        self._closing: set[str] = set()
 
     async def run(self) -> ConversationResult:
-        for _ in range(self._scenario.limits.max_turns):
+        for remaining in range(self._scenario.limits.max_turns, 0, -1):
             persona = self._persona(self._pick_speaker())
-            if await self._take_turn(persona):
+            wants_to_end = await self._take_turn(persona, wrap_up=remaining <= WRAP_UP_TURNS)
+            if self._is_over(persona.name, wants_to_end):
                 return self._result(ended_naturally=True)
         return self._result(ended_naturally=False)
+
+    def _is_over(self, speaker: str, wants_to_end: bool) -> bool:
+        """Whether two people want to end, or one person has said so twice running.
+
+        A single end marker is not enough, because small models add it to messages that
+        still expect an answer.
+        """
+        if not wants_to_end:
+            self._closing.discard(speaker)
+            return False
+        if self._closing:
+            return True
+        self._closing.add(speaker)
+        return False
 
     def _result(self, *, ended_naturally: bool) -> ConversationResult:
         return ConversationResult(self._turns, self._usage, ended_naturally)
@@ -111,8 +128,8 @@ class _Conversation:
     def _persona(self, name: str) -> Persona:
         return next(p for p in self._scenario.participants() if p.name == name)
 
-    async def _take_turn(self, persona: Persona) -> bool:
-        """Requests one reply and returns whether it ended the conversation."""
+    async def _take_turn(self, persona: Persona, *, wrap_up: bool) -> bool:
+        """Requests one reply and returns whether it carried the end marker."""
         is_protagonist = persona.name == self._scenario.protagonist.name
         messages = build_participant_messages(
             self._scenario,
@@ -120,6 +137,7 @@ class _Conversation:
             strategy=self._strategy if is_protagonist else None,
             mood=self._moods[persona.name],
             transcript=self._turns,
+            wrap_up=wrap_up,
         )
         completion = await self._provider.complete(
             messages, model=persona.model, temperature=self._temperature

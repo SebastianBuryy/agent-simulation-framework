@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
-from convosim.models import Scenario, Strategy
+from convosim.models import Limits, Scenario, Strategy
 from convosim.providers.base import ChatMessage, ProviderConfig, ProviderError
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider, default_fake_responder
 from convosim.scenario_io import resolve_parameters
@@ -362,3 +362,12 @@ async def test_unexpected_exception_is_logged_with_traceback(
         await run_simulation(single_strategy(resolved), FakeProvider(respond), runs_per_strategy=1)
 
     assert any(record.exc_info for record in caplog.records)
+
+
+async def test_runs_record_whether_they_ended_naturally(resolved: Scenario) -> None:
+    result = await run_simulation(resolved, FakeProvider(), runs_per_strategy=1)
+    assert all(run.ended_naturally is True for run in result.runs)
+
+    short = resolved.model_copy(update={"limits": Limits(max_turns=2)})
+    result = await run_simulation(short, FakeProvider(), runs_per_strategy=1)
+    assert all(run.ended_naturally is False for run in result.runs)

@@ -12,8 +12,18 @@ END_MARKER = "[END]"
 _RULES = (
     "Stay in character. Reply with only your next spoken message, 1\u20134 sentences.",
     "Do not write lines for anyone else.",
-    "If the conversation has reached a natural conclusion (a decision is made or someone "
-    f"leaves), end your message with {END_MARKER}.",
+    "Do not make up facts, figures, offers or achievements. If you are asked for something you "
+    "were not told, say you do not have it to hand.",
+    "Once you have what you need to decide, take a clear position instead of asking again. "
+    "Never repeat a message.",
+    f"End your message with {END_MARKER} only when nothing is left to say: an offer has been "
+    "clearly accepted or refused, or you both agreed to continue another day. Never use it in a "
+    "message that asks a question or makes an offer.",
+)
+WRAP_UP_TURNS = 3
+_WRAP_UP = (
+    "Time is nearly up. Settle it now: accept what is on the table, refuse it, or make your "
+    "final offer, in plain words."
 )
 _NOT_STARTED = "(The conversation is about to begin.)"
 _JUDGE_INSTRUCTIONS = (
@@ -51,13 +61,17 @@ def build_participant_messages(
     strategy: Strategy | None,
     mood: str | None,
     transcript: Sequence[Turn],
+    wrap_up: bool = False,
 ) -> list[ChatMessage]:
-    """Builds the system and user messages that ask `persona` for its next turn."""
+    """Builds the system and user messages that ask `persona` for its next turn.
+
+    `wrap_up` tells the persona that the conversation is about to run out of turns.
+    """
+    system = _system_prompt(scenario, persona, strategy, mood, transcript)
+    if wrap_up:
+        system = f"{system}\n\n{_WRAP_UP}"
     return [
-        {
-            "role": "system",
-            "content": _system_prompt(scenario, persona, strategy, mood, transcript),
-        },
+        {"role": "system", "content": system},
         {"role": "user", "content": _user_prompt(persona, transcript)},
     ]
 

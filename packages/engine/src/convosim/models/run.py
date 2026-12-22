@@ -57,6 +57,7 @@ class Run(BaseModel):
     seed: int
     status: RunStatus
     turns: list[Turn] = []
+    ended_naturally: bool | None = None
     outcome_values: dict[str, OutcomeValue] = {}
     success: bool | None = None
     analysis: RunAnalysis | None = None

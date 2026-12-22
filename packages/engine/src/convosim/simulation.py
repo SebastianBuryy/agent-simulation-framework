@@ -266,6 +266,7 @@ class _Simulation:
             on_turn=on_turn,
         )
         run.turns = conversation.turns
+        run.ended_naturally = conversation.ended_naturally
         if all(turn.speaker == SYSTEM_SPEAKER for turn in conversation.turns):
             _finish(run, "failed", "empty conversation")
             return

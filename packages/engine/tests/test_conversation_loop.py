@@ -51,7 +51,7 @@ async def test_alternation_and_natural_end(minimal_scenario: Scenario) -> None:
         update={"counterparts": minimal_scenario.counterparts[:1]}
     )
     provider = FakeProvider(
-        scripted({"Alex": ["a1", "a2", "a3"], "Dana": ["d1", "d2", "d3 [END]"]})
+        scripted({"Alex": ["a1", "a2", "a3 [END]"], "Dana": ["d1", "d2", "d3 [END]"]})
     )
     result = await run_conversation(scenario, scenario.strategies[0], provider, seed=1)
 
@@ -100,12 +100,12 @@ async def test_empty_replies_not_recorded(minimal_scenario: Scenario) -> None:
 
 
 async def test_only_end_marker_ends_without_turn(minimal_scenario: Scenario) -> None:
-    provider = FakeProvider(scripted({"Alex": ["hi", "[END]"], "Dana": ["hello"]}))
+    provider = FakeProvider(scripted({"Alex": ["hi", "[END]"], "Dana": ["hello", "bye [END]"]}))
     result = await run_conversation(
         minimal_scenario, minimal_scenario.strategies[0], provider, seed=1
     )
 
-    assert [t.text for t in result.turns] == ["hi", "hello"]
+    assert [t.text for t in result.turns] == ["hi", "hello", "bye"]
     assert result.ended_naturally
 
 
@@ -160,3 +160,47 @@ async def test_on_turn_called_for_spoken_turns(minimal_scenario: Scenario) -> No
     )
 
     assert seen == result.turns
+
+
+def _pair(scenario: Scenario) -> Scenario:
+    return scenario.model_copy(update={"counterparts": scenario.counterparts[:1]})
+
+
+async def test_the_other_side_can_keep_the_conversation_open(minimal_scenario: Scenario) -> None:
+    scenario = _pair(minimal_scenario)
+    replies = {"Alex": ["a1 [END]", "a2", "a3"], "Dana": ["wait", "d2 [END]", "d3"]}
+    provider = FakeProvider(scripted(replies))
+    result = await run_conversation(
+        with_limit(scenario, 6), scenario.strategies[0], provider, seed=1
+    )
+
+    assert len(result.turns) == 6
+    assert not result.ended_naturally
+
+
+async def test_insisting_on_leaving_ends_the_conversation(minimal_scenario: Scenario) -> None:
+    scenario = _pair(minimal_scenario)
+    replies = {"Alex": ["I am leaving. [END]", "Goodbye. [END]"], "Dana": ["Please stay."]}
+    result = await run_conversation(
+        scenario, scenario.strategies[0], FakeProvider(scripted(replies)), seed=1
+    )
+
+    assert [t.speaker for t in result.turns] == ["Alex", "Dana", "Alex"]
+    assert result.ended_naturally
+
+
+async def test_only_the_last_turns_are_told_time_is_short(minimal_scenario: Scenario) -> None:
+    provider = FakeProvider(scripted({}))
+    scenario = with_limit(_pair(minimal_scenario), 8)
+    await run_conversation(scenario, scenario.strategies[0], provider, seed=1)
+
+    told = ["Time is nearly up" in system_prompt(call) for call in provider.calls]
+    assert told == [False] * 5 + [True] * 3
+
+
+async def test_personas_are_told_not_to_invent_facts(minimal_scenario: Scenario) -> None:
+    provider = FakeProvider(scripted({}))
+    scenario = with_limit(minimal_scenario, 2)
+    await run_conversation(scenario, scenario.strategies[0], provider, seed=1)
+
+    assert all("Do not make up" in system_prompt(call) for call in provider.calls)
