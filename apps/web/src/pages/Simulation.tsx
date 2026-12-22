@@ -96,7 +96,7 @@ function headline({ status, template_id, title, successes, runs_finished }: Simu
   if (runs_finished === 0) return 'Stopped before any conversation ended.'
   if (successes === 0) return 'It never got there.'
   if (successes === runs_finished) return 'It worked every time.'
-  return `It worked ${successes} times in ${runs_finished}.`.replace('1 times', 'once')
+  return `It worked ${successes} times in ${runs_finished}.`.replace(' 1 times', ' once')
 }
 
 function progress({ status, runs_finished, runs_total, model, error }: SimulationDetail): string {
