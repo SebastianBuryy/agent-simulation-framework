@@ -4,55 +4,83 @@ import { expect, test, type Page } from '@playwright/test'
 const TEMPLATES = ['salary_negotiation', 'layoff_notice', 'investor_pitch', 'parent_driving']
 
 /** Fails on accessibility violations and on content wider than the screen. */
-async function expectSoundPage(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze()
+async function expectSoundPage(page: Page, { except }: { except?: string } = {}) {
+  const checker = new AxeBuilder({ page })
+  const { violations } = await (except ? checker.exclude(except) : checker).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([])
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 }
 
+/** Picks the scripted provider, which needs no model. */
+async function chooseDemo(page: Page) {
+  await page.getByRole('combobox', { name: 'Model' }).click()
+  await page.getByRole('option', { name: /Demo/ }).click()
+}
+
 test('rehearse a conversation from the home page to a replay', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('dreading')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expectSoundPage(page)
 
-  await page.getByRole('link', { name: /salary.*Rehearse it with/s }).click()
-  await page.getByLabel('Model').selectOption('fake')
-  await expect(page.getByRole('status')).toContainText('20 conversations')
-  await page.getByRole('button', { name: 'Start rehearsing' }).click()
+  await page.getByRole('main').getByRole('link', { name: /Ask for a raise.*approaches/ }).click()
+  await chooseDemo(page)
+  await expect(page.getByRole('form', { name: 'Run' })).toContainText('Conversations20')
+  await page.getByRole('button', { name: 'Start simulation' }).click()
 
-  await expect(page.getByRole('button', { name: 'Stop here' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'How they ended' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(/In simulation, likely/)).toHaveCount(4)
+  await expect(page.getByRole('list', { name: /messages/ }).first()).toBeVisible()
+  // Messages are faint while they fade in.
+  await expectSoundPage(page, { except: '[aria-label$="messages"]' })
+  await expect(page.getByRole('heading', { name: 'What they pushed back on' })).toBeVisible({
+    timeout: 20_000,
+  })
   await expectSoundPage(page)
 
-  await page.getByRole('link', { name: /try 1, goal/ }).first().click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('This one')
-  await expect(page.getByRole('heading', { name: 'Where it ended' })).toBeVisible()
+  await page.getByRole('link', { name: /Try 1/ }).first().click()
+  await expect(page.getByRole('heading', { name: 'How it ended' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Conversation' })).toContainText(/\w+ \w+ \w+/)
   await expectSoundPage(page)
+})
+
+test('the report can be filtered down to the conversations behind a number', async ({ page }) => {
+  await page.goto('/rehearse/salary_negotiation')
+  await chooseDemo(page)
+  await page.getByRole('button', { name: 'Start simulation' }).click()
+  const listed = (count: number) =>
+    page.getByRole('heading', { name: `Conversations (${count})`, exact: true })
+  await expect(listed(20)).toBeVisible({ timeout: 20_000 })
+
+  await page.getByRole('button', { name: /^Impact first/ }).click()
+  await expect(listed(5)).toBeVisible()
+  await page.getByRole('radio', { name: 'All approaches' }).click()
+  await expect(listed(20)).toBeVisible()
+
+  const concern = page.getByRole('button', { name: /The timing is wrong/ })
+  const count = /of (\d+) met/.exec((await concern.textContent()) ?? '')?.[1]
+  await concern.click()
+  await expect(listed(Number(count))).toBeVisible()
 })
 
 test('stopping keeps the finished conversations', async ({ page }) => {
   await page.goto('/rehearse/layoff_notice')
-  await page.getByLabel('Model').selectOption('fake')
-  await page.getByRole('slider').fill('10')
-  await page.getByRole('button', { name: 'Start rehearsing' }).click()
+  await chooseDemo(page)
+  await page.getByRole('slider').press('End')
+  await page.getByRole('button', { name: 'Start simulation' }).click()
   await page.getByRole('button', { name: 'Stop here' }).click()
-  await expect(page.getByText(/You stopped this after/)).toBeVisible()
+  await expect(page.getByText(/stopped/i).first()).toBeVisible()
 })
 
 test('an impossible number blocks the start and says why', async ({ page }) => {
   await page.goto('/rehearse/salary_negotiation')
-  const blank = page.getByRole('spinbutton').first()
-  await blank.fill('')
-  await expect(page.getByRole('status')).toContainText('Check')
-  await expect(page.getByRole('button', { name: 'Start rehearsing' })).toBeDisabled()
+  await page.getByLabel('Current salary').fill('')
+  await expect(page.getByRole('alert')).toContainText('current salary')
+  await expect(page.getByRole('button', { name: 'Start simulation' })).toBeDisabled()
 })
 
 for (const template of TEMPLATES) {
   test(`the ${template} brief is accessible`, async ({ page }) => {
     await page.goto(`/rehearse/${template}`)
-    await expect(page.getByRole('button', { name: 'Start rehearsing' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Start simulation' })).toBeVisible()
     await expectSoundPage(page)
   })
 }

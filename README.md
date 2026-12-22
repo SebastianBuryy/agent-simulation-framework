@@ -42,7 +42,7 @@ Then start everything with one command and open http://127.0.0.1:8000:
 uv run convosim-web
 ```
 
-It uses Ollama if it is running (see below). To look around without a model, choose "Demo, scripted replies" next to the start button. Results are kept in `convosim.db` in the folder you start it from.
+It uses Ollama if it is running (see below). To look around without a model, choose "Demo" as the model. Results are kept in `convosim.db` in the folder you start it from.
 
 To work on the web app, keep `convosim-web` running, run `npm run dev` in `apps/web` and open http://localhost:5173. `npm run api` regenerates the API client after a change to the API.
 

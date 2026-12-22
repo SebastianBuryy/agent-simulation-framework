@@ -1,99 +1,104 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { queries } from '../api/client'
-import type { TemplateSummary } from '../api/generated/types.gen'
-import { Masthead } from '../components/Masthead'
-import { Shape } from '../components/Shape'
-import samples from '../data/samples.json'
-import { bySceneOrder, lineFor } from '../lib/scenes'
-import { History } from './History'
-
-const SAMPLES = samples as Record<string, { speaker: string; length: number }[][]>
+import type { SimulationSummary, TemplateSummary } from '../api/generated/types.gen'
+import { Page } from '../components/Page'
+import { ScenarioIcon } from '../components/ScenarioIcon'
+import { Avatar, Card } from '../components/Surface'
+import { percent, when } from '../lib/format'
 
 export function Home() {
-  const { data } = useSuspenseQuery(queries.templates)
-  const templates = data.toSorted(bySceneOrder)
-  const [openId, setOpenId] = useState(templates[0]?.id)
-
+  const { data: templates } = useSuspenseQuery(queries.templates)
+  const { data: simulations } = useSuspenseQuery(queries.simulations)
   return (
-    <main>
-      <div className="flex min-h-svh flex-col">
-        <Masthead>
-          <a href="#earlier" className="quiet-link">
-            Earlier runs
-          </a>
-        </Masthead>
-        <h1 className="page max-w-[72ch] pt-2 pb-8 text-xl leading-snug text-pretty sm:text-2xl">
-          Pick the sentence you’re dreading. Rehearse the whole conversation a hundred times,
-          and see where it tends to go wrong, before you have it once.
-        </h1>
-        <ul className="flex grow flex-col">
-          {templates.map((template) => (
-            <Band
-              key={template.id}
-              template={template}
-              isOpen={template.id === openId}
-              onOpen={() => {
-                setOpenId(template.id)
-              }}
-            />
-          ))}
-        </ul>
-      </div>
-      <History />
-    </main>
+    <Page>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        Which conversation is coming up?
+      </h1>
+      <p className="mt-3 max-w-[64ch] text-lg text-muted">
+        Pick one to rehearse. Each approach is played out many times against simulated people, so
+        you can see which holds up and where it breaks.
+      </p>
+      <ul className="mt-8 grid auto-rows-fr gap-5 md:grid-cols-2">
+        {templates.map((template) => (
+          <li key={template.id}>
+            <Scenario template={template} />
+          </li>
+        ))}
+      </ul>
+      {simulations.length > 0 && (
+        <Card title="Your simulations" className="mt-8">
+          <ul className="-mx-3 -mb-3">
+            {simulations.map((simulation) => (
+              <li key={simulation.id}>
+                <Past simulation={simulation} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </Page>
   )
 }
 
-function Band({
-  template,
-  isOpen,
-  onOpen,
-}: {
-  template: TemplateSummary
-  isOpen: boolean
-  onOpen: () => void
-}) {
-  const others = template.counterparts.map((person) => person.name).join(' and ')
+function Scenario({ template }: { template: TemplateSummary }) {
   return (
-    <li
-      data-scene={template.id}
-      data-open={isOpen}
-      onPointerEnter={onOpen}
-      onFocus={onOpen}
-      className="group flex min-h-[7.5rem] transition-[flex-grow] duration-500 ease-voice lg:grow lg:basis-0 lg:data-[open=true]:grow-[3.4]"
+    <Link
+      to="/rehearse/$templateId"
+      params={{ templateId: template.id }}
+      className="group flex h-full flex-col rounded-card border border-line bg-surface p-6 shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lift"
     >
-      <Link
-        to="/rehearse/$templateId"
-        params={{ templateId: template.id }}
-        className="page relative flex w-full flex-col justify-center gap-6 overflow-hidden pt-9 pb-8 lg:gap-5 lg:py-4"
-      >
-        <span className="voice relative z-10 max-w-[13ch] text-[clamp(2.9rem,13.5vw,6rem)] transition-[font-stretch] duration-500 ease-voice lg:max-w-none lg:text-[clamp(3rem,5.5vw,6.5rem)] lg:group-data-[open=true]:[font-stretch:100%]">
-          “{lineFor(template.id, template.title)}”
+      <span className="flex items-center gap-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+          <ScenarioIcon id={template.id} className="size-5.5" />
         </span>
-        <span className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-500 ease-voice lg:grid-rows-[0fr] lg:opacity-0 lg:group-data-[open=true]:grid-rows-[1fr] lg:group-data-[open=true]:opacity-100">
-          <span className="flex min-h-0 flex-col gap-6 overflow-hidden lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-            <span className="max-w-[56ch] pb-1 text-lg leading-snug">
-              <span className="hidden lg:block">{template.situation}</span>
-              <span className="block font-semibold lg:mt-3 underline decoration-2 underline-offset-4">
-                Rehearse it with {others}
-              </span>
-            </span>
-            <span className="flex shrink-0 gap-2 sm:gap-4" aria-hidden="true">
-              {(SAMPLES[template.id] ?? []).map((turns, index) => (
-                <Shape
-                  key={index}
-                  turns={turns}
-                  protagonist={template.protagonist.name}
-                  rows={16}
-                  className="h-20 min-w-0 flex-1 sm:h-28 lg:w-[4.2vw] lg:flex-none"
-                />
-              ))}
-            </span>
+        <span className="grow text-xl leading-tight font-semibold tracking-tight">
+          {template.title}
+        </span>
+        <ChevronRight
+          className="size-5 text-line-strong transition group-hover:translate-x-1 group-hover:text-brand"
+          aria-hidden="true"
+        />
+      </span>
+      <span className="mt-4 line-clamp-3 leading-relaxed text-muted">{template.situation}</span>
+      <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-sm">
+        <span className="flex items-center gap-2">
+          <span className="flex -space-x-2 [&>span]:ring-2 [&>span]:ring-surface">
+            {template.counterparts.map((person) => (
+              <Avatar key={person.name} name={person.name} />
+            ))}
           </span>
+          {template.counterparts.map((person) => person.name).join(' and ')}
         </span>
-      </Link>
-    </li>
+        <span className="ml-auto text-muted">{template.strategies.length} approaches</span>
+      </span>
+    </Link>
+  )
+}
+
+function Past({ simulation }: { simulation: SimulationSummary }) {
+  const { status, successes, runs_finished: finished, runs_total: total } = simulation
+  const isRunning = status === 'running'
+  return (
+    <Link
+      to="/simulations/$simulationId"
+      params={{ simulationId: simulation.id }}
+      className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 rounded-xl px-3 py-3 transition-colors hover:bg-sunken md:grid-cols-[1.4fr_1fr_12rem_6.5rem]"
+    >
+      <span className="truncate font-medium">{simulation.title}</span>
+      <span className="truncate text-sm text-muted max-md:row-start-2">
+        {when(simulation.created_at)}
+      </span>
+      <span className="h-1.5 overflow-hidden rounded-full bg-line max-md:hidden" aria-hidden="true">
+        <span
+          className="block h-full rounded-full bg-brand"
+          style={{ width: percent(isRunning ? finished / total : successes / (finished || 1)) }}
+        />
+      </span>
+      <span className="text-right text-sm tabular-nums">
+        {isRunning ? `Running, ${finished}/${total}` : `${successes} of ${finished} met`}
+      </span>
+    </Link>
   )
 }

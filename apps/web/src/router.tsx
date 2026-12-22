@@ -3,21 +3,25 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  Outlet,
 } from '@tanstack/react-router'
 import { queries } from './api/client'
-import { Loading, Notice } from './components/Notice'
+import { Loading, Notice } from './components/Page'
+import { Shell } from './components/Shell'
 import { Home } from './pages/Home'
 import { Replay } from './pages/Replay'
-import { Setup } from './pages/Setup'
+import { Setup } from './pages/setup/Setup'
 import { Simulation } from './pages/Simulation'
 
-const root = createRootRouteWithContext<{ client: QueryClient }>()({ component: Outlet })
+const root = createRootRouteWithContext<{ client: QueryClient }>()({ component: Shell })
 
 const home = createRoute({
   getParentRoute: () => root,
   path: '/',
-  loader: ({ context }) => context.client.ensureQueryData(queries.templates),
+  loader: ({ context: { client } }) =>
+    Promise.all([
+      client.ensureQueryData(queries.templates),
+      client.fetchQuery(queries.simulations),
+    ]),
   component: Home,
 })
 const setup = createRoute({
@@ -53,16 +57,15 @@ export function makeRouter(client: QueryClient) {
     routeTree: root.addChildren([home, setup, simulation, replay]),
     context: { client },
     scrollRestoration: true,
-    defaultViewTransition: true,
     defaultPendingComponent: Loading,
     defaultErrorComponent: ({ error }) => (
       <Notice
-        title="That didn’t load."
+        title="That didn’t load"
         detail={error instanceof Error ? error.message : 'Something unexpected went wrong.'}
       />
     ),
     defaultNotFoundComponent: () => (
-      <Notice title="Nobody here." detail="This page does not exist." />
+      <Notice title="Page not found" detail="This page does not exist." />
     ),
   })
 }
