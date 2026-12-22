@@ -82,12 +82,14 @@ def test_clean_bold_prefix() -> None:
 
 
 def test_clean_end_marker() -> None:
-    reply = clean_reply("Deal. [END]", speaker="Dana", participants=PARTICIPANTS)
+    reply = clean_reply("Deal. [CONVERSATION OVER]", speaker="Dana", participants=PARTICIPANTS)
     assert reply == CleanReply(text="Deal.", ended=True)
 
 
 def test_clean_only_end_marker() -> None:
-    assert clean_reply("[END]", speaker="Dana", participants=PARTICIPANTS) == CleanReply("", True)
+    assert clean_reply(
+        "[CONVERSATION OVER]", speaker="Dana", participants=PARTICIPANTS
+    ) == CleanReply("", True)
 
 
 def test_clean_collapses_blank_lines() -> None:

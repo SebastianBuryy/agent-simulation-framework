@@ -206,7 +206,9 @@ There is **no LLM speaker selection** (the old design used one, which roughly do
 
 **Termination:** the conversation ends when either of these happens.
 - `max_turns` is reached.
-- Any participant ends its message with the end marker `[END]` (stripped from the text). Personas are instructed to use it only when the conversation has naturally concluded: a decision is made, or someone walks out.
+- Two people want to end, or one person says so twice running. They signal it with the end marker `[CONVERSATION OVER]` (stripped from the text). One marker is not enough, because small models add it to messages that still expect an answer.
+
+Near the turn limit, personas are told that time is short. The last message has to accept or refuse what is on the table, and it goes to the protagonist if a counterpart spoke before it. Counterparts get at most two turns in a row (one more if someone joins at that point), so they cannot talk past the protagonist. Each run records whether it ended naturally.
 
 **Diversity across runs:** each run gets a seed. Temperature defaults to about 0.8. The seed is used to vary counterpart mood within the bounds of the brief (e.g. a "today you are slightly more stressed than usual" line chosen from a small persona-defined list, if one is provided). Exact reproducibility is *not* guaranteed with remote providers, and the docs say so.
 
@@ -216,6 +218,8 @@ After a run ends, a single **judge** call receives the transcript and the outcom
 - each outcome value;
 - `turning_point` (turn index plus a one-line reason);
 - `objections` (a short list of objections the counterparts raised).
+
+**Agreements need evidence.** Judges tend to report an open offer as a deal. An outcome can therefore declare `without_agreement`, the values it may take when nothing was agreed. When any outcome does, the judge must also describe the final proposal, classify the reply to it and quote that reply. Code then checks the quote, the order and that the two speakers are on opposite sides. Without a valid acceptance, each such outcome falls back to its first `without_agreement` value.
 
 Failure handling:
 - On validation failure: **at most 2 repair retries** (the validation error is fed back to the model).

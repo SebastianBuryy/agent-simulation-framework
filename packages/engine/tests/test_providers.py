@@ -354,8 +354,8 @@ def test_fake_participant_ends_after_enough_turns() -> None:
             {"role": "user", "content": f"{lines}\n\nWrite Sam's next message."},
         ]
 
-    assert "[END]" not in default_fake_responder(transcript(2), None, None)
-    assert default_fake_responder(transcript(6), None, None).endswith("[END]")
+    assert "[CONVERSATION OVER]" not in default_fake_responder(transcript(2), None, None)
+    assert default_fake_responder(transcript(6), None, None).endswith("[CONVERSATION OVER]")
     assert default_fake_responder(transcript(2), None, None) == default_fake_responder(
         transcript(2), None, None
     )

@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from convosim.conversation.cleaning import clean_reply
 from convosim.conversation.prompts import (
     SYSTEM_SPEAKER,
-    WRAP_UP_TURNS,
     build_participant_messages,
     join_note,
 )
@@ -15,6 +14,8 @@ from convosim.conversation.speaker import SpeakerState, next_speaker
 from convosim.models.run import Turn, Usage
 from convosim.models.scenario import Persona, Scenario, Strategy
 from convosim.providers.base import Provider
+
+_MAX_COUNTERPART_STREAK = 2
 
 
 @dataclass
@@ -67,11 +68,12 @@ class _Conversation:
         self._last_speaker: str | None = None
         self._last_text = ""
         self._closing: set[str] = set()
+        self._counterpart_streak = 0
 
     async def run(self) -> ConversationResult:
-        for remaining in range(self._scenario.limits.max_turns, 0, -1):
-            persona = self._persona(self._pick_speaker())
-            wants_to_end = await self._take_turn(persona, wrap_up=remaining <= WRAP_UP_TURNS)
+        for turns_left in range(self._scenario.limits.max_turns, 0, -1):
+            persona = self._persona(self._pick_speaker(is_last=turns_left == 1))
+            wants_to_end = await self._take_turn(persona, turns_left)
             if self._is_over(persona.name, wants_to_end):
                 return self._result(ended_naturally=True)
         return self._result(ended_naturally=False)
@@ -97,13 +99,17 @@ class _Conversation:
     def _spoken(self) -> int:
         return sum(1 for turn in self._turns if turn.speaker != SYSTEM_SPEAKER)
 
-    def _pick_speaker(self) -> str:
-        joiner = self._admit_joiner()
+    def _pick_speaker(self, *, is_last: bool) -> str:
+        joiner = None if is_last else self._admit_joiner()
         if joiner is not None:
             return joiner.name
+        protagonist = self._scenario.protagonist.name
+        # Counterparts often name each other, so without a cap they talk past the protagonist.
+        if self._counterpart_streak >= (1 if is_last else _MAX_COUNTERPART_STREAK):
+            return protagonist
         return next_speaker(
             self._speaker_state,
-            protagonist=self._scenario.protagonist.name,
+            protagonist=protagonist,
             active_counterparts=[c.name for c in self._active],
             last_speaker=self._last_speaker,
             last_text=self._last_text,
@@ -128,7 +134,7 @@ class _Conversation:
     def _persona(self, name: str) -> Persona:
         return next(p for p in self._scenario.participants() if p.name == name)
 
-    async def _take_turn(self, persona: Persona, *, wrap_up: bool) -> bool:
+    async def _take_turn(self, persona: Persona, turns_left: int) -> bool:
         """Requests one reply and returns whether it carried the end marker."""
         is_protagonist = persona.name == self._scenario.protagonist.name
         messages = build_participant_messages(
@@ -137,7 +143,7 @@ class _Conversation:
             strategy=self._strategy if is_protagonist else None,
             mood=self._moods[persona.name],
             transcript=self._turns,
-            wrap_up=wrap_up,
+            turns_left=turns_left,
         )
         completion = await self._provider.complete(
             messages, model=persona.model, temperature=self._temperature
@@ -151,6 +157,7 @@ class _Conversation:
             participants=[p.name for p in self._scenario.participants()],
         )
         self._last_speaker = persona.name
+        self._counterpart_streak = 0 if is_protagonist else self._counterpart_streak + 1
         if reply.text:
             await self._record(persona.name, reply.text)
         return reply.ended

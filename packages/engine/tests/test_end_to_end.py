@@ -41,7 +41,7 @@ def _handler(request: httpx.Request) -> httpx.Response:
         return _completion(json.dumps(JUDGE_REPLY))
     if "Write Alex's next message" in request.content.decode():
         return _completion("Could we agree on a 14% raise?")
-    return _completion("That works for me, thank you. [END]")
+    return _completion("That works for me, thank you. [CONVERSATION OVER]")
 
 
 async def test_salary_template_runs_through_the_openai_provider() -> None:

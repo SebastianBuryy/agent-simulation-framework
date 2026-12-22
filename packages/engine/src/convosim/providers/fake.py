@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from itertools import pairwise
 from typing import Any
 
+from convosim.conversation.cleaning import END_MARKER
 from convosim.providers.base import ChatMessage, Completion, ProviderConfig
 
 Responder = Callable[[Sequence[ChatMessage], str | None, dict[str, Any] | None], str]
@@ -22,7 +23,6 @@ _SENTENCES = (
     "I would like to move this forward if we can agree on the basics.",
     "Here is what I can offer, and I hope it helps.",
 )
-_END_MARKER = "[END]"
 
 FAKE_CONFIG = ProviderConfig(name="fake", kind="local", base_url="fake://", model="fake")
 
@@ -85,7 +85,7 @@ def _participant_reply(messages: Sequence[ChatMessage], seed: int) -> str:
     second = _SENTENCES[(seed // len(_SENTENCES)) % len(_SENTENCES)]
     text = first if first == second else f"{first} {second}"
     if len(_TURN_LINE.findall(last)) >= _END_AFTER_TURNS:
-        text = f"{text} {_END_MARKER}"
+        text = f"{text} {END_MARKER}"
     return text
 
 

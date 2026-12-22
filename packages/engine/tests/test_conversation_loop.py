@@ -51,13 +51,18 @@ async def test_alternation_and_natural_end(minimal_scenario: Scenario) -> None:
         update={"counterparts": minimal_scenario.counterparts[:1]}
     )
     provider = FakeProvider(
-        scripted({"Alex": ["a1", "a2", "a3 [END]"], "Dana": ["d1", "d2", "d3 [END]"]})
+        scripted(
+            {
+                "Alex": ["a1", "a2", "a3 [CONVERSATION OVER]"],
+                "Dana": ["d1", "d2", "d3 [CONVERSATION OVER]"],
+            }
+        )
     )
     result = await run_conversation(scenario, scenario.strategies[0], provider, seed=1)
 
     assert [t.speaker for t in result.turns] == ["Alex", "Dana"] * 3
     assert result.ended_naturally
-    assert all("[END]" not in t.text for t in result.turns)
+    assert all("[CONVERSATION OVER]" not in t.text for t in result.turns)
     assert len(provider.calls) == 6
     assert result.usage.calls == 6
 
@@ -100,7 +105,11 @@ async def test_empty_replies_not_recorded(minimal_scenario: Scenario) -> None:
 
 
 async def test_only_end_marker_ends_without_turn(minimal_scenario: Scenario) -> None:
-    provider = FakeProvider(scripted({"Alex": ["hi", "[END]"], "Dana": ["hello", "bye [END]"]}))
+    provider = FakeProvider(
+        scripted(
+            {"Alex": ["hi", "[CONVERSATION OVER]"], "Dana": ["hello", "bye [CONVERSATION OVER]"]}
+        )
+    )
     result = await run_conversation(
         minimal_scenario, minimal_scenario.strategies[0], provider, seed=1
     )
@@ -168,7 +177,10 @@ def _pair(scenario: Scenario) -> Scenario:
 
 async def test_the_other_side_can_keep_the_conversation_open(minimal_scenario: Scenario) -> None:
     scenario = _pair(minimal_scenario)
-    replies = {"Alex": ["a1 [END]", "a2", "a3"], "Dana": ["wait", "d2 [END]", "d3"]}
+    replies = {
+        "Alex": ["a1 [CONVERSATION OVER]", "a2", "a3"],
+        "Dana": ["wait", "d2 [CONVERSATION OVER]", "d3"],
+    }
     provider = FakeProvider(scripted(replies))
     result = await run_conversation(
         with_limit(scenario, 6), scenario.strategies[0], provider, seed=1
@@ -180,7 +192,10 @@ async def test_the_other_side_can_keep_the_conversation_open(minimal_scenario: S
 
 async def test_insisting_on_leaving_ends_the_conversation(minimal_scenario: Scenario) -> None:
     scenario = _pair(minimal_scenario)
-    replies = {"Alex": ["I am leaving. [END]", "Goodbye. [END]"], "Dana": ["Please stay."]}
+    replies = {
+        "Alex": ["I am leaving. [CONVERSATION OVER]", "Goodbye. [CONVERSATION OVER]"],
+        "Dana": ["Please stay."],
+    }
     result = await run_conversation(
         scenario, scenario.strategies[0], FakeProvider(scripted(replies)), seed=1
     )
@@ -194,8 +209,31 @@ async def test_only_the_last_turns_are_told_time_is_short(minimal_scenario: Scen
     scenario = with_limit(_pair(minimal_scenario), 8)
     await run_conversation(scenario, scenario.strategies[0], provider, seed=1)
 
-    told = ["Time is nearly up" in system_prompt(call) for call in provider.calls]
-    assert told == [False] * 5 + [True] * 3
+    prompts = [system_prompt(call) for call in provider.calls]
+    assert ["Time is nearly up" in p for p in prompts] == [False] * 5 + [True] * 2 + [False]
+    assert ["This is the last message" in p for p in prompts] == [False] * 7 + [True]
+
+
+async def test_counterparts_do_not_shut_out_the_protagonist(minimal_scenario: Scenario) -> None:
+    replies = {"Dana": ["d1", "d2", "Priya, over to you."] * 3, "Priya": ["As Dana said, no."] * 5}
+    provider = FakeProvider(scripted(replies, default="Dana, what do you think?"))
+    scenario = with_limit(minimal_scenario, 12)
+    result = await run_conversation(scenario, scenario.strategies[0], provider, seed=1)
+
+    speakers = [turn.speaker for turn in result.turns if turn.speaker != "system"]
+    assert "Priya" in speakers
+    assert all("Alex" in speakers[i : i + 3] for i in range(len(speakers) - 2))
+
+
+async def test_protagonist_answers_a_counterpart_in_the_last_turn(
+    minimal_scenario: Scenario,
+) -> None:
+    replies = {"Alex": ["a1", "a2", "a3"], "Dana": ["d1", "d2"], "Priya": ["p1", "Ask Dana."]}
+    provider = FakeProvider(scripted(replies, default="Priya, can you confirm?"))
+    for limit in range(5, 12):
+        scenario = with_limit(minimal_scenario, limit)
+        result = await run_conversation(scenario, scenario.strategies[0], provider, seed=1)
+        assert "Alex" in {turn.speaker for turn in result.turns[-2:]}
 
 
 async def test_personas_are_told_not_to_invent_facts(minimal_scenario: Scenario) -> None:

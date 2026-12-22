@@ -2,12 +2,12 @@
 
 from collections.abc import Sequence
 
+from convosim.conversation.cleaning import END_MARKER
 from convosim.models.run import Turn
 from convosim.models.scenario import OutcomeSpec, Persona, Scenario, Strategy
 from convosim.providers.base import ChatMessage
 
 SYSTEM_SPEAKER = "system"
-END_MARKER = "[END]"
 
 _RULES = (
     "Stay in character. Reply with only your next spoken message, 1\u20134 sentences.",
@@ -16,14 +16,18 @@ _RULES = (
     "were not told, say you do not have it to hand.",
     "Once you have what you need to decide, take a clear position instead of asking again. "
     "Never repeat a message.",
-    f"End your message with {END_MARKER} only when nothing is left to say: an offer has been "
-    "clearly accepted or refused, or you both agreed to continue another day. Never use it in a "
-    "message that asks a question or makes an offer.",
+    "Most messages need no marker. Only when the whole conversation is finished, because an offer "
+    f"was clearly accepted or refused and goodbyes are said, add {END_MARKER} after your goodbye.",
 )
-WRAP_UP_TURNS = 3
+_WRAP_UP_TURNS = 3
 _WRAP_UP = (
     "Time is nearly up. Settle it now: accept what is on the table, refuse it, or make your "
     "final offer, in plain words."
+)
+_LAST_MESSAGE = (
+    "This is the last message of the conversation, so nobody can answer it. Do not ask a "
+    "question or make a new offer. Say plainly whether you accept or refuse the latest offer, or "
+    "that there is no deal today."
 )
 _NOT_STARTED = "(The conversation is about to begin.)"
 _JUDGE_INSTRUCTIONS = (
@@ -61,15 +65,15 @@ def build_participant_messages(
     strategy: Strategy | None,
     mood: str | None,
     transcript: Sequence[Turn],
-    wrap_up: bool = False,
+    turns_left: int | None = None,
 ) -> list[ChatMessage]:
     """Builds the system and user messages that ask `persona` for its next turn.
 
-    `wrap_up` tells the persona that the conversation is about to run out of turns.
+    `turns_left` counts this turn. Near zero, the persona is told to bring things to a close.
     """
     system = _system_prompt(scenario, persona, strategy, mood, transcript)
-    if wrap_up:
-        system = f"{system}\n\n{_WRAP_UP}"
+    if turns_left is not None and turns_left <= _WRAP_UP_TURNS:
+        system = f"{system}\n\n{_LAST_MESSAGE if turns_left == 1 else _WRAP_UP}"
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": _user_prompt(persona, transcript)},

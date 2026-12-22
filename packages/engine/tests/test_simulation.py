@@ -307,7 +307,7 @@ async def test_failed_judge_usage_is_counted_once(resolved: Scenario) -> None:
     def respond(
         messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
     ) -> str:
-        return "not json" if json_schema is not None else "Fine. [END]"
+        return "not json" if json_schema is not None else "Fine. [CONVERSATION OVER]"
 
     provider = FakeProvider(respond)
     result = await run_simulation(

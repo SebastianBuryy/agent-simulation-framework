@@ -4,6 +4,8 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+# Spelled out, because small models sign off every message with a terse marker such as "[END]".
+END_MARKER = "[CONVERSATION OVER]"
 _QUOTE_PAIRS = frozenset({'""', "''", "\u201c\u201d", "\u2018\u2019"})
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
 _UNTERMINATED_THINK = re.compile(r"\A\s*<think>.*", re.IGNORECASE | re.DOTALL)
@@ -23,7 +25,7 @@ def clean_reply(
     *,
     speaker: str,
     participants: Sequence[str],
-    end_marker: str = "[END]",
+    end_marker: str = END_MARKER,
 ) -> CleanReply:
     """Returns the reply with role-play artefacts removed.
 
