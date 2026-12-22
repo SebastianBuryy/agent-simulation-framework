@@ -145,3 +145,11 @@ def test_without_agreement_values_must_fit_the_outcome(
                 "without_agreement": values,
             }
         )
+
+
+@pytest.mark.parametrize(
+    "fields", [{"type": "boolean", "min": 0}, {"type": "number", "min": 5, "max": 1}]
+)
+def test_outcome_range_must_make_sense(fields: dict[str, object]) -> None:
+    with pytest.raises(ValidationError, match="min"):
+        OutcomeSpec.model_validate({"name": "pct", "description": "d", **fields})

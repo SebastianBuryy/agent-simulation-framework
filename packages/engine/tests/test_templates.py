@@ -57,3 +57,9 @@ def test_every_strategy_can_reach_the_target_raise() -> None:
     resolved = resolve_parameters(load_template("salary_negotiation"), {"target_raise_percent": 11})
     promotion = next(s for s in resolved.strategies if s.name == "Promotion path")
     assert "11%" in promotion.instructions
+
+
+def test_salary_raise_is_bounded_as_a_percentage() -> None:
+    outcomes = {o.name: o for o in load_template("salary_negotiation").outcomes}
+    raise_percent = outcomes["final_raise_percent"]
+    assert (raise_percent.min, raise_percent.max) == (0, 100)

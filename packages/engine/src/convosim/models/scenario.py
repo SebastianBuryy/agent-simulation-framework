@@ -71,6 +71,8 @@ class OutcomeSpec(_Model):
     type: Literal["boolean", "number", "category", "text"]
     categories: list[str] | None = None
     without_agreement: list[bool | float | str] | None = None
+    min: float | None = None
+    max: float | None = None
 
     @model_validator(mode="after")
     def _check_categories(self) -> Self:
@@ -78,6 +80,14 @@ class OutcomeSpec(_Model):
             raise ValueError(f"outcome '{self.name}': category type requires categories")
         if self.type != "category" and self.categories is not None:
             raise ValueError(f"outcome '{self.name}': categories are only valid for category type")
+        return self
+
+    @model_validator(mode="after")
+    def _check_range(self) -> Self:
+        if self.type != "number" and (self.min is not None or self.max is not None):
+            raise ValueError(f"outcome '{self.name}': min and max are only valid for number type")
+        if self.min is not None and self.max is not None and self.min > self.max:
+            raise ValueError(f"outcome '{self.name}': min is above max")
         return self
 
     @model_validator(mode="after")

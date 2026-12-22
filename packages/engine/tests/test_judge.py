@@ -315,3 +315,16 @@ async def test_default_fake_responder_cites_valid_agreements(evidence_scenario: 
 
     assert all(result.usage.calls == 1 for result in results)
     assert {result.analysis.agreement is None for result in results} == {True, False}
+
+
+async def test_number_outside_its_range_is_sent_back(minimal_scenario: Scenario) -> None:
+    data = minimal_scenario.model_dump()
+    data["outcomes"][1] |= {"min": 0, "max": 100}
+    scenario = Scenario.model_validate(data)
+    in_pounds = {"agreed": True, "raise_percent": 10500, "deal_type": "raise", "notes": None}
+    provider = FakeProvider(sequence(reply(outcomes=in_pounds), reply()))
+
+    result = await judge_run(scenario, TURNS, provider)
+
+    assert "a number from 0 to 100" in provider.calls[1][0][-1]["content"]
+    assert result.outcome_values["raise_percent"] == 8.0

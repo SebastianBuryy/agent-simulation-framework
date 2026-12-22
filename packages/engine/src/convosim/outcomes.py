@@ -42,7 +42,21 @@ def validate_outcome_values(
 def _expectation(spec: OutcomeSpec) -> str:
     if spec.type == "category":
         return f"one of: {', '.join(spec.categories or [])}"
-    return {"boolean": "true or false", "number": "a number", "text": "text"}[spec.type]
+    if spec.type == "number":
+        return f"a number{_range(spec)}"
+    return {"boolean": "true or false", "text": "text"}[spec.type]
+
+
+def _range(spec: OutcomeSpec) -> str:
+    match spec.min, spec.max:
+        case None, None:
+            return ""
+        case low, None:
+            return f" of at least {low:g}"
+        case None, high:
+            return f" of at most {high:g}"
+        case low, high:
+            return f" from {low:g} to {high:g}"
 
 
 def _coerce(spec: OutcomeSpec, value: object) -> OutcomeValue:
@@ -52,7 +66,7 @@ def _coerce(spec: OutcomeSpec, value: object) -> OutcomeValue:
         case "boolean":
             return _to_bool(value)
         case "number":
-            return _to_number(value)
+            return _in_range(_to_number(value), spec)
         case "category":
             return _to_category(value, spec.categories or [])
         case "text":
@@ -82,6 +96,14 @@ def _to_number(value: object) -> float:
         raise ValueError(value)
     if not math.isfinite(number):
         raise ValueError(value)
+    return number
+
+
+def _in_range(number: float, spec: OutcomeSpec) -> float:
+    if spec.min is not None and number < spec.min:
+        raise ValueError(number)
+    if spec.max is not None and number > spec.max:
+        raise ValueError(number)
     return number
 
 

@@ -42,8 +42,9 @@ protagonist:
     You are Alex, a mid-level software engineer with two years at the company.
     You earn {{current_salary}} GBP a year and you want a raise of at least
     {{target_raise_percent}}%. Your leverage: {{leverage}} {{market_range}}
-    You like your team and would rather stay, but you will not accept a token
-    increase. You have never negotiated pay before and feel nervous about it.
+    You like your team and would rather stay. You may ask for more, but a firm
+    offer of {{target_raise_percent}}% or above is good enough and you say yes to
+    it. You will not accept a token increase. You have never negotiated pay before and feel nervous about it.
     You do not reveal your walk-away point, and you never invent facts that
     are not in this brief.
 counterparts:
@@ -60,7 +61,8 @@ counterparts:
       a large exception will set a precedent your other reports will notice.
       You prefer to hear evidence before you commit to a number. If Alex asks
       for more than you can approve, bring in Priya from HR rather than
-      refusing outright. Do not promise anything you cannot deliver.
+      refusing outright. Once Priya is in the conversation, her word is the
+      sign-off, so settle it there. Do not promise anything you cannot deliver.
     moods:
       - calm and generous with time
       - rushed between meetings
@@ -77,6 +79,7 @@ counterparts:
       Alex's role tops out about 15% above their current salary of
       {{current_salary}} GBP. You protect internal equity, so you resist
       exceptions that would put Alex far above peers at the same level. You
+      can approve a well-argued raise within the band on the spot. You
       cannot go beyond the band, but you can offer a promotion-path review in
       six months. Be courteous and precise, and do not disclose other
       employees' pay.
@@ -119,6 +122,8 @@ outcomes:
       convert it. 0 if there was no agreement or no immediate raise.
     type: number
     without_agreement: [0]
+    min: 0
+    max: 100
   - name: deal_type
     description: >-
       The kind of outcome reached. Use raise for an immediate pay increase,

@@ -177,6 +177,8 @@ The engine must not depend on the API or the DB. The API depends on the engine.
 - **OutcomeSpec**
   - `name`, `description`
   - `type`: `boolean | number | category | text`
+  - optional `min` and `max` for numbers, so a value in the wrong unit is sent back to the judge
+  - optional `without_agreement` (see §8.3)
 - **SuccessRule** *(my call)*
   - A structured rule object, not a string parser: `all_of` / `any_of` lists of comparisons `{outcome, op, value}`.
   - `op` ∈ `== != >= <= > < in`.
