@@ -24,3 +24,5 @@ reports/
 *.db-wal
 /report.json
 dist/
+test-results/
+playwright-report/

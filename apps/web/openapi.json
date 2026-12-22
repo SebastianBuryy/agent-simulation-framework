@@ -1,0 +1,2066 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "convosim",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/templates": {
+      "get": {
+        "summary": "Get Templates",
+        "operationId": "get_templates",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Get Templates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/templates/{template_id}": {
+      "get": {
+        "summary": "Get Template",
+        "description": "Returns the template with its `{{parameter}}` placeholders still in the text.",
+        "operationId": "get_template",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scenario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/providers": {
+      "get": {
+        "summary": "Get Providers",
+        "operationId": "get_providers",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderInfo"
+                  },
+                  "type": "array",
+                  "title": "Response Get Providers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estimate": {
+      "get": {
+        "summary": "Get Estimate",
+        "operationId": "get_estimate",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          },
+          {
+            "name": "runs_per_strategy",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Runs Per Strategy"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estimate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulations": {
+      "get": {
+        "summary": "Get Simulations",
+        "operationId": "get_simulations",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SimulationSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Get Simulations"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Start Simulation",
+        "operationId": "start_simulation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSimulation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulations/{simulation_id}": {
+      "get": {
+        "summary": "Get Simulation",
+        "operationId": "get_simulation",
+        "parameters": [
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulations/{simulation_id}/runs/{run_id}": {
+      "get": {
+        "summary": "Get Run",
+        "operationId": "get_run",
+        "parameters": [
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulations/{simulation_id}/cancel": {
+      "post": {
+        "summary": "Cancel Simulation",
+        "operationId": "cancel_simulation",
+        "parameters": [
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulations/{simulation_id}/events": {
+      "get": {
+        "summary": "Get Events",
+        "operationId": "get_events",
+        "parameters": [
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A server-sent event per change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SnapshotEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunStartedEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TurnEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunFinishedEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FinishedEvent"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "snapshot": "#/components/schemas/SnapshotEvent",
+                      "run_started": "#/components/schemas/RunStartedEvent",
+                      "turn": "#/components/schemas/TurnEvent",
+                      "run_finished": "#/components/schemas/RunFinishedEvent",
+                      "finished": "#/components/schemas/FinishedEvent"
+                    }
+                  },
+                  "title": "Response 200 Get Events"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActiveRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "type": "array",
+            "title": "Turns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "strategy",
+          "turns"
+        ],
+        "title": "ActiveRun",
+        "description": "A conversation that is still going, with what has been said so far."
+      },
+      "Agreement": {
+        "properties": {
+          "terms": {
+            "type": "string",
+            "title": "Terms"
+          },
+          "proposal_turn": {
+            "type": "integer",
+            "title": "Proposal Turn"
+          },
+          "acceptance_turn": {
+            "type": "integer",
+            "title": "Acceptance Turn"
+          },
+          "acceptance_quote": {
+            "type": "string",
+            "title": "Acceptance Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "terms",
+          "proposal_turn",
+          "acceptance_turn",
+          "acceptance_quote"
+        ],
+        "title": "Agreement",
+        "description": "What the two sides agreed, with the words that accepted it."
+      },
+      "Condition": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "==",
+              "!=",
+              ">=",
+              "<=",
+              ">",
+              "<",
+              "in"
+            ],
+            "title": "Op"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "$ref": "#/components/schemas/ParamRef"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "op",
+          "value"
+        ],
+        "title": "Condition"
+      },
+      "Estimate": {
+        "properties": {
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs",
+          "seconds",
+          "cost_usd"
+        ],
+        "title": "Estimate"
+      },
+      "FinishedEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "finished",
+            "title": "Type",
+            "default": "finished"
+          },
+          "simulation": {
+            "$ref": "#/components/schemas/SimulationDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "simulation"
+        ],
+        "title": "FinishedEvent"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Limits": {
+        "properties": {
+          "max_turns": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 2.0,
+            "title": "Max Turns",
+            "default": 12
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_turns"
+        ],
+        "title": "Limits"
+      },
+      "NumericSummary": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "median": {
+            "type": "number",
+            "title": "Median"
+          },
+          "q1": {
+            "type": "number",
+            "title": "Q1"
+          },
+          "q3": {
+            "type": "number",
+            "title": "Q3"
+          },
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "median",
+          "q1",
+          "q3",
+          "min",
+          "max",
+          "values"
+        ],
+        "title": "NumericSummary"
+      },
+      "OutcomeSpec": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "boolean",
+              "number",
+              "category",
+              "text"
+            ],
+            "title": "Type"
+          },
+          "categories": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categories"
+          },
+          "without_agreement": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Without Agreement"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "type",
+          "categories",
+          "without_agreement",
+          "min",
+          "max"
+        ],
+        "title": "OutcomeSpec",
+        "description": "A fact the judge extracts from each finished conversation.\n\n`without_agreement` lists the values the outcome may take when the two sides\ndid not agree on anything. Any other value then becomes the first one listed."
+      },
+      "ParamRef": {
+        "properties": {
+          "param": {
+            "type": "string",
+            "title": "Param"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "param"
+        ],
+        "title": "ParamRef",
+        "description": "A reference to a scenario parameter, resolved when the rule is evaluated."
+      },
+      "ParamValue": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "Parameter": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "number",
+              "text",
+              "choice"
+            ],
+            "title": "Type"
+          },
+          "default": {
+            "$ref": "#/components/schemas/ParamValue"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "choices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "type",
+          "default",
+          "unit",
+          "min",
+          "max",
+          "choices"
+        ],
+        "title": "Parameter",
+        "description": "A user-tunable value that scenario text and rules may reference."
+      },
+      "PersonSummary": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "PersonSummary"
+      },
+      "Persona": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "public_profile": {
+            "type": "string",
+            "title": "Public Profile"
+          },
+          "private_brief": {
+            "type": "string",
+            "title": "Private Brief"
+          },
+          "joins_at_turn": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Joins At Turn",
+            "default": 0
+          },
+          "moods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Moods",
+            "default": []
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "role",
+          "public_profile",
+          "private_brief",
+          "joins_at_turn",
+          "moods",
+          "model"
+        ],
+        "title": "Persona"
+      },
+      "ProviderInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "local",
+              "hosted"
+            ],
+            "title": "Kind"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "max_runs_per_strategy": {
+            "type": "integer",
+            "title": "Max Runs Per Strategy"
+          },
+          "is_priced": {
+            "type": "boolean",
+            "title": "Is Priced"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "model",
+          "kind",
+          "ready",
+          "problem",
+          "max_runs_per_strategy",
+          "is_priced"
+        ],
+        "title": "ProviderInfo"
+      },
+      "Report": {
+        "properties": {
+          "scenario_title": {
+            "type": "string",
+            "title": "Scenario Title"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyReport"
+            },
+            "type": "array",
+            "title": "Strategies"
+          },
+          "comparison_note": {
+            "type": "string",
+            "title": "Comparison Note"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Results are from simulated conversations, not predictions of real outcomes."
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_title",
+          "strategies",
+          "comparison_note",
+          "usage"
+        ],
+        "title": "Report"
+      },
+      "Run": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "extraction_failed",
+              "failed",
+              "aborted"
+            ],
+            "title": "Status"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "type": "array",
+            "title": "Turns",
+            "default": []
+          },
+          "ended_naturally": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended Naturally"
+          },
+          "outcome_values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Outcome Values",
+            "default": {}
+          },
+          "success": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage",
+            "default": {
+              "calls": 0,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0
+            }
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "duration_s": {
+            "type": "number",
+            "title": "Duration S",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "strategy",
+          "seed",
+          "status",
+          "turns",
+          "ended_naturally",
+          "outcome_values",
+          "success",
+          "analysis",
+          "usage",
+          "error",
+          "duration_s"
+        ],
+        "title": "Run"
+      },
+      "RunAnalysis": {
+        "properties": {
+          "turning_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurningPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "objections": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Objections"
+          },
+          "agreement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Agreement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "turning_point",
+          "objections",
+          "agreement"
+        ],
+        "title": "RunAnalysis"
+      },
+      "RunFinishedEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "run_finished",
+            "title": "Type",
+            "default": "run_finished"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunSummary"
+          },
+          "report": {
+            "$ref": "#/components/schemas/Report"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "report"
+        ],
+        "title": "RunFinishedEvent"
+      },
+      "RunStartedEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "run_started",
+            "title": "Type",
+            "default": "run_started"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "strategy"
+        ],
+        "title": "RunStartedEvent"
+      },
+      "RunSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "extraction_failed",
+              "failed",
+              "aborted"
+            ],
+            "title": "Status"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success"
+          },
+          "ended_naturally": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended Naturally"
+          },
+          "outcome_values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Outcome Values"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "shape": {
+            "items": {
+              "$ref": "#/components/schemas/TurnMark"
+            },
+            "type": "array",
+            "title": "Shape"
+          },
+          "turning_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurningLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "strategy",
+          "status",
+          "success",
+          "ended_naturally",
+          "outcome_values",
+          "error",
+          "shape",
+          "turning_line"
+        ],
+        "title": "RunSummary"
+      },
+      "Scenario": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "situation": {
+            "type": "string",
+            "title": "Situation"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/Parameter"
+            },
+            "type": "array",
+            "title": "Parameters",
+            "default": []
+          },
+          "parameter_values": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ParamValue"
+            },
+            "type": "object",
+            "title": "Parameter Values",
+            "default": {}
+          },
+          "protagonist": {
+            "$ref": "#/components/schemas/Persona"
+          },
+          "counterparts": {
+            "items": {
+              "$ref": "#/components/schemas/Persona"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Counterparts"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/Strategy"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Strategies"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeSpec"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Outcomes"
+          },
+          "success_rule": {
+            "$ref": "#/components/schemas/SuccessRule"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits",
+            "default": {
+              "max_turns": 12
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "id",
+          "title",
+          "situation",
+          "parameters",
+          "parameter_values",
+          "protagonist",
+          "counterparts",
+          "strategies",
+          "outcomes",
+          "success_rule",
+          "limits"
+        ],
+        "title": "Scenario"
+      },
+      "SimulationDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "finished",
+              "cancelled",
+              "interrupted",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "runs_per_strategy": {
+            "type": "integer",
+            "title": "Runs Per Strategy"
+          },
+          "runs_total": {
+            "type": "integer",
+            "title": "Runs Total"
+          },
+          "runs_finished": {
+            "type": "integer",
+            "title": "Runs Finished"
+          },
+          "successes": {
+            "type": "integer",
+            "title": "Successes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "max_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cost Usd"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "report": {
+            "$ref": "#/components/schemas/Report"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "template_id",
+          "title",
+          "provider",
+          "model",
+          "status",
+          "runs_per_strategy",
+          "runs_total",
+          "runs_finished",
+          "successes",
+          "created_at",
+          "finished_at",
+          "scenario",
+          "max_cost_usd",
+          "error",
+          "runs",
+          "report"
+        ],
+        "title": "SimulationDetail"
+      },
+      "SimulationSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "finished",
+              "cancelled",
+              "interrupted",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "runs_per_strategy": {
+            "type": "integer",
+            "title": "Runs Per Strategy"
+          },
+          "runs_total": {
+            "type": "integer",
+            "title": "Runs Total"
+          },
+          "runs_finished": {
+            "type": "integer",
+            "title": "Runs Finished"
+          },
+          "successes": {
+            "type": "integer",
+            "title": "Successes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "template_id",
+          "title",
+          "provider",
+          "model",
+          "status",
+          "runs_per_strategy",
+          "runs_total",
+          "runs_finished",
+          "successes",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "SimulationSummary"
+      },
+      "SnapshotEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "snapshot",
+            "title": "Type",
+            "default": "snapshot"
+          },
+          "simulation": {
+            "$ref": "#/components/schemas/SimulationDetail"
+          },
+          "active": {
+            "items": {
+              "$ref": "#/components/schemas/ActiveRun"
+            },
+            "type": "array",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "simulation",
+          "active"
+        ],
+        "title": "SnapshotEvent"
+      },
+      "StartSimulation": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ParamValue"
+            },
+            "type": "object",
+            "title": "Parameters",
+            "default": {}
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "default": "ollama"
+          },
+          "runs_per_strategy": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Runs Per Strategy",
+            "default": 10
+          },
+          "max_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cost Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id"
+        ],
+        "title": "StartSimulation"
+      },
+      "Strategy": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "instructions"
+        ],
+        "title": "Strategy"
+      },
+      "StrategyReport": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "runs_total": {
+            "type": "integer",
+            "title": "Runs Total"
+          },
+          "runs_scored": {
+            "type": "integer",
+            "title": "Runs Scored"
+          },
+          "successes": {
+            "type": "integer",
+            "title": "Successes"
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate"
+          },
+          "interval": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Interval"
+          },
+          "numeric": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NumericSummary"
+            },
+            "type": "object",
+            "title": "Numeric"
+          },
+          "categorical": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Categorical"
+          },
+          "top_objections": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Top Objections"
+          },
+          "failure_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failure Points"
+          },
+          "status_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Status Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "runs_total",
+          "runs_scored",
+          "successes",
+          "success_rate",
+          "interval",
+          "numeric",
+          "categorical",
+          "top_objections",
+          "failure_points",
+          "status_counts"
+        ],
+        "title": "StrategyReport"
+      },
+      "SuccessRule": {
+        "properties": {
+          "all_of": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "type": "array",
+            "title": "All Of",
+            "default": []
+          },
+          "any_of": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "type": "array",
+            "title": "Any Of",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "all_of",
+          "any_of"
+        ],
+        "title": "SuccessRule"
+      },
+      "TemplateSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "situation": {
+            "type": "string",
+            "title": "Situation"
+          },
+          "protagonist": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "counterparts": {
+            "items": {
+              "$ref": "#/components/schemas/PersonSummary"
+            },
+            "type": "array",
+            "title": "Counterparts"
+          },
+          "strategies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strategies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "situation",
+          "protagonist",
+          "counterparts",
+          "strategies"
+        ],
+        "title": "TemplateSummary"
+      },
+      "Turn": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "speaker",
+          "text"
+        ],
+        "title": "Turn",
+        "description": "One utterance. System notes share the index of the next spoken turn."
+      },
+      "TurnEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "turn",
+            "title": "Type",
+            "default": "turn"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "turn": {
+            "$ref": "#/components/schemas/Turn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "turn"
+        ],
+        "title": "TurnEvent"
+      },
+      "TurnMark": {
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "length": {
+            "type": "integer",
+            "title": "Length"
+          }
+        },
+        "type": "object",
+        "required": [
+          "speaker",
+          "length"
+        ],
+        "title": "TurnMark",
+        "description": "Who spoke and for how long, enough to draw a conversation without its text."
+      },
+      "TurningLine": {
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "speaker",
+          "text",
+          "reason"
+        ],
+        "title": "TurningLine",
+        "description": "The line on which a conversation turned, and why the judge picked it."
+      },
+      "TurningPoint": {
+        "properties": {
+          "turn_index": {
+            "type": "integer",
+            "title": "Turn Index"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn_index",
+          "reason"
+        ],
+        "title": "TurningPoint"
+      },
+      "Usage": {
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "title": "Calls",
+            "default": 0
+          },
+          "input_tokens": {
+            "type": "integer",
+            "title": "Input Tokens",
+            "default": 0
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens",
+            "default": 0
+          },
+          "cost_usd": {
+            "type": "number",
+            "title": "Cost Usd",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "Usage"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
