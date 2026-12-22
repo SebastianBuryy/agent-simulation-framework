@@ -720,6 +720,17 @@
             ],
             "title": "Without Agreement"
           },
+          "percent_above": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Above"
+          },
           "min": {
             "anyOf": [
               {
@@ -751,11 +762,12 @@
           "type",
           "categories",
           "without_agreement",
+          "percent_above",
           "min",
           "max"
         ],
         "title": "OutcomeSpec",
-        "description": "A fact the judge extracts from each finished conversation.\n\n`without_agreement` lists the values the outcome may take when the two sides\ndid not agree on anything. Any other value then becomes the first one listed."
+        "description": "A fact the judge extracts from each finished conversation.\n\n`without_agreement` lists the values the outcome may take when the two sides\ndid not agree on anything. Any other value then becomes the first one listed.\n\n`percent_above` names a number parameter and makes the outcome a percentage above it.\nThe judge then reports the figure people named and code works out the percentage."
       },
       "ParamRef": {
         "properties": {

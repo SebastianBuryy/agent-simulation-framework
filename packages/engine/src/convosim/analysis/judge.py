@@ -24,7 +24,7 @@ from convosim.models import (
     TurningPoint,
     Usage,
 )
-from convosim.outcomes import OutcomeValidationError, validate_outcome_values
+from convosim.outcomes import FIGURE_KINDS, OutcomeValidationError, validate_outcome_values
 from convosim.providers.base import ChatMessage, Provider
 
 MAX_OBJECTIONS = 3
@@ -96,6 +96,17 @@ def _outcome_schema(spec: OutcomeSpec) -> dict[str, Any]:
         "type": [_JSON_TYPES[spec.type], "null"],
         "description": spec.description,
     }
+    if spec.percent_above is not None:
+        # Not nullable, because small models then answer null even when a figure was agreed.
+        schema |= {
+            "type": "object",
+            "properties": {
+                "figure": {"type": "number"},
+                "kind": {"type": "string", "enum": list(FIGURE_KINDS)},
+            },
+            "required": ["figure", "kind"],
+            "additionalProperties": False,
+        }
     if spec.type == "category":
         schema["enum"] = [*(spec.categories or []), None]
     return schema
@@ -147,7 +158,7 @@ def _parse(
 ) -> tuple[dict[str, OutcomeValue], RunAnalysis]:
     """Parses one reply. Raises `ValueError` (including JSON errors) when it is unusable."""
     reply = _Reply.model_validate_json(strip_reasoning(text).strip())
-    values = validate_outcome_values(scenario.outcomes, reply.outcomes)
+    values = validate_outcome_values(scenario.outcomes, reply.outcomes, scenario.parameter_values)
     agreement = None
     if needs_agreement(scenario):
         if "final_proposal" not in reply.model_fields_set:

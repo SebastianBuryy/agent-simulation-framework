@@ -67,6 +67,13 @@ _FINDINGS_INSTRUCTIONS = (
 )
 
 
+_FIGURE_INSTRUCTIONS = (
+    "Do not calculate anything. Copy the agreed figure as it was said, and give its kind: "
+    "new_total for the full amount after the change, increase for the amount added, or percent "
+    "for a percentage. If both an amount and a percentage were agreed, copy the amount."
+)
+
+
 def join_note(persona: Persona) -> str:
     """The system note announcing that a persona has entered the conversation."""
     return f"{persona.name} ({persona.role}) joins the conversation."
@@ -173,4 +180,6 @@ def _describe_outcome(outcome: OutcomeSpec) -> str:
     line = f"- {outcome.name} ({outcome.type}): {outcome.description}"
     if outcome.categories:
         line += f" Choose one of: {', '.join(outcome.categories)}."
+    if outcome.percent_above is not None:
+        line += f" {_FIGURE_INSTRUCTIONS}"
     return line

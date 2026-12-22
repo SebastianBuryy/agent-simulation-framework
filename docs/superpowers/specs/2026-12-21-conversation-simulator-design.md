@@ -223,6 +223,8 @@ After a run ends, a single **judge** call receives the transcript and the outcom
 
 **Agreements need evidence.** Judges tend to report an open offer as a deal. An outcome can therefore declare `without_agreement`, the values it may take when nothing was agreed. When any outcome does, the judge must also describe the final proposal, classify the reply to it and quote that reply. Code then checks the quote, the order and that the two speakers are on opposite sides. Without a valid acceptance, each such outcome falls back to its first `without_agreement` value.
 
+**Code does the arithmetic.** Small models miscalculate percentages. A number outcome can set `percent_above` to a parameter, such as the current salary. The judge then copies the agreed figure and says whether it is a percentage, a new total or an increase, and code works out the percentage. If both an amount and a percentage were agreed, the amount counts.
+
 Failure handling:
 - On validation failure: **at most 2 repair retries** (the validation error is fed back to the model).
 - If it still fails, the run is marked `extraction_failed`, excluded from the stats, and counted and shown in the report.

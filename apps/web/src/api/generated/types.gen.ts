@@ -176,6 +176,9 @@ export type ObjectionTheme = {
  *
  * `without_agreement` lists the values the outcome may take when the two sides
  * did not agree on anything. Any other value then becomes the first one listed.
+ *
+ * `percent_above` names a number parameter and makes the outcome a percentage above it.
+ * The judge then reports the figure people named and code works out the percentage.
  */
 export type OutcomeSpec = {
     /**
@@ -198,6 +201,10 @@ export type OutcomeSpec = {
      * Without Agreement
      */
     without_agreement: Array<boolean | number | string> | null;
+    /**
+     * Percent Above
+     */
+    percent_above: string | null;
     /**
      * Min
      */

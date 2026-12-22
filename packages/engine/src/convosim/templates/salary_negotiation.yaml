@@ -118,9 +118,10 @@ outcomes:
   - name: final_raise_percent
     description: >-
       The immediate raise agreed at the end, as a percentage of Alex's
-      current salary of {{current_salary}} GBP. If they agreed on a salary,
-      convert it. 0 if there was no agreement or no immediate raise.
+      current salary of {{current_salary}} GBP. Report 0 percent if
+      there was no agreement or no immediate raise.
     type: number
+    percent_above: current_salary
     without_agreement: [0]
     min: 0
     max: 100

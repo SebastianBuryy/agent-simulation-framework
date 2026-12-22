@@ -66,6 +66,9 @@ class OutcomeSpec(_Model):
 
     `without_agreement` lists the values the outcome may take when the two sides
     did not agree on anything. Any other value then becomes the first one listed.
+
+    `percent_above` names a number parameter and makes the outcome a percentage above it.
+    The judge then reports the figure people named and code works out the percentage.
     """
 
     name: str = Field(pattern=_IDENTIFIER)
@@ -73,6 +76,7 @@ class OutcomeSpec(_Model):
     type: Literal["boolean", "number", "category", "text"]
     categories: list[str] | None = None
     without_agreement: list[bool | float | str] | None = None
+    percent_above: str | None = None
     min: float | None = None
     max: float | None = None
 
@@ -90,6 +94,8 @@ class OutcomeSpec(_Model):
             raise ValueError(f"outcome '{self.name}': min and max are only valid for number type")
         if self.min is not None and self.max is not None and self.min > self.max:
             raise ValueError(f"outcome '{self.name}': min is above max")
+        if self.type != "number" and self.percent_above is not None:
+            raise ValueError(f"outcome '{self.name}': percent_above is only valid for number type")
         return self
 
     @model_validator(mode="after")
@@ -186,6 +192,18 @@ class Scenario(_Model):
         ):
             if len(set(names)) != len(names):
                 raise ValueError(f"{kind} names must be unique")
+        return self
+
+    @model_validator(mode="after")
+    def _check_percent_bases(self) -> Self:
+        positive = {p.name for p in self.parameters if p.type == "number" and (p.min or 0) > 0}
+        for outcome in self.outcomes:
+            base = outcome.percent_above
+            if base is not None and base not in positive:
+                raise ValueError(
+                    f"outcome '{outcome.name}': percent_above needs a number parameter "
+                    f"with a min above 0, but got '{base}'"
+                )
         return self
 
     @model_validator(mode="after")

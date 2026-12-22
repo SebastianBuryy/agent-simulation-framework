@@ -19,7 +19,7 @@ JUDGE_REPLY = {
     },
     "outcomes": {
         "agreement_reached": True,
-        "final_raise_percent": 14,
+        "final_raise_percent": {"figure": 79800, "kind": "new_total"},
         "deal_type": "raise",
         "relationship_tone": "positive",
     },

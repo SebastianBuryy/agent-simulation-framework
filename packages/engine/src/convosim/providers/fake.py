@@ -38,6 +38,9 @@ def _fake_value(spec: dict[str, Any], seed: int) -> Any:
     kinds = {types} if isinstance(types, str) else set(types)
     if enum := [value for value in spec.get("enum", []) if value is not None]:
         return enum[seed % len(enum)]
+    if "object" in kinds:
+        # A figure that code turns into a percentage.
+        return {"figure": 5 + seed % 16, "kind": "percent"}
     if "boolean" in kinds:
         return seed % 2 == 0
     if "number" in kinds or "integer" in kinds:
