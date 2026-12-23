@@ -1,8 +1,10 @@
 """HTTP routes for the scenarios a user makes."""
 
 from convosim.builder import DraftFailed, draft_scenario
+from convosim.models import Scenario
 from convosim.providers.base import ProviderError
 from fastapi import APIRouter, HTTPException, Request
+from pydantic import ValidationError
 
 from convosim_api import providers
 from convosim_api.lookup import find_provider, find_saved, get_store
@@ -52,7 +54,12 @@ async def get_scenario(scenario_id: str, request: Request) -> SavedScenario:
 @router.put("/{scenario_id}")
 async def save_scenario(scenario_id: str, body: SaveScenario, request: Request) -> SavedScenario:
     await find_saved(request, scenario_id)
-    await get_store(request).update_scenario(scenario_id, body.scenario)
+    try:
+        scenario = Scenario.model_validate(body.scenario)
+    except ValidationError as error:
+        problem = error.errors()[0]["msg"].removeprefix("Value error, ")
+        raise HTTPException(422, f"Not saved: {problem}.") from error
+    await get_store(request).update_scenario(scenario_id, scenario)
     return await find_saved(request, scenario_id)
 
 

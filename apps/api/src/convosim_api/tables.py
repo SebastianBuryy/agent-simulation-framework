@@ -17,6 +17,7 @@ class SimulationRow(Base):
     __tablename__ = "simulations"
 
     id: Mapped[str] = mapped_column(primary_key=True)
+    # A template's id, or "own:" and a name for a scenario the user made.
     template_id: Mapped[str]
     # Set when the scenario is one of the user's own, until they delete it.
     scenario_id: Mapped[str | None]

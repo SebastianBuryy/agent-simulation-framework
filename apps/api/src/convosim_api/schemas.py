@@ -1,7 +1,7 @@
 """Shapes the API sends and receives. The web client's types are generated from these."""
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from convosim.analysis.report import Report
 from convosim.builder import Hint
@@ -42,7 +42,9 @@ class DescribeScenario(BaseModel):
 
 
 class SaveScenario(BaseModel):
-    scenario: Scenario
+    """`scenario` is checked by the route, which can then say what is wrong in one sentence."""
+
+    scenario: dict[str, Any]
 
 
 class ScenarioSummary(BaseModel):

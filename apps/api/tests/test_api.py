@@ -271,7 +271,9 @@ async def test_edits_are_checked_and_come_back_with_hints(client: httpx.AsyncCli
     assert [hint["field"] for hint in edited["hints"]] == ["counterparts.0.private_brief"]
 
     scenario["counterparts"][0]["name"] = scenario["protagonist"]["name"]
-    assert (await client.put(path, json={"scenario": scenario})).status_code == 422
+    refused = await client.put(path, json={"scenario": scenario})
+    assert refused.status_code == 422
+    assert "names must be unique" in refused.json()["detail"]
     assert (await client.get(path)).json() == edited
 
 

@@ -111,7 +111,7 @@ async def start_simulation(body: StartSimulation, request: Request) -> Simulatio
     settings: Settings = request.app.state.settings
     row = SimulationRow(
         id=uuid.uuid4().hex[:12],
-        template_id=source.id,
+        template_id=body.template_id or f"own:{source.id}",
         scenario_id=body.scenario_id,
         title=scenario.title,
         provider=config.name,
