@@ -43,6 +43,7 @@ _DRAFT: dict[str, Any] = {
             "role": "Flatmate",
             "background": "Works shifts at a restaurant.",
             "wants": "Tom wants to keep the peace and not talk about money.",
+            "first_objection": "Tom thinks the bills were higher than they should be.",
             "limit": "Tom cannot pay everything at once, because his hours were cut.",
             "would_change_their_mind": "Being offered a way to pay in parts.",
             "main_person_tells_them": "The three bills come to 340 euro. You could pay 170 now "

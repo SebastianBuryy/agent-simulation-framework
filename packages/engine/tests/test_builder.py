@@ -8,6 +8,7 @@ import pytest
 from convosim import cli
 from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
 from convosim.builder.draft import MAX_CALLS, MAX_DESCRIPTION
+from convosim.builder.form import DraftForm
 from convosim.models import OutcomeSpec, Scenario, Usage
 from convosim.providers.fake import FakeProvider
 from convosim.scenario_io import load_scenario, scenario_from_yaml, scenario_to_yaml
@@ -20,6 +21,7 @@ def person(name: str, *, joins_later: bool = False) -> dict[str, Any]:
         "role": "Flatmate",
         "background": "Shares the flat.",
         "wants": f"{name} wants to avoid the subject",
+        "first_objection": f"{name} thinks it can wait",
         "limit": f"{name} has no money until payday.",
         "would_change_their_mind": "Paying in two parts",
         "main_person_tells_them": "I would take 170 euro now and 170 in February",
@@ -48,6 +50,7 @@ def form() -> dict[str, Any]:
             person("Mia", joins_later=True)
             | {
                 "wants": "Peace in the kitchen",
+                "first_objection": "Mia thinks it is not her business",
                 "limit": "Mia will not take sides, because both are friends",
                 "would_change_their_mind": "Seeing that the electricity could be cut off",
                 "main_person_tells_them": "Alex says, 'We got the final notice.'",
@@ -105,6 +108,17 @@ async def test_drafted_people_know_when_to_agree_and_when_to_refuse(form: dict[s
     assert "If it is missing or dodged, ask once more and then refuse." in brief
 
 
+async def test_an_objection_is_not_a_limit(form: dict[str, Any]) -> None:
+    lines = (await draft(form)).counterparts[0].private_brief.splitlines()
+    assert "Why Tom says no at first: Tom thinks it can wait." in lines
+    assert "Tom's limit: Tom has no money until payday." in lines
+
+
+async def test_the_goal_is_written_before_the_limits_that_must_allow_it() -> None:
+    fields = list(DraftForm.model_fields)
+    assert fields.index("goal") < fields.index("others")
+
+
 async def test_drafted_people_vary_around_their_usual_character(form: dict[str, Any]) -> None:
     traits = (await draft(form)).counterparts[0].traits
     assert {name: (t.low, t.high) for name, t in traits.items()} == {
@@ -143,7 +157,7 @@ async def test_the_model_is_told_what_each_field_is_for(form: dict[str, Any]) ->
     await draft_scenario("Tom owes me money", provider)
     prompt = provider.calls[0][0][0]["content"]
     assert "- situation: Two or three sentences in the third person" in prompt
-    assert "- others.limit: By name: what this person cannot" in prompt
+    assert "- others.limit: By name: what this person will not do" in prompt
 
 
 async def test_drafting_gives_up_after_a_few_calls() -> None:

@@ -55,7 +55,13 @@ class Other(_Form):
         description="By name: what this person wants for themselves. It differs from what "
         "main_person wants, or there would be nothing to discuss."
     )
-    limit: _Text = Field(description="By name: what this person cannot or will not do, and why.")
+    # Without a field for the objection, models wrote it as the limit. The limit was then a refusal
+    # of the goal itself, and nothing main_person said could change it.
+    first_objection: _Text = Field(description="By name: why this person says no at first.")
+    limit: _Text = Field(
+        description="By name: what this person will not do even once they are convinced, and why. "
+        "What the goal asks of them must stay possible."
+    )
     would_change_their_mind: _Text = Field(
         description="By name: the specific thing that would move this person. It must be something "
         "main_person can say, show or offer during this conversation, not homework for later."
@@ -90,7 +96,8 @@ class Goal(_Form):
         "'Dana agreed to a raise of 10% or more'. A reader must be able to check it."
     )
     needs_agreement: bool = Field(
-        description="True if the goal is only met when the other side says yes to something."
+        description="True if the goal is only met when the other side says yes to something. "
+        "False if main_person only has news to give."
     )
 
 
@@ -103,9 +110,10 @@ class DraftForm(_Form):
         "in the conversation already knows, so not what main_person plans to say."
     )
     main_person: MainPerson
+    # The model fills the form in order, and the others' limits have to leave room for the goal.
+    goal: Goal
     others: list[Other] = Field(min_length=1, max_length=3)
     approaches: list[Approach] = Field(min_length=2, max_length=3)
-    goal: Goal
     endings: list[_Text] = Field(
         min_length=2,
         max_length=4,
@@ -122,9 +130,9 @@ def field_guide() -> str:
     sections = {
         "": DraftForm,
         "main_person": MainPerson,
+        "goal": Goal,
         "others": Other,
         "approaches": Approach,
-        "goal": Goal,
     }
     return "\n".join(
         f"- {f'{section}.' if section else ''}{name}: {field.description}"
@@ -182,6 +190,7 @@ def _persona(other: Other, *, is_late: bool) -> Persona:
     # what they want to hear, they always found a difference and never agreed.
     brief = (
         f"What {other.name} wants: {_sentence(other.wants)}\n"
+        f"Why {other.name} says no at first: {_sentence(other.first_objection)}\n"
         f"{other.name}'s limit: {_sentence(other.limit)}\n"
         f"What would change {other.name}'s mind: {_sentence(other.would_change_their_mind)} "
         "It is enough to hear this, or something as good: "

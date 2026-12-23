@@ -109,6 +109,16 @@ Three other wordings were tried on these. Asking for the final answer, or for th
 
 Of all these, 33 are labelled cases in `packages/engine/tests/data/judge_goal_cases.json`, and `uv run pytest -m ollama` scores the judge on them.
 
+## Limits that ruled out the goal (2026-12-23)
+
+Six new descriptions met their goal in only 5 of 26 conversations. The drafted limit was often the goal itself, refused: "Robert will not agree to keep the dog inside after 10 PM". The form asked what a person cannot or will not do, and the model wrote their objection there. The objection now has its own field, and the goal is asked for before the people, so that their limits can leave room for it.
+
+New drafts of the same six met the goal in 22 of 28 conversations, and new drafts of the four older descriptions in 11 of 22, as counted by the judge. They range from 1 of 6 to 6 of 6.
+
+Still open:
+- Some limits hide a condition that your side cannot meet, such as "will not pay more without a breakdown". The client met the goal in 1 of 6 for this reason.
+- In about one conversation in five nobody voices an objection. Telling people to say it before they agree has been started but not measured.
+
 ## Decided with the owner (2026-12-23)
 
 - The editor shows people, approaches and the goal as plain text. Outcomes, moods and the length sit behind "More".
