@@ -1,0 +1,22 @@
+import { describe as group, expect, it } from 'vitest'
+import { describe, usual, versions } from './traits'
+
+const ranges = { warmth: { low: 1, high: 5 }, patience: { low: 2, high: 2 } }
+
+group('traits', () => {
+  it('names only what stands out', () => {
+    expect(describe({ warmth: 3, patience: 2, directness: 5 })).toBe('impatient, blunt')
+    expect(describe({})).toBe('')
+  })
+
+  it('takes the middle of a range as usual', () => {
+    expect(usual(ranges)).toEqual({ warmth: 3, patience: 2 })
+  })
+
+  it('shows versions that stay inside the ranges and cover them', () => {
+    const people = versions(ranges, 5)
+    expect(new Set(people.map((person) => person.warmth))).toEqual(new Set([1, 2, 3, 4, 5]))
+    expect(people.every((person) => person.patience === 2)).toBe(true)
+    expect(people.every((person) => person.openness === undefined)).toBe(true)
+  })
+})

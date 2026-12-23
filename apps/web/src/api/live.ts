@@ -48,6 +48,7 @@ export function applyEvent(
     const started = active[event.run_id] ?? {
       id: event.run_id,
       strategy: event.strategy,
+      traits: event.traits,
       turns: [],
     }
     return { simulation, active: { ...active, [event.run_id]: started } }

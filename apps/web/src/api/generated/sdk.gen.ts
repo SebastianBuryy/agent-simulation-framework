@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelSimulationData, CancelSimulationErrors, CancelSimulationResponses, GetEstimateData, GetEstimateErrors, GetEstimateResponses, GetEventsData, GetEventsErrors, GetEventsResponses, GetProvidersData, GetProvidersResponses, GetRunData, GetRunErrors, GetRunResponses, GetSimulationData, GetSimulationErrors, GetSimulationResponses, GetSimulationsData, GetSimulationsResponses, GetTemplateData, GetTemplateErrors, GetTemplateResponses, GetTemplatesData, GetTemplatesResponses, StartSimulationData, StartSimulationErrors, StartSimulationResponses } from './types.gen';
+import type { CancelSimulationData, CancelSimulationErrors, CancelSimulationResponses, CreateScenarioData, CreateScenarioErrors, CreateScenarioResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, GetEstimateData, GetEstimateErrors, GetEstimateResponses, GetEventsData, GetEventsErrors, GetEventsResponses, GetProvidersData, GetProvidersResponses, GetRunData, GetRunErrors, GetRunResponses, GetScenarioData, GetScenarioErrors, GetScenarioResponses, GetScenariosData, GetScenariosResponses, GetSimulationData, GetSimulationErrors, GetSimulationResponses, GetSimulationsData, GetSimulationsResponses, GetTemplateData, GetTemplateErrors, GetTemplateResponses, GetTemplatesData, GetTemplatesResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, StartSimulationData, StartSimulationErrors, StartSimulationResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -76,3 +76,46 @@ export const cancelSimulation = <ThrowOnError extends boolean = false>(options: 
  * Get Events
  */
 export const getEvents = <ThrowOnError extends boolean = false>(options: Options<GetEventsData, ThrowOnError>): RequestResult<GetEventsResponses, GetEventsErrors, ThrowOnError> => (options.client ?? client).get<GetEventsResponses, GetEventsErrors, ThrowOnError>({ url: '/api/simulations/{simulation_id}/events', ...options });
+
+/**
+ * Get Scenarios
+ */
+export const getScenarios = <ThrowOnError extends boolean = false>(options?: Options<GetScenariosData, ThrowOnError>): RequestResult<GetScenariosResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetScenariosResponses, unknown, ThrowOnError>({ url: '/api/scenarios', ...options });
+
+/**
+ * Create Scenario
+ *
+ * Drafts a scenario from a description and saves it.
+ */
+export const createScenario = <ThrowOnError extends boolean = false>(options: Options<CreateScenarioData, ThrowOnError>): RequestResult<CreateScenarioResponses, CreateScenarioErrors, ThrowOnError> => (options.client ?? client).post<CreateScenarioResponses, CreateScenarioErrors, ThrowOnError>({
+    url: '/api/scenarios',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Scenario
+ *
+ * Deletes the scenario. Its simulations keep their own copy and stay.
+ */
+export const deleteScenario = <ThrowOnError extends boolean = false>(options: Options<DeleteScenarioData, ThrowOnError>): RequestResult<DeleteScenarioResponses, DeleteScenarioErrors, ThrowOnError> => (options.client ?? client).delete<DeleteScenarioResponses, DeleteScenarioErrors, ThrowOnError>({ url: '/api/scenarios/{scenario_id}', ...options });
+
+/**
+ * Get Scenario
+ */
+export const getScenario = <ThrowOnError extends boolean = false>(options: Options<GetScenarioData, ThrowOnError>): RequestResult<GetScenarioResponses, GetScenarioErrors, ThrowOnError> => (options.client ?? client).get<GetScenarioResponses, GetScenarioErrors, ThrowOnError>({ url: '/api/scenarios/{scenario_id}', ...options });
+
+/**
+ * Save Scenario
+ */
+export const saveScenario = <ThrowOnError extends boolean = false>(options: Options<SaveScenarioData, ThrowOnError>): RequestResult<SaveScenarioResponses, SaveScenarioErrors, ThrowOnError> => (options.client ?? client).put<SaveScenarioResponses, SaveScenarioErrors, ThrowOnError>({
+    url: '/api/scenarios/{scenario_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

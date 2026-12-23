@@ -127,6 +127,7 @@ function Player({ run, protagonist }: { run: Run; protagonist: string }) {
               key={turnKey(turn)}
               turn={turn}
               isYou={turn.speaker === protagonist}
+              levels={run.traits[turn.speaker]}
               isMarked={isTurning}
               isNew={plays}
               text={

@@ -95,15 +95,6 @@
         "operationId": "get_estimate",
         "parameters": [
           {
-            "name": "template_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Template Id"
-            }
-          },
-          {
             "name": "provider",
             "in": "query",
             "required": true,
@@ -119,6 +110,38 @@
             "schema": {
               "type": "integer",
               "title": "Runs Per Strategy"
+            }
+          },
+          {
+            "name": "template_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario Id"
             }
           }
         ],
@@ -395,6 +418,182 @@
           }
         }
       }
+    },
+    "/api/scenarios": {
+      "get": {
+        "summary": "Get Scenarios",
+        "operationId": "get_scenarios",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Get Scenarios"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Scenario",
+        "description": "Drafts a scenario from a description and saves it.",
+        "operationId": "create_scenario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DescribeScenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScenario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/{scenario_id}": {
+      "get": {
+        "summary": "Get Scenario",
+        "operationId": "get_scenario",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScenario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Save Scenario",
+        "operationId": "save_scenario",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveScenario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScenario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Scenario",
+        "description": "Deletes the scenario. Its simulations keep their own copy and stay.",
+        "operationId": "delete_scenario",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -409,6 +608,13 @@
             "type": "string",
             "title": "Strategy"
           },
+          "traits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TraitLevels"
+            },
+            "type": "object",
+            "title": "Traits"
+          },
           "turns": {
             "items": {
               "$ref": "#/components/schemas/Turn"
@@ -421,6 +627,7 @@
         "required": [
           "id",
           "strategy",
+          "traits",
           "turns"
         ],
         "title": "ActiveRun",
@@ -507,6 +714,26 @@
         ],
         "title": "Condition"
       },
+      "DescribeScenario": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "default": "ollama"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "DescribeScenario"
+      },
       "Estimate": {
         "properties": {
           "runs": {
@@ -567,6 +794,25 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Hint": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "Hint",
+        "description": "Advice about one field, such as `counterparts.0.private_brief`."
       },
       "Limits": {
         "properties": {
@@ -930,6 +1176,22 @@
             "title": "Moods",
             "default": []
           },
+          "traits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TraitRange"
+            },
+            "propertyNames": {
+              "enum": [
+                "warmth",
+                "patience",
+                "openness",
+                "directness"
+              ]
+            },
+            "type": "object",
+            "title": "Traits",
+            "default": {}
+          },
           "model": {
             "anyOf": [
               {
@@ -951,6 +1213,7 @@
           "private_brief",
           "joins_at_turn",
           "moods",
+          "traits",
           "model"
         ],
         "title": "Persona"
@@ -1086,6 +1349,14 @@
             "title": "Moods",
             "default": {}
           },
+          "traits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TraitLevels"
+            },
+            "type": "object",
+            "title": "Traits",
+            "default": {}
+          },
           "turns": {
             "items": {
               "$ref": "#/components/schemas/Turn"
@@ -1180,6 +1451,7 @@
           "seed",
           "status",
           "moods",
+          "traits",
           "turns",
           "ended_naturally",
           "outcome_values",
@@ -1266,12 +1538,20 @@
           "strategy": {
             "type": "string",
             "title": "Strategy"
+          },
+          "traits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TraitLevels"
+            },
+            "type": "object",
+            "title": "Traits"
           }
         },
         "type": "object",
         "required": [
           "run_id",
-          "strategy"
+          "strategy",
+          "traits"
         ],
         "title": "RunStartedEvent"
       },
@@ -1323,6 +1603,13 @@
             },
             "type": "object",
             "title": "Moods"
+          },
+          "traits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TraitLevels"
+            },
+            "type": "object",
+            "title": "Traits"
           },
           "outcome_values": {
             "additionalProperties": {
@@ -1381,12 +1668,58 @@
           "success",
           "ended_naturally",
           "moods",
+          "traits",
           "outcome_values",
           "error",
           "shape",
           "turning_line"
         ],
         "title": "RunSummary"
+      },
+      "SaveScenario": {
+        "properties": {
+          "scenario": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Scenario"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario"
+        ],
+        "title": "SaveScenario",
+        "description": "`scenario` is checked by the route, which can then say what is wrong in one sentence."
+      },
+      "SavedScenario": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "hints": {
+            "items": {
+              "$ref": "#/components/schemas/Hint"
+            },
+            "type": "array",
+            "title": "Hints"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "description",
+          "scenario",
+          "hints"
+        ],
+        "title": "SavedScenario"
       },
       "Scenario": {
         "properties": {
@@ -1481,6 +1814,43 @@
         ],
         "title": "Scenario"
       },
+      "ScenarioSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "protagonist": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "counterparts": {
+            "items": {
+              "$ref": "#/components/schemas/PersonSummary"
+            },
+            "type": "array",
+            "title": "Counterparts"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "protagonist",
+          "counterparts",
+          "updated_at"
+        ],
+        "title": "ScenarioSummary",
+        "description": "One of the user's own scenarios."
+      },
       "SimulationDetail": {
         "properties": {
           "id": {
@@ -1490,6 +1860,17 @@
           "template_id": {
             "type": "string",
             "title": "Template Id"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
           },
           "title": {
             "type": "string",
@@ -1587,6 +1968,7 @@
         "required": [
           "id",
           "template_id",
+          "scenario_id",
           "title",
           "provider",
           "model",
@@ -1614,6 +1996,17 @@
           "template_id": {
             "type": "string",
             "title": "Template Id"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
           },
           "title": {
             "type": "string",
@@ -1676,6 +2069,7 @@
         "required": [
           "id",
           "template_id",
+          "scenario_id",
           "title",
           "provider",
           "model",
@@ -1718,8 +2112,26 @@
       "StartSimulation": {
         "properties": {
           "template_id": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Template Id"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
           },
           "parameters": {
             "additionalProperties": {
@@ -1754,10 +2166,8 @@
           }
         },
         "type": "object",
-        "required": [
-          "template_id"
-        ],
-        "title": "StartSimulation"
+        "title": "StartSimulation",
+        "description": "Names either a template or one of the user's own scenarios."
       },
       "Strategy": {
         "properties": {
@@ -1955,6 +2365,44 @@
           "strategies"
         ],
         "title": "TemplateSummary"
+      },
+      "TraitLevels": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "propertyNames": {
+          "enum": [
+            "warmth",
+            "patience",
+            "openness",
+            "directness"
+          ]
+        },
+        "type": "object"
+      },
+      "TraitRange": {
+        "properties": {
+          "low": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Low"
+          },
+          "high": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "TraitRange",
+        "description": "The levels a trait can take, from 1 (little of it) to 5 (a lot)."
       },
       "Turn": {
         "properties": {

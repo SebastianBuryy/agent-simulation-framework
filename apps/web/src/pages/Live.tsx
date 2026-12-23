@@ -81,7 +81,12 @@ function Conversation({ run, protagonist }: { run: ActiveRun; protagonist: strin
         className="grow space-y-5 overflow-x-hidden overflow-y-auto p-5"
       >
         {run.turns.map((turn) => (
-          <Bubble key={turnKey(turn)} turn={turn} isYou={turn.speaker === protagonist} />
+          <Bubble
+            key={turnKey(turn)}
+            turn={turn}
+            isYou={turn.speaker === protagonist}
+            levels={run.traits[turn.speaker]}
+          />
         ))}
         <Typing />
       </ol>

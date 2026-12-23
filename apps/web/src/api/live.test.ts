@@ -13,13 +13,13 @@ const state = (runs: RunSummary[] = []): LiveState => ({
 describe('applyEvent', () => {
   it('replaces everything with a snapshot', () => {
     const { simulation } = state()
-    const active = [{ id: 'a-000', strategy: 'A', turns: [turn(0)] }]
+    const active = [{ id: 'a-000', strategy: 'A', traits: {}, turns: [turn(0)] }]
     const next = applyEvent(undefined, { type: 'snapshot', simulation, active })
     expect(next?.active['a-000']?.turns).toHaveLength(1)
   })
 
   it('adds turns in order and ignores repeats', () => {
-    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A' })
+    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A', traits: {} })
     s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: turn(0) })
     s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: turn(0) })
     s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: turn(1) })
@@ -27,7 +27,7 @@ describe('applyEvent', () => {
   })
 
   it('keeps the message that follows a note with the same index', () => {
-    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A' })
+    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A', traits: {} })
     const note = { index: 6, speaker: 'system', text: 'Priya joins the conversation.' }
     s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: note })
     s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: turn(6) })
@@ -35,7 +35,7 @@ describe('applyEvent', () => {
   })
 
   it('moves a finished run out of the active ones and counts it once', () => {
-    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A' })
+    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A', traits: {} })
     s = applyEvent(s, { type: 'run_finished', run: run('a-000', true), report })
     s = applyEvent(s, { type: 'run_finished', run: run('a-000', true), report })
     expect(s?.active).toEqual({})
@@ -44,7 +44,7 @@ describe('applyEvent', () => {
   })
 
   it('does not revive a run that already finished', () => {
-    const s = applyEvent(state([run('a-000')]), { type: 'run_started', run_id: 'a-000', strategy: 'A' })
+    const s = applyEvent(state([run('a-000')]), { type: 'run_started', run_id: 'a-000', strategy: 'A', traits: {} })
     expect(s?.active).toEqual({})
   })
 })

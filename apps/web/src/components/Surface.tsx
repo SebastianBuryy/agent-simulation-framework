@@ -47,16 +47,3 @@ export function ResultBadge({ success, status }: { success: boolean | null; stat
     </span>
   )
 }
-
-export function Avatar({ name, isYou = false }: { name: string; isYou?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${
-        isYou ? 'navy' : 'bg-tint text-accent-strong'
-      }`}
-    >
-      {name.charAt(0)}
-    </span>
-  )
-}

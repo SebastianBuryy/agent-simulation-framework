@@ -19,6 +19,12 @@ export type ActiveRun = {
      */
     strategy: string;
     /**
+     * Traits
+     */
+    traits: {
+        [key: string]: TraitLevels;
+    };
+    /**
      * Turns
      */
     turns: Array<Turn>;
@@ -67,6 +73,20 @@ export type Condition = {
 };
 
 /**
+ * DescribeScenario
+ */
+export type DescribeScenario = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Provider
+     */
+    provider?: string;
+};
+
+/**
  * Estimate
  */
 export type Estimate = {
@@ -103,6 +123,22 @@ export type HttpValidationError = {
      * Detail
      */
     detail?: Array<ValidationError>;
+};
+
+/**
+ * Hint
+ *
+ * Advice about one field, such as `counterparts.0.private_brief`.
+ */
+export type Hint = {
+    /**
+     * Field
+     */
+    field: string;
+    /**
+     * Message
+     */
+    message: string;
 };
 
 /**
@@ -309,6 +345,12 @@ export type Persona = {
      */
     moods: Array<string>;
     /**
+     * Traits
+     */
+    traits: {
+        [key: string]: TraitRange;
+    };
+    /**
      * Model
      */
     model: string | null;
@@ -402,6 +444,12 @@ export type Run = {
         [key: string]: string;
     };
     /**
+     * Traits
+     */
+    traits: {
+        [key: string]: TraitLevels;
+    };
+    /**
      * Turns
      */
     turns: Array<Turn>;
@@ -471,6 +519,12 @@ export type RunStartedEvent = {
      * Strategy
      */
     strategy: string;
+    /**
+     * Traits
+     */
+    traits: {
+        [key: string]: TraitLevels;
+    };
 };
 
 /**
@@ -504,6 +558,12 @@ export type RunSummary = {
         [key: string]: string;
     };
     /**
+     * Traits
+     */
+    traits: {
+        [key: string]: TraitLevels;
+    };
+    /**
      * Outcome Values
      */
     outcome_values: {
@@ -518,6 +578,39 @@ export type RunSummary = {
      */
     shape: Array<TurnMark>;
     turning_line: TurningLine | null;
+};
+
+/**
+ * SaveScenario
+ *
+ * `scenario` is checked by the route, which can then say what is wrong in one sentence.
+ */
+export type SaveScenario = {
+    /**
+     * Scenario
+     */
+    scenario: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * SavedScenario
+ */
+export type SavedScenario = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Description
+     */
+    description: string;
+    scenario: Scenario;
+    /**
+     * Hints
+     */
+    hints: Array<Hint>;
 };
 
 /**
@@ -568,6 +661,31 @@ export type Scenario = {
 };
 
 /**
+ * ScenarioSummary
+ *
+ * One of the user's own scenarios.
+ */
+export type ScenarioSummary = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    protagonist: PersonSummary;
+    /**
+     * Counterparts
+     */
+    counterparts: Array<PersonSummary>;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
  * SimulationDetail
  */
 export type SimulationDetail = {
@@ -579,6 +697,10 @@ export type SimulationDetail = {
      * Template Id
      */
     template_id: string;
+    /**
+     * Scenario Id
+     */
+    scenario_id: string | null;
     /**
      * Title
      */
@@ -648,6 +770,10 @@ export type SimulationSummary = {
      */
     template_id: string;
     /**
+     * Scenario Id
+     */
+    scenario_id: string | null;
+    /**
      * Title
      */
     title: string;
@@ -706,12 +832,18 @@ export type SnapshotEvent = {
 
 /**
  * StartSimulation
+ *
+ * Names either a template or one of the user's own scenarios.
  */
 export type StartSimulation = {
     /**
      * Template Id
      */
-    template_id: string;
+    template_id?: string | null;
+    /**
+     * Scenario Id
+     */
+    scenario_id?: string | null;
     /**
      * Parameters
      */
@@ -849,6 +981,26 @@ export type TemplateSummary = {
      * Strategies
      */
     strategies: Array<string>;
+};
+
+export type TraitLevels = {
+    [key: string]: number;
+};
+
+/**
+ * TraitRange
+ *
+ * The levels a trait can take, from 1 (little of it) to 5 (a lot).
+ */
+export type TraitRange = {
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
 };
 
 /**
@@ -1061,10 +1213,6 @@ export type GetEstimateData = {
     path?: never;
     query: {
         /**
-         * Template Id
-         */
-        template_id: string;
-        /**
          * Provider
          */
         provider: string;
@@ -1072,6 +1220,14 @@ export type GetEstimateData = {
          * Runs Per Strategy
          */
         runs_per_strategy: number;
+        /**
+         * Template Id
+         */
+        template_id?: string | null;
+        /**
+         * Scenario Id
+         */
+        scenario_id?: string | null;
     };
     url: '/api/estimate';
 };
@@ -1272,3 +1428,136 @@ export type GetEventsResponses = {
 };
 
 export type GetEventsResponse = GetEventsResponses[keyof GetEventsResponses];
+
+export type GetScenariosData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/scenarios';
+};
+
+export type GetScenariosResponses = {
+    /**
+     * Response Get Scenarios
+     *
+     * Successful Response
+     */
+    200: Array<ScenarioSummary>;
+};
+
+export type GetScenariosResponse = GetScenariosResponses[keyof GetScenariosResponses];
+
+export type CreateScenarioData = {
+    body: DescribeScenario;
+    path?: never;
+    query?: never;
+    url: '/api/scenarios';
+};
+
+export type CreateScenarioErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateScenarioError = CreateScenarioErrors[keyof CreateScenarioErrors];
+
+export type CreateScenarioResponses = {
+    /**
+     * Successful Response
+     */
+    201: SavedScenario;
+};
+
+export type CreateScenarioResponse = CreateScenarioResponses[keyof CreateScenarioResponses];
+
+export type DeleteScenarioData = {
+    body?: never;
+    path: {
+        /**
+         * Scenario Id
+         */
+        scenario_id: string;
+    };
+    query?: never;
+    url: '/api/scenarios/{scenario_id}';
+};
+
+export type DeleteScenarioErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteScenarioError = DeleteScenarioErrors[keyof DeleteScenarioErrors];
+
+export type DeleteScenarioResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteScenarioResponse = DeleteScenarioResponses[keyof DeleteScenarioResponses];
+
+export type GetScenarioData = {
+    body?: never;
+    path: {
+        /**
+         * Scenario Id
+         */
+        scenario_id: string;
+    };
+    query?: never;
+    url: '/api/scenarios/{scenario_id}';
+};
+
+export type GetScenarioErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetScenarioError = GetScenarioErrors[keyof GetScenarioErrors];
+
+export type GetScenarioResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedScenario;
+};
+
+export type GetScenarioResponse = GetScenarioResponses[keyof GetScenarioResponses];
+
+export type SaveScenarioData = {
+    body: SaveScenario;
+    path: {
+        /**
+         * Scenario Id
+         */
+        scenario_id: string;
+    };
+    query?: never;
+    url: '/api/scenarios/{scenario_id}';
+};
+
+export type SaveScenarioErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveScenarioError = SaveScenarioErrors[keyof SaveScenarioErrors];
+
+export type SaveScenarioResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedScenario;
+};
+
+export type SaveScenarioResponse = SaveScenarioResponses[keyof SaveScenarioResponses];

@@ -1,6 +1,7 @@
 import type { RunSummary, SimulationDetail } from '../../api/generated/types.gen'
 import { Tip } from '../../components/Controls'
-import { Avatar, Card } from '../../components/Surface'
+import { Portrait } from '../../components/Portrait'
+import { Card } from '../../components/Surface'
 import { percent } from '../../lib/format'
 
 /** How often the goal was met depending on the mood the other side happened to be in. */
@@ -18,7 +19,7 @@ export function Moods({ simulation, runs }: { simulation: SimulationDetail; runs
         {people.map((person) => (
           <section key={person.name}>
             <h3 className="mb-4 flex items-center gap-3 font-medium">
-              <Avatar name={person.name} />
+              <Portrait name={person.name} />
               {person.name}
             </h3>
             <ul className="grid gap-x-10 gap-y-4 md:grid-cols-3">

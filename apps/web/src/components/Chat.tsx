@@ -1,12 +1,14 @@
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { Turn } from '../api/generated/types.gen'
-import { Avatar } from './Surface'
+import type { Levels } from '../lib/traits'
+import { Portrait } from './Portrait'
 
 /** One message, floating in from the side of whoever said it. */
 export function Bubble({
   turn,
   isYou,
+  levels,
   text,
   isMarked = false,
   isNew = true,
@@ -14,6 +16,8 @@ export function Bubble({
 }: {
   turn: Turn
   isYou: boolean
+  /** The character the speaker has in this conversation. */
+  levels?: Levels
   /** Replaces the plain text, for example to highlight part of it. */
   text?: ReactNode
   isMarked?: boolean
@@ -39,7 +43,7 @@ export function Bubble({
       transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
       className={`flex items-end gap-2.5 ${isYou ? 'flex-row-reverse' : ''}`}
     >
-      <Avatar name={turn.speaker} isYou={isYou} />
+      <Portrait name={turn.speaker} levels={levels} isYou={isYou} />
       <div className={`max-w-[min(34rem,82%)] ${isYou ? 'text-right' : ''}`}>
         <p className="mb-1 px-1 text-xs font-medium text-muted">{turn.speaker}</p>
         <p
