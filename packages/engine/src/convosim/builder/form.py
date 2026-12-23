@@ -163,25 +163,31 @@ def to_scenario(form: DraftForm) -> Scenario:
 
 
 def _own_brief(form: DraftForm) -> str:
-    lines = [
-        f"- To {other.name}: {_sentence(other.main_person_tells_them)}" for other in form.others
-    ]
+    me = form.main_person
+    goal = f"{me.name}'s goal: {_sentence(form.goal.statement)}"
+    if form.goal.needs_agreement:
+        goal += " Ask for it in plain words before the end."
     return "\n".join(
         [
-            _sentence(form.main_person.private_facts),
-            f"What {form.main_person.name} can bring up:",
-            *lines,
+            _sentence(me.private_facts),
+            f"What {me.name} can bring up:",
+            *(f"- To {o.name}: {_sentence(o.main_person_tells_them)}" for o in form.others),
+            goal,
         ]
     )
 
 
 def _persona(other: Other, *, is_late: bool) -> Persona:
+    # Each person is told the very words that main_person has for them. Left to compare these with
+    # what they want to hear, they always found a difference and never agreed.
     brief = (
         f"What {other.name} wants: {_sentence(other.wants)}\n"
         f"{other.name}'s limit: {_sentence(other.limit)}\n"
         f"What would change {other.name}'s mind: {_sentence(other.would_change_their_mind)} "
-        f"Do not reveal this. Once {other.name} has heard it, {other.name} agrees as far as the "
-        f"limit allows. If it is missing or dodged, {other.name} asks once more and then says no."
+        "It is enough to hear this, or something as good: "
+        f"{_sentence(other.main_person_tells_them)} Do not reveal this. Once it has been said, "
+        "agree as far as the limit allows. If it is missing or dodged, ask once more and then "
+        "refuse."
     )
     return Persona(
         name=other.name,

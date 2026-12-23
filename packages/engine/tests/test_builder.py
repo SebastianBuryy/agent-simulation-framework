@@ -89,14 +89,20 @@ async def test_your_side_is_given_what_would_change_each_mind(form: dict[str, An
         "What Alex can bring up:",
         "- To Tom: I would take 170 euro now and 170 in February.",
         "- To Mia: Alex says, 'We got the final notice.'",
+        "Alex's goal: Tom agreed to pay by January. Ask for it in plain words before the end.",
     ]
-    assert "170" not in scenario.counterparts[0].private_brief
+
+
+async def test_your_side_asks_only_when_the_goal_is_a_yes(form: dict[str, Any]) -> None:
+    form["goal"]["needs_agreement"] = False
+    assert "Ask for it" not in (await draft(form)).protagonist.private_brief
 
 
 async def test_drafted_people_know_when_to_agree_and_when_to_refuse(form: dict[str, Any]) -> None:
     brief = (await draft(form)).counterparts[0].private_brief
-    assert "Once Tom has heard it, Tom agrees as far as the limit allows." in brief
-    assert "If it is missing or dodged, Tom asks once more and then says no." in brief
+    assert "It is enough to hear this, or something as good: I would take 170 euro" in brief
+    assert "Once it has been said, agree as far as the limit allows." in brief
+    assert "If it is missing or dodged, ask once more and then refuse." in brief
 
 
 async def test_drafted_people_vary_around_their_usual_character(form: dict[str, Any]) -> None:
