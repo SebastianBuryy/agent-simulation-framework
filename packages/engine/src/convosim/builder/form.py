@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from convosim.models import (
     TRAITS,
     Condition,
+    Limits,
     OutcomeSpec,
     Persona,
     Scenario,
@@ -23,6 +24,8 @@ from convosim.models.traits import HIGHEST_LEVEL, LOWEST_LEVEL
 
 GOAL = "goal_met"
 _JOINS_LATER_AT = 4
+# Room to ask, object, answer and decide. With 12, drafts ran out of turns before a decision.
+_MAX_TURNS = 16
 # Small models number the approaches even when told not to.
 _NUMBERING = re.compile(r"^(approach|option|strategy)?\s*\d+\s*[:.)-]\s*", re.IGNORECASE)
 
@@ -42,6 +45,10 @@ class MainPerson(_Form):
     private_facts: _Text = Field(
         description="By name: what they want, why, and the least they would accept."
     )
+    can_offer: _Text = Field(
+        description="By name: the facts, figures and offers main_person can bring up, with "
+        "concrete numbers. They must include what would change the others' minds."
+    )
 
 
 class Other(_Form):
@@ -54,7 +61,8 @@ class Other(_Form):
     )
     limit: _Text = Field(description="By name: what this person cannot or will not do, and why.")
     would_change_their_mind: _Text = Field(
-        description="By name: the specific thing that would move this person."
+        description="By name: the specific thing that would move this person. It must be something "
+        "main_person can say, show or offer during this conversation, not homework for later."
     )
     moods: list[_Text] = Field(
         min_length=2,
@@ -135,7 +143,10 @@ def to_scenario(form: DraftForm) -> Scenario:
             name=form.main_person.name,
             role=form.main_person.role,
             public_profile=form.main_person.background,
-            private_brief=form.main_person.private_facts,
+            private_brief=(
+                f"{_sentence(form.main_person.private_facts)}\nWhat {form.main_person.name} can "
+                f"bring up: {_sentence(form.main_person.can_offer)}"
+            ),
         ),
         counterparts=[
             _persona(other, is_late=other.joins_later and not (everyone_is_late and index == 0))
@@ -146,6 +157,7 @@ def to_scenario(form: DraftForm) -> Scenario:
             for a in form.approaches
         ],
         outcomes=_outcomes(form),
+        limits=Limits(max_turns=_MAX_TURNS),
         success_rule=SuccessRule(all_of=[Condition(outcome=GOAL, op="==", value=True)]),
     )
 

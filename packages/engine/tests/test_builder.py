@@ -40,7 +40,8 @@ def form() -> dict[str, Any]:
             "name": "Alex",
             "role": "Flatmate",
             "background": "Pays on time.",
-            "private_facts": "You would accept two payments.",
+            "private_facts": "Alex would accept two payments.",
+            "can_offer": "The unpaid bills, and paying in two parts",
         },
         "others": [
             person("Tom"),

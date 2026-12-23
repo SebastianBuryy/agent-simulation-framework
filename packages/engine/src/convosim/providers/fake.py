@@ -36,6 +36,7 @@ _DRAFT: dict[str, Any] = {
         "role": "Flatmate",
         "background": "Pays the bills and is easy to live with.",
         "private_facts": "Alex would accept half now and half next month.",
+        "can_offer": "The three unpaid bills, 340 euro in total, and paying in two parts.",
     },
     "others": [
         {
