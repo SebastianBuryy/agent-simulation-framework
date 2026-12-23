@@ -1,9 +1,9 @@
 """The turn loop that plays one simulated conversation."""
 
-import random
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
+from convosim.conversation.character import describe_character, pick_moods, pick_traits
 from convosim.conversation.cleaning import clean_reply
 from convosim.conversation.prompts import (
     SYSTEM_SPEAKER,
@@ -23,12 +23,6 @@ class ConversationResult:
     turns: list[Turn]
     usage: Usage
     ended_naturally: bool
-
-
-def pick_moods(scenario: Scenario, seed: int) -> dict[str, str]:
-    """The mood each participant is in. The same seed always gives the same moods."""
-    rng = random.Random(seed)
-    return {p.name: rng.choice(p.moods) for p in scenario.participants() if p.moods}
 
 
 async def run_conversation(
@@ -64,6 +58,7 @@ class _Conversation:
         self._temperature = temperature
         self._on_turn = on_turn
         self._moods = pick_moods(scenario, seed)
+        self._traits = pick_traits(scenario, seed)
         self._active = [c for c in scenario.counterparts if c.joins_at_turn == 0]
         self._speaker_state = SpeakerState()
         self._turns: list[Turn] = []
@@ -145,6 +140,7 @@ class _Conversation:
             persona,
             strategy=self._strategy if is_protagonist else None,
             mood=self._moods.get(persona.name),
+            character=describe_character(self._traits.get(persona.name, {})),
             transcript=self._turns,
             turns_left=turns_left,
         )

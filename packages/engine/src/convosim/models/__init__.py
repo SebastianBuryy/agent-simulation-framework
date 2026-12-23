@@ -22,8 +22,10 @@ from convosim.models.scenario import (
     Strategy,
     SuccessRule,
 )
+from convosim.models.traits import TRAITS, TraitLevels, TraitName, TraitRange
 
 __all__ = [
+    "TRAITS",
     "Agreement",
     "Condition",
     "Limits",
@@ -39,6 +41,9 @@ __all__ = [
     "Scenario",
     "Strategy",
     "SuccessRule",
+    "TraitLevels",
+    "TraitName",
+    "TraitRange",
     "Turn",
     "TurningPoint",
     "Usage",

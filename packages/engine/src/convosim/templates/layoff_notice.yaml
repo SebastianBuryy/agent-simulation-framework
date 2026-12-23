@@ -60,6 +60,11 @@ counterparts:
       - cheerful and unsuspecting
       - tired after covering a late shift
       - already uneasy about rumours of cuts
+    traits:
+      warmth: {low: 2, high: 4}
+      patience: {low: 1, high: 4}
+      openness: {low: 2, high: 4}
+      directness: {low: 2, high: 5}
   - name: Maya
     role: HR Partner
     joins_at_turn: 5
@@ -69,6 +74,11 @@ counterparts:
       severance is {{severance_weeks}} weeks' pay, and a written summary goes out
       today. There is a support line and help with job applications. You cannot
       change the terms. You are kind and brief, and you let Rachel lead.
+    traits:
+      warmth: {low: 3, high: 5}
+      patience: {low: 3, high: 5}
+      openness: {low: 2, high: 4}
+      directness: {low: 2, high: 4}
 strategies:
   - name: Say it straight away
     instructions: >-

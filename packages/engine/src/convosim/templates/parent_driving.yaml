@@ -53,6 +53,11 @@ counterparts:
       - relaxed after a good lunch
       - tired and short-tempered
       - missing your late wife
+    traits:
+      warmth: {low: 2, high: 4}
+      patience: {low: 1, high: 3}
+      openness: {low: 1, high: 4}
+      directness: {low: 2, high: 5}
 strategies:
   - name: Ask before telling
     instructions: >-

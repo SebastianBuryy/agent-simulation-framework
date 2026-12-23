@@ -4,6 +4,8 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from convosim.models.traits import TraitName, TraitRange
+
 type ParamValue = float | str
 
 _IDENTIFIER = r"^[a-z][a-z0-9_]*$"
@@ -53,6 +55,7 @@ class Persona(_Model):
     private_brief: str
     joins_at_turn: int = Field(default=0, ge=0)
     moods: list[str] = []
+    traits: dict[TraitName, TraitRange] = {}
     model: str | None = None
 
 

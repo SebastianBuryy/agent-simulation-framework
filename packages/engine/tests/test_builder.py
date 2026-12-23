@@ -23,6 +23,10 @@ def person(name: str, *, joins_later: bool = False) -> dict[str, Any]:
         "limit": f"{name} has no money until payday.",
         "would_change_their_mind": "Paying in two parts",
         "moods": ["tired after work", "in a good mood"],
+        "warmth": 5,
+        "patience": 1,
+        "openness": 3,
+        "directness": 2,
         "joins_later": joins_later,
     }
 
@@ -74,6 +78,16 @@ async def test_a_form_becomes_a_scenario_that_can_be_saved(form: dict[str, Any])
     brief = scenario.counterparts[0].private_brief
     assert "avoid the subject." in brief and "payday." in brief and "two parts." in brief
     assert scenario_from_yaml(scenario_to_yaml(scenario)) == scenario
+
+
+async def test_drafted_people_vary_around_their_usual_character(form: dict[str, Any]) -> None:
+    traits = (await draft(form)).counterparts[0].traits
+    assert {name: (t.low, t.high) for name, t in traits.items()} == {
+        "warmth": (4, 5),
+        "patience": (1, 2),
+        "openness": (2, 4),
+        "directness": (1, 3),
+    }
 
 
 async def test_the_goal_decides_success(form: dict[str, Any]) -> None:
@@ -149,6 +163,9 @@ async def test_hints_name_the_weak_fields(form: dict[str, Any]) -> None:
         "strategies.1.instructions",
         "outcomes.0.name",
     ]
+    fixed = tom.model_copy(update={"moods": [], "traits": {}})
+    same = scenario.model_copy(update={"counterparts": [fixed, mia]})
+    assert [hint.field for hint in find_hints(same)] == ["counterparts.0.traits"]
     alone = scenario.model_copy(update={"strategies": [first]})
     assert [hint.field for hint in find_hints(alone)] == ["strategies"]
 

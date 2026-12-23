@@ -85,6 +85,7 @@ def build_participant_messages(
     *,
     strategy: Strategy | None,
     mood: str | None,
+    character: str = "",
     transcript: Sequence[Turn],
     turns_left: int | None = None,
 ) -> list[ChatMessage]:
@@ -92,7 +93,7 @@ def build_participant_messages(
 
     `turns_left` counts this turn. Near zero, the persona is told to bring things to a close.
     """
-    system = _system_prompt(scenario, persona, strategy, mood, transcript)
+    system = _system_prompt(scenario, persona, strategy, mood, character, transcript)
     if turns_left is not None and turns_left <= _WRAP_UP_TURNS:
         system = f"{system}\n\n{_LAST_MESSAGE if turns_left == 1 else _WRAP_UP}"
     return [
@@ -121,6 +122,7 @@ def _system_prompt(
     persona: Persona,
     strategy: Strategy | None,
     mood: str | None,
+    character: str,
     transcript: Sequence[Turn],
 ) -> str:
     sections = [
@@ -131,6 +133,8 @@ def _system_prompt(
     ]
     if mood:
         sections.append(f"Today: {mood}")
+    if character:
+        sections.append(f"Your character: {character}")
     others = _present_others(scenario, persona, transcript)
     if others:
         sections.append(

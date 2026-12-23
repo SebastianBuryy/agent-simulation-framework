@@ -28,6 +28,41 @@ _CONCERNS = ("The timing is wrong", "It costs too much", "Others would want the 
 FAKE_CONFIG = ProviderConfig(name="fake", kind="local", base_url="fake://", model="fake")
 
 
+_DRAFT: dict[str, Any] = {
+    "title": "Ask for the money back",
+    "situation": "Alex and Tom share a flat. Tom has not paid his share of the bills since autumn.",
+    "main_person": {
+        "name": "Alex",
+        "role": "Flatmate",
+        "background": "Pays the bills and is easy to live with.",
+        "private_facts": "Alex would accept half now and half next month.",
+    },
+    "others": [
+        {
+            "name": "Tom",
+            "role": "Flatmate",
+            "background": "Works shifts at a restaurant.",
+            "wants": "Tom wants to keep the peace and not talk about money.",
+            "limit": "Tom cannot pay everything at once, because his hours were cut.",
+            "would_change_their_mind": "Being offered a way to pay in parts.",
+            "moods": ["tired after a late shift", "cheerful, with friends coming over"],
+            "warmth": 4,
+            "patience": 2,
+            "openness": 3,
+            "directness": 2,
+            "joins_later": False,
+        }
+    ],
+    "approaches": [
+        {"name": "Figures first", "instructions": "Open with the amount and the unpaid months."},
+        {"name": "Ask what is wrong", "instructions": "Ask how things are before the money."},
+    ],
+    "goal": {"statement": "Tom agreed to a date for paying Alex back", "needs_agreement": True},
+    "endings": ["Date agreed", "Put off", "Argument"],
+}
+"""What the scripted provider drafts, whatever the description says."""
+
+
 def _digest(messages: Sequence[ChatMessage]) -> int:
     payload = json.dumps(list(messages), sort_keys=True).encode()
     return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")
@@ -65,6 +100,8 @@ def _fake_proposal(transcript: str) -> dict[str, Any] | None:
 
 def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str:
     properties = schema.get("properties", {})
+    if "approaches" in properties:
+        return json.dumps(_DRAFT)
     if "themes" in properties:
         return json.dumps({"themes": []})
     outcome_specs = properties.get("outcomes", {}).get("properties", {})

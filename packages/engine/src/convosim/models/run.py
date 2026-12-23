@@ -4,6 +4,8 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict
 
+from convosim.models.traits import TraitLevels
+
 OutcomeValue = bool | float | str | None
 RunStatus = Literal["completed", "extraction_failed", "failed", "aborted"]
 
@@ -61,6 +63,7 @@ class Run(BaseModel):
     seed: int
     status: RunStatus
     moods: dict[str, str] = {}
+    traits: dict[str, TraitLevels] = {}
     turns: list[Turn] = []
     ended_naturally: bool | None = None
     outcome_values: dict[str, OutcomeValue] = {}

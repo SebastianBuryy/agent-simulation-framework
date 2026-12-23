@@ -14,9 +14,10 @@ from convosim.analysis.judge import JudgeFailed, judge_run
 from convosim.analysis.report import Report, build_report
 from convosim.analysis.themes import MAX_CALLS as _GROUPING_CALLS
 from convosim.analysis.themes import ObjectionTheme, group_objections
-from convosim.conversation.loop import pick_moods, run_conversation
+from convosim.conversation.character import pick_moods, pick_traits
+from convosim.conversation.loop import run_conversation
 from convosim.conversation.prompts import SYSTEM_SPEAKER
-from convosim.models import Run, Scenario, Strategy, Turn, Usage
+from convosim.models import Run, Scenario, Strategy, TraitLevels, Turn, Usage
 from convosim.providers.base import ChatMessage, Completion, Provider, ProviderError
 from convosim.rules import evaluate_rule
 from convosim.scenario_io import is_resolved
@@ -79,6 +80,7 @@ class RunStarted(BaseModel):
     type: Literal["run_started"] = "run_started"
     run_id: str
     strategy: str
+    traits: dict[str, TraitLevels] = {}
 
 
 class TurnEvent(BaseModel):
@@ -256,14 +258,15 @@ class _Simulation:
 
     async def _execute(self, plan: _RunPlan) -> Run:
         started = time.perf_counter()
-        await self.emit(RunStarted(run_id=plan.id, strategy=plan.strategy.name))
         run = Run(
             id=plan.id,
             strategy=plan.strategy.name,
             seed=plan.seed,
             status="failed",
             moods=pick_moods(self._scenario, plan.seed),
+            traits=pick_traits(self._scenario, plan.seed),
         )
+        await self.emit(RunStarted(run_id=plan.id, strategy=plan.strategy.name, traits=run.traits))
         provider = _MeteredProvider(self._provider, self._budget)
         try:
             await self._play(plan, run, provider)

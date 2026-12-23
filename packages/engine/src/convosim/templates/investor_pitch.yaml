@@ -64,6 +64,11 @@ counterparts:
       - curious and well rested
       - impatient after a string of weak pitches
       - wary because a similar company in the portfolio just failed
+    traits:
+      warmth: {low: 2, high: 4}
+      patience: {low: 1, high: 3}
+      openness: {low: 2, high: 4}
+      directness: {low: 4, high: 5}
   - name: Elena
     role: Principal at the same fund
     joins_at_turn: 5
@@ -74,6 +79,11 @@ counterparts:
       respect an honest answer about a weakness and distrust a smooth one. You
       ask one or two sharp questions, then tell Marcus plainly whether the
       answers held up. You do not decide on the meeting. Marcus does.
+    traits:
+      warmth: {low: 3, high: 5}
+      patience: {low: 3, high: 5}
+      openness: {low: 3, high: 5}
+      directness: {low: 2, high: 4}
 strategies:
   - name: Lead with traction
     instructions: >-

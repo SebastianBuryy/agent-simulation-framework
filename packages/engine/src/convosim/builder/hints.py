@@ -32,6 +32,12 @@ def _people(scenario: Scenario) -> Iterator[Hint]:
                 message=f"Say what {person.name} wants and what holds them back. Without a "
                 "reason to resist, they will agree to almost anything.",
             )
+        if not person.moods and not any(trait.varies for trait in person.traits.values()):
+            yield Hint(
+                field=f"counterparts.{index}.traits",
+                message=f"{person.name} is the same in every conversation. Let a trait vary, to "
+                "rehearse with more than one version of them.",
+            )
     for (_, first), (index, second) in combinations(enumerate(scenario.counterparts), 2):
         if _is_same(first.private_brief, second.private_brief):
             yield Hint(

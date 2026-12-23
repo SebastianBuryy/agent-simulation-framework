@@ -9,7 +9,17 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from convosim.models import Condition, OutcomeSpec, Persona, Scenario, Strategy, SuccessRule
+from convosim.models import (
+    TRAITS,
+    Condition,
+    OutcomeSpec,
+    Persona,
+    Scenario,
+    Strategy,
+    SuccessRule,
+    TraitRange,
+)
+from convosim.models.traits import HIGHEST_LEVEL, LOWEST_LEVEL
 
 GOAL = "goal_met"
 _JOINS_LATER_AT = 4
@@ -17,6 +27,8 @@ _JOINS_LATER_AT = 4
 _NUMBERING = re.compile(r"^(approach|option|strategy)?\s*\d+\s*[:.)-]\s*", re.IGNORECASE)
 
 type _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+type _Level = Annotated[int, Field(ge=LOWEST_LEVEL, le=HIGHEST_LEVEL)]
 
 
 class _Form(BaseModel):
@@ -49,6 +61,10 @@ class Other(_Form):
         max_length=3,
         description="States they could be in on the day, such as 'rushed between meetings'.",
     )
+    warmth: _Level = Field(description="How warm they usually are, from 1 (cold) to 5 (warm).")
+    patience: _Level = Field(description="From 1 (short-tempered) to 5 (very patient).")
+    openness: _Level = Field(description="From 1 (set in their ways) to 5 (open-minded).")
+    directness: _Level = Field(description="From 1 (only hints at problems) to 5 (blunt).")
     joins_later: bool = Field(description="True only if they are brought in part-way through.")
 
 
@@ -147,6 +163,8 @@ def _persona(other: Other, *, is_late: bool) -> Persona:
         public_profile=other.background,
         private_brief=brief,
         moods=other.moods,
+        # The model gives the usual level. The range makes every run a slightly different person.
+        traits={name: TraitRange.around(getattr(other, name)) for name in TRAITS},
         joins_at_turn=_JOINS_LATER_AT if is_late else 0,
     )
 

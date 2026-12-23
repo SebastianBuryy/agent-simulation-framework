@@ -67,6 +67,11 @@ counterparts:
       - calm and generous with time
       - rushed between meetings
       - stressed about headcount freezes
+    traits:
+      warmth: {low: 3, high: 5}
+      patience: {low: 2, high: 4}
+      openness: {low: 2, high: 4}
+      directness: {low: 2, high: 4}
   - name: Priya
     role: HR Business Partner
     joins_at_turn: 6
@@ -83,6 +88,11 @@ counterparts:
       cannot go beyond the band, but you can offer a promotion-path review in
       six months. Be courteous and precise, and do not disclose other
       employees' pay.
+    traits:
+      warmth: {low: 2, high: 4}
+      patience: {low: 3, high: 5}
+      openness: {low: 2, high: 4}
+      directness: {low: 3, high: 5}
 strategies:
   - name: Market data first
     instructions: >-
