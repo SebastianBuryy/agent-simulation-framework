@@ -20,8 +20,8 @@ from convosim.templates import load_template
 JUDGE_CASES = Path(__file__).parent / "data" / "judge_cases.json"
 GOAL_CASES = JUDGE_CASES.with_name("judge_goal_cases.json")
 
-# The judge often misses a request that is simply granted. Lower this when it improves.
-MOST_MISSED_GOALS = 8
+# It misses a yes that is followed by talk of something else. Borderline cases vary between runs.
+MOST_MISSED_GOALS = 2
 
 
 @pytest.mark.ollama

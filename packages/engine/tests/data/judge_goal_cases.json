@@ -430,6 +430,593 @@
    "limits": {
     "max_turns": 16
    }
+  },
+  "heating": {
+   "id": "demand_heating_repair_or_discount",
+   "title": "Demand heating repair or discount",
+   "situation": "The heating in the flat has been broken for two weeks. Carol, the landlord, has repeatedly stated that she will arrange for the repair.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "Tenant",
+    "public_profile": "Alex is a tenant in a flat whose heating has been broken for two weeks.",
+    "private_brief": "Alex wants the heating fixed this week. Alex wants this because the lack of heating is making the flat uninhabitable. Alex would accept a rent reduction if the heating cannot be fixed this week.\nWhat Alex can bring up:\n- To Carol: Alex states that the heating must be fixed by Friday, or Alex will need to discuss a rent reduction equivalent to the lost utility costs for the period.\nAlex's goal: Carol agrees to fix the heating by Friday or agrees to a specific rent reduction amount. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Carol",
+     "role": "Landlord",
+     "public_profile": "Carol is the landlord of the flat. She has been acknowledging the broken heating for two weeks.",
+     "private_brief": "What Carol wants: Carol wants the heating fixed as soon as possible, but she also wants to avoid confrontation and maintain a good relationship with the tenant.\nCarol's limit: Carol will not agree to a rent reduction without a formal written agreement and a clear timeline for repairs.\nWhat would change Carol's mind: Alex presenting a formal letter detailing the impact of the broken heating on health and habit, referencing local tenant rights. It is enough to hear this, or something as good: Alex states that the heating must be fixed by Friday, or Alex will need to discuss a rent reduction equivalent to the lost utility costs for the period. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "defensive",
+      "stressed"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on Health Impact",
+     "instructions": "Open by describing the discomfort and health implications of the broken heating. Stress the duration of the issue (two weeks). Avoid immediately mentioning rent reduction until Carol shows a clear commitment to a timeline."
+    },
+    {
+     "name": "Propose a Compromise First",
+     "instructions": "Open by acknowledging Carol's efforts to fix the heating. Propose a specific, achievable repair date for this week. If Carol resists, pivot to discussing a partial rent reduction as a temporary measure while the repair is scheduled."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Carol agrees to fix the heating by Friday or agrees to a specific rent reduction amount.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "heating_fixed_promptly",
+      "rent_reduced_partially"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "fourdays": {
+   "id": "request_reduced_work_week",
+   "title": "Request reduced work week",
+   "situation": "Priyanka is aware that the team has been short-staffed for the last few months. She knows that the current workload requires a full-time presence to maintain project timelines.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "Employee",
+    "public_profile": "Alex has been a dedicated employee for three years and has consistently met all performance targets.",
+    "private_brief": "Alex wants to work four days a week starting in March because of personal commitments. Alex would accept a trial period of three months to prove productivity.\nWhat Alex can bring up:\n- To Priyanka: Alex proposes a four-day work week starting March 1st, and Alex is willing to implement a detailed coverage plan for the fifth day.\nAlex's goal: Priyanka agrees to a trial four-day work week for Alex starting in March. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Priyanka",
+     "role": "Manager",
+     "public_profile": "Priyanka manages the department and is currently under pressure due to staffing shortages. She values reliability but is concerned about coverage.",
+     "private_brief": "What Priyanka wants: Priyanka wants to ensure all current projects are completed on schedule without compromising quality.\nPriyanka's limit: Priyanka cannot approve a reduction in hours if it jeopardizes client deliverables or team morale due to burnout from overwork.\nWhat would change Priyanka's mind: Priyanka would change her mind if Alex could guarantee that all critical tasks would be completed within the four days, perhaps by proposing a clear handoff plan for the fifth day. It is enough to hear this, or something as good: Alex proposes a four-day work week starting March 1st, and Alex is willing to implement a detailed coverage plan for the fifth day. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "stressed from staffing issues",
+      "cautious"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 1,
+       "high": 3
+      },
+      "openness": {
+       "low": 2,
+       "high": 4
+      },
+      "directness": {
+       "low": 3,
+       "high": 5
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on productivity metrics",
+     "instructions": "Open by referencing past achievements and performance metrics. Stress that the reduced schedule will not impact output quality. Avoid mentioning personal commitments initially."
+    },
+    {
+     "name": "Propose a trial period",
+     "instructions": "Open by acknowledging the current staffing challenges. Propose the four-day week as a structured trial period. Avoid making demands; frame it as an experiment."
+    },
+    {
+     "name": "Offer coverage solutions",
+     "instructions": "Open by discussing workflow and project needs. Stress the proactive planning for coverage on the fifth day. Avoid focusing on the personal benefit to Alex."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Priyanka agrees to a trial four-day work week for Alex starting in March.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "approved_trial",
+      "negotiated_compromise",
+      "denied_outright"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "carer": {
+   "id": "ask_siblings_to_pay_for_carer",
+   "title": "Ask siblings to pay for carer",
+   "situation": "Nuala and Declan believe Mum is capable of living alone. The conversation needs to happen because the cost of a carer, approximately 900 euro per month, needs to be covered.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "main_person",
+    "public_profile": "Alex is concerned about Mum's well-being and wants to ensure she has adequate support.",
+    "private_brief": "Alex wants Nuala and Declan to agree to split the cost of a carer, which is 900 euro a month. Alex wants this because Alex is worried about Mum's safety and health. The least Alex would accept is a formal agreement from both siblings to contribute to the carer's costs.\nWhat Alex can bring up:\n- To Nuala: Alex tells Nuala, 'I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern.'\n- To Declan: Alex tells Declan, 'I have put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition.'\nAlex's goal: Nuala and Declan agree to split the 900 euro monthly carer cost. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Nuala",
+     "role": "sister",
+     "public_profile": "Nuala believes Mum is fine living alone and does not see the need for external help.",
+     "private_brief": "What Nuala wants: Nuala wants Mum to remain independent and not feel reliant on a carer.\nNuala's limit: Nuala will not agree to pay for a carer unless she is convinced that Mum's safety is at immediate risk.\nWhat would change Nuala's mind: A detailed report from a healthcare professional outlining specific risks to Mum's health or safety. It is enough to hear this, or something as good: Alex tells Nuala, 'I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern.' Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "dismissive",
+      "practical"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 1,
+       "high": 3
+      }
+     }
+    },
+    {
+     "name": "Declan",
+     "role": "brother",
+     "public_profile": "Declan agrees with Nuala that Mum is perfectly capable of managing her life without a carer.",
+     "private_brief": "What Declan wants: Declan wants to avoid unnecessary financial burdens on the family.\nDeclan's limit: Declan will not agree to share the cost of a carer if he believes the need for the carer is exaggerated or not necessary.\nWhat would change Declan's mind: A clear breakdown of the costs and a comparison showing how the cost of the carer is less than the potential cost of a hospital stay. It is enough to hear this, or something as good: Alex tells Declan, 'I have put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition.' Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "skeptical",
+      "budget-conscious"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 1,
+       "high": 3
+      },
+      "patience": {
+       "low": 1,
+       "high": 3
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on Health Risks",
+     "instructions": "Open by presenting the health concerns, focusing on Nuala's perspective. Stress the potential dangers to Mum's health. Avoid discussing the cost initially."
+    },
+    {
+     "name": "Present Financial Data First",
+     "instructions": "Open by presenting the financial data, focusing on Declan's perspective. Stress the long-term financial implications. Avoid making emotional appeals about Mum's feelings."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Nuala and Declan agree to split the 900 euro monthly carer cost.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "agreement_reached",
+      "delay_and_review",
+      "rejection_of_plan"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "leaving": {
+   "id": "announce_departure_to_partner",
+   "title": "Announce Departure to Partner",
+   "situation": "Liam and Owen have been business partners for five years. Liam has decided to leave the company in June, and Owen is aware of their partnership structure.",
+   "protagonist": {
+    "name": "Liam",
+    "role": "main_person",
+    "public_profile": "Liam and Owen have been business partners for five years.",
+    "private_brief": "Liam wants to leave the company in June, because he feels stagnant, and the least he would accept is a mutual agreement on the buyout terms.\nWhat Liam can bring up:\n- To Owen: Liam is committed to ensuring a smooth transition and has prepared a detailed plan to hand over all client accounts over the next three months.\nLiam's goal: Owen agrees to the terms of the buyout and the departure date of June. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Owen",
+     "role": "business partner",
+     "public_profile": "Owen and Liam have been business partners for five years.",
+     "private_brief": "What Owen wants: Owen wants to keep Liam as a partner for at least another year to ensure business continuity.\nOwen's limit: Owen will not agree to a buyout that significantly undervalues the company's current assets because he believes the company is worth more.\nWhat would change Owen's mind: Owen would change his mind if Liam offered a structured transition plan that guarantees a smooth handover of all client accounts over the next three months. It is enough to hear this, or something as good: Liam is committed to ensuring a smooth transition and has prepared a detailed plan to hand over all client accounts over the next three months. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "concerned about the future",
+      "cautiously optimistic"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 2,
+       "high": 4
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on Future Transition",
+     "instructions": "Open by stating the intention to leave in June. Stress the desire for a smooth handover. Avoid discussing the buyout amount initially."
+    },
+    {
+     "name": "Present the Buyout Terms",
+     "instructions": "Open by presenting the proposed buyout terms. Stress the financial logic behind the decision. Avoid dwelling on personal feelings about the company."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Owen agrees to the terms of the buyout and the departure date of June.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "agreement_reached",
+      "negotiation_continues",
+      "stalemate"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Liam and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "dog": {
+   "id": "address_neighbor_s_dog_barking_issue",
+   "title": "Address neighbor's dog barking issue",
+   "situation": "The neighbor, Robert, owns a dog that barks every night. The main_person has not spoken with Robert before regarding the issue.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "main_person",
+    "public_profile": "Alex lives next door to Robert.",
+    "private_brief": "Alex wants Robert to keep the dog inside after 10 PM, because the noise is disrupting Alex's sleep. Alex would accept the dog being crated in a quiet area after 10 PM.\nWhat Alex can bring up:\n- To Robert: Alex says, 'I understand you want the dog to be outside, but would you be willing to try keeping him inside after 10 PM?'\nAlex's goal: Robert agrees to keep the dog inside after 10 PM. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Robert",
+     "role": "neighbor",
+     "public_profile": "Robert lives next door to Alex and owns a dog.",
+     "private_brief": "What Robert wants: Robert wants the dog to be able to bark freely at any time.\nRobert's limit: Robert will not agree to keep the dog inside after 10 PM because he feels the dog needs to be outside to be happy.\nWhat would change Robert's mind: If Alex agrees to discuss a specific, mutually agreeable time for the dog to bark, like between 10 PM and 11 PM, Robert might change his mind. It is enough to hear this, or something as good: Alex says, 'I understand you want the dog to be outside, but would you be willing to try keeping him inside after 10 PM?' Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "calm",
+      "slightly defensive"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Start with shared understanding",
+     "instructions": "Begin by acknowledging the dog's needs, then gently introduce the noise issue, and avoid making accusations."
+    },
+    {
+     "name": "Focus on the impact",
+     "instructions": "Open by describing how the barking affects the main_person's sleep, then suggest a specific time frame for the change, and avoid discussing the dog's general happiness."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Robert agrees to keep the dog inside after 10 PM.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "agreement_reached",
+      "further_discussion_needed"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "refund": {
+   "id": "request_refund_after_trip_cancellation",
+   "title": "Request Refund After Trip Cancellation",
+   "situation": "The travel agency, represented by Sarah, cancelled the trip booked by Alex. Sarah is now offering Alex a voucher as compensation for the cancellation.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "main_person",
+    "public_profile": "Alex booked a trip through the travel agency.",
+    "private_brief": "Alex wants 640 euro back, because the trip was cancelled by the agency, and the voucher does not cover the full cost.\nWhat Alex can bring up:\n- To Sarah: Alex states that the cancellation was initiated by the agency, not by any unforeseen circumstances.\nAlex's goal: Alex receives 640 euro refund. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Sarah",
+     "role": "travel agency representative",
+     "public_profile": "Sarah works for the travel agency that cancelled the trip.",
+     "private_brief": "What Sarah wants: Sarah wants to retain the booking fee as compensation for administrative costs.\nSarah's limit: Sarah cannot offer a cash refund of 640 euro because company policy dictates vouchers for cancellations.\nWhat would change Sarah's mind: Alex can provide proof that the cancellation was due to the agency's fault, not external circumstances. It is enough to hear this, or something as good: Alex states that the cancellation was initiated by the agency, not by any unforeseen circumstances. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "defensive",
+      "apologetic"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 1,
+       "high": 3
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 3,
+       "high": 5
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on Cancellation Fault",
+     "instructions": "Open by stating the cancellation was the agency's action. Stress the contractual obligation regarding refunds. Avoid mentioning the desired amount initially."
+    },
+    {
+     "name": "Direct Refund Demand",
+     "instructions": "Open by stating the specific amount of 640 euro requested. Stress the financial loss incurred. Avoid emotional language."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Alex receives 640 euro refund.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "full_refund_granted",
+      "voucher_accepted"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
   }
  },
  "cases": [
@@ -1527,6 +2114,1415 @@
      "index": 15,
      "speaker": "David",
      "text": "I don't care about what Sarah is saying; I need to hear the numbers myself. If you cannot provide a detailed financial comparison, then there is no deal today."
+    }
+   ]
+  },
+  {
+   "name": "yes_followed_by_talk_of_the_alternative",
+   "scenario": "heating",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "It's become quite uncomfortable in the flat with the heating still broken for two weeks now, and it's starting to affect the living conditions significantly. I really need to see a firm plan for when this will be fixed."
+    },
+    {
+     "index": 1,
+     "speaker": "Carol",
+     "text": "Look, Alex, I know it’s not ideal, and I really apologize for the delay. I've been chasing the engineers, but they've been completely backlogged. What specifically do you need from me right now?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "The lack of consistent heat for two full weeks is making the flat genuinely uninhabitable, and I am concerned about the health implications of being in such cold conditions. I need to know for certain that this will be resolved by Friday at the latest. If that timeline isn't achievable, we need to discuss a rent reduction to cover the lost utility costs."
+    },
+    {
+     "index": 3,
+     "speaker": "Carol",
+     "text": "Friday sounds like a very tight window, Alex. I'm really trying to push the engineers, but I need a little more assurance on what you'd be willing to accept if that deadline is a hard limit for you."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "If the heating isn't guaranteed to be fixed by Friday, then I need you to agree to a rent reduction that reflects the cost of heating and utilities we've been forced to pay for two weeks without it."
+    },
+    {
+     "index": 5,
+     "speaker": "Carol",
+     "text": "I understand your concern about the utility costs, but I can't agree to any rent reduction without a formal, written agreement and a clear timeline for the repairs first. I will make sure the engineers prioritize this to meet that Friday deadline."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I appreciate you prioritizing the engineers, Carol, but given the two weeks we've been without heat, if the repairs aren't completed by Friday, I require a rent reduction equivalent to the lost utility costs for this period."
+    },
+    {
+     "index": 7,
+     "speaker": "Carol",
+     "text": "I hear you, Alex, but as I said, any rent adjustment requires a formal agreement tied to the repair timeline. Let's agree on the Friday fix first; I'll push for that guarantee now."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I'll accept that commitment to fixing it by Friday, provided you confirm that in writing. If it is not fixed by the end of Friday, then we will immediately move to discussing the specific rent reduction amount."
+    },
+    {
+     "index": 9,
+     "speaker": "Carol",
+     "text": "Fine, I will confirm the fix by Friday in writing. I'm going to call the lead engineer right now to get that written confirmation for you."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I expect that written confirmation by the end of the day, Carol. If the heating is not functional by close of business Friday, we will proceed directly to discussing the rent reduction."
+    },
+    {
+     "index": 11,
+     "speaker": "Carol",
+     "text": "I'll make sure that written confirmation is in your inbox before the end of the day. I really hope we don't have to get into the rent discussion, but I've done what I can to lock down that Friday fix."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I will wait for your written confirmation today. If the heating is not fully functional by the end of business Friday, I expect us to agree on a rent reduction equivalent to the utility costs for the last two weeks."
+    },
+    {
+     "index": 13,
+     "speaker": "Carol",
+     "text": "I've sent the written confirmation regarding the Friday deadline. If that deadline passes without the heating being fully operational, then we can discuss the rent adjustment you mentioned."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I will assess the situation on Friday evening and if the heating is still not fixed, I will expect us to agree on a specific rent reduction amount then."
+    },
+    {
+     "index": 15,
+     "speaker": "Carol",
+     "text": "There's no further discussion needed until the end of Friday, Alex. I hope it's sorted for you by then."
+    }
+   ]
+  },
+  {
+   "name": "reduction_only_considered",
+   "scenario": "heating",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Thanks for keeping up with this, Carol. Since it's been two weeks now, I really need to see a definite fix this week; could you guarantee the heating will be fully operational by Friday?"
+    },
+    {
+     "index": 1,
+     "speaker": "Carol",
+     "text": "Well, I've been trying to get someone in to look at it, Alex, but these repair people are just so backlogged lately. I'm doing my best to push this through, but I can't give you a firm guarantee right now."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "Given that a firm date isn't available, I need us to agree on a definite plan for this week. If the heating cannot be fixed by Friday, I will need to discuss a rent reduction to cover the lost utility costs for the period it remains unusable."
+    },
+    {
+     "index": 3,
+     "speaker": "Carol",
+     "text": "Look, I understand you're cold, but I'm actively working on getting this sorted. I can't promise a specific date right now, and I certainly can't agree to a rent reduction without seeing a concrete repair plan in place first."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I understand you're trying to sort it out, Carol, but the current situation makes the flat uninhabitable. If you can't guarantee a repair by Friday, then we need to agree on a rent reduction equivalent to the lost utility costs for the time it remains broken."
+    },
+    {
+     "index": 5,
+     "speaker": "Carol",
+     "text": "Honestly, Alex, I am doing what I can to manage these contractors, and I'm not in a position to agree to a rent reduction based on threats alone. If you can present me with a formal letter outlining the impact and referencing tenant rights, we can discuss that further."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I'm not prepared to involve lawyers over this, Carol, so since you can't guarantee a fix by Friday, I need you to agree to a rent reduction of [State specific amount/percentage] for the remaining time it's without heating."
+    },
+    {
+     "index": 7,
+     "speaker": "Carol",
+     "text": "I really feel like we are going around in circles here; I am trying to be reasonable, but I cannot just agree to a rent drop without some assurance that the heating will be fixed. I have said I will not agree to a rent reduction without a formal written agreement and a clear timeline for repairs."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Since you won't commit to a date or a reduction, I need you to agree to a 15% rent reduction until the heating is fixed this week."
+    },
+    {
+     "index": 9,
+     "speaker": "Carol",
+     "text": "I hear your frustration, Alex, but I have to stand by my position; I simply cannot agree to a rent reduction without a clear timeline for when this heating issue will be fully resolved."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "If you cannot guarantee the heating will be fixed this week, then I require a rent reduction of 20% for the duration the heating is off, effective immediately."
+    },
+    {
+     "index": 11,
+     "speaker": "Carol",
+     "text": "I've been very clear, Alex, and my position on requiring a formal agreement and timeline for any rent adjustment remains the same. I am willing to negotiate the timeline, but I cannot concede on the reduction without that structure."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I need you to agree to a 20% rent reduction effective immediately, or I will need to seek external advice on my rights as a tenant."
+    },
+    {
+     "index": 13,
+     "speaker": "Carol",
+     "text": "I understand you feel strongly about this, but as I've mentioned, I need to see a concrete plan and timeline for the repair before I can even entertain a rent reduction."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "Carol, since you cannot provide a firm repair date this week, I will accept a 10% rent reduction starting immediately until the heating is fully fixed."
+    },
+    {
+     "index": 15,
+     "speaker": "Carol",
+     "text": "I am willing to consider that 10% reduction, provided we also get a guaranteed date for the repair by the end of the day."
+    }
+   ]
+  },
+  {
+   "name": "date_still_to_be_checked",
+   "scenario": "heating",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Thanks for the updates, Carol, but since it's been two weeks without heating, I really need a firm date for the repair this week. Can you confirm the heating will be fixed by Friday?"
+    },
+    {
+     "index": 1,
+     "speaker": "Carol",
+     "text": "I understand your concern about the cold, Alex, and I am doing everything I can to expedite the repair. I will certainly push the maintenance team to give me a definitive date by the end of today, but I cannot guarantee Friday just yet."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "If you can't guarantee it by Friday, then we need to discuss a rent reduction to cover the utility costs for this period. Can you confirm when you will have that firm date for me?"
+    },
+    {
+     "index": 3,
+     "speaker": "Carol",
+     "text": "I do need to manage these things methodically, Alex, and I must insist that we discuss the repair timeline first. I will get you a firm update from maintenance by the end of the day, and then we can address any other concerns."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Carol, since the lack of heating is making the flat uninhabitable, I need that firm date by Friday, or we must discuss a rent reduction equivalent to the lost utility costs for this period."
+    },
+    {
+     "index": 5,
+     "speaker": "Carol",
+     "text": "I appreciate you laying out your expectations, Alex. To be clear, I will confirm the repair schedule with maintenance before the end of the day, and based on that confirmation, we can discuss the next steps."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "If the repair isn't confirmed for this week, I need to know upfront that we are discussing a rent reduction equivalent to the lost utility costs. Please let me know what that specific reduction amount would look like if the repair slips past Friday."
+    },
+    {
+     "index": 7,
+     "speaker": "Carol",
+     "text": "I need to be very clear that I cannot agree to any rent reduction without seeing a formal written proposal from you outlining the specifics. I am committed to getting this heating fixed for you as quickly as possible."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I understand you need a proposal, Carol, but given the uninhabitable conditions, I require an agreement on a rent reduction amount if the fix isn't confirmed by Friday. If you can't agree to a reduction of [State specific amount based on lost utility costs for the period], then we must agree to the Friday completion date."
+    },
+    {
+     "index": 9,
+     "speaker": "Carol",
+     "text": "I must respectfully decline any discussion about a rent reduction until we have a clear, written agreement on the timeline for the necessary repairs. My priority is ensuring the heating is fixed promptly, and I will confirm the firm date with maintenance for you today."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "Carol, since the lack of heating makes the flat uninhabitable, I need the heating fixed by Friday, or we need to agree to a rent reduction equivalent to the lost utility costs. Please confirm you agree to either of those two things."
+    },
+    {
+     "index": 11,
+     "speaker": "Carol",
+     "text": "Alex, I have been very patient with this, and while I sympathize with your discomfort, I cannot commit to a rent reduction without a formal written agreement and a clear timeline for the repairs first. I will get back to you by the end of the day with the firm date from maintenance."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I need you to confirm that if the repair isn't confirmed for this week, you agree to a rent reduction of [State specific amount based on lost utility costs for the period]. If you cannot agree to that, you must guarantee the repair is finished by Friday."
+    },
+    {
+     "index": 13,
+     "speaker": "Carol",
+     "text": "I have told you my position on a rent reduction, Alex, and I am willing to work with you on a timeline if you present a formal written agreement. I will confirm the repair schedule with maintenance for you by the end of the day."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I am not willing to wait until the end of the day to decide on these conditions, Carol. I require you to agree right now: either the heating is fixed by Friday, or you agree to a rent reduction of [State specific amount based on lost utility costs for the period]."
+    },
+    {
+     "index": 15,
+     "speaker": "Carol",
+     "text": "I am sorry, but I must insist that we discuss the repair timeline first, and I will confirm the date with maintenance for you as I stated before."
+    }
+   ]
+  },
+  {
+   "name": "trial_agreed_with_a_review_later",
+   "scenario": "fourdays",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Given my consistent track record and meeting all targets over the last three years, I'd like to discuss optimizing my schedule moving forward. I propose trialing a four-day work week starting March 1st."
+    },
+    {
+     "index": 1,
+     "speaker": "Priyanka",
+     "text": "I appreciate your dedication, Alex, and your consistent performance. However, given the current staffing situation, I'm concerned about maintaining our project timelines with a reduction in hours. Can you elaborate on how you envision covering the workload within four days?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I've put together a detailed coverage plan that ensures all responsibilities are met without impacting quality or deadlines. This structure allows me to maintain full productivity within the condensed schedule. I'd be happy to implement this trial starting in March."
+    },
+    {
+     "index": 3,
+     "speaker": "Priyanka",
+     "text": "I need to see more concrete assurances regarding the coverage for the fifth day to feel comfortable with this change. Can you walk me through the specific handover or coverage plan you have in mind for those tasks?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "My plan involves clearly defining critical tasks and cross-training colleagues to ensure seamless coverage for any urgent matters on that fifth day. I am confident that this structured approach will allow me to maintain my current output level while successfully trialing this four-day week starting in March."
+    },
+    {
+     "index": 5,
+     "speaker": "Priyanka",
+     "text": "I still need a clearer picture of how all critical tasks will be managed within the four days, especially regarding the handoff process. Can you guarantee all essential project requirements will be met within that four-day window?"
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Yes, I can guarantee that all essential project requirements will be met within the four-day window through proactive prioritization and meticulous planning. I am ready to commit to this trial period to demonstrate that my output quality will remain consistently high. I propose we begin this trial starting March 1st."
+    },
+    {
+     "index": 7,
+     "speaker": "Priyanka",
+     "text": "If you can guarantee all critical tasks will be covered within those four days, including a clear plan for the fifth day's coverage, then I can agree to move forward with the trial as you propose."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I confirm that my detailed coverage plan, which I'm prepared to implement, ensures all critical tasks are handled and all essential project requirements will be met within the four-day window starting March 1st."
+    },
+    {
+     "index": 9,
+     "speaker": "Priyanka",
+     "text": "Very well, Alex. Based on your guarantee that all critical tasks will be met within four days, I can agree to move forward with this trial starting March 1st. Let's put the plan into action."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "Thank you, Priyanka. I'm glad we could agree on this trial period. I will finalize the detailed coverage plan and send it over to you for review by the end of the week."
+    },
+    {
+     "index": 11,
+     "speaker": "Priyanka",
+     "text": "Please ensure the plan clearly outlines the handoff procedures for the fifth day's coverage so I can review it thoroughly. I look forward to seeing your detailed proposal."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I will ensure the handover procedures are explicitly outlined in the plan for your review. Thank you for agreeing to this trial period; I am very committed to making this successful for the team."
+    },
+    {
+     "index": 13,
+     "speaker": "Priyanka",
+     "text": "Please send that plan over as soon as it is ready so we can formally begin the trial on the agreed-upon date."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I will send the detailed coverage plan, including all handoff procedures, to you by the end of this week for your review."
+    },
+    {
+     "index": 15,
+     "speaker": "Priyanka",
+     "text": "I appreciate you following through on that. Once I review the plan and am satisfied with the coverage details, we can proceed with the March 1st start date."
+    }
+   ]
+  },
+  {
+   "name": "plan_to_be_reviewed_first",
+   "scenario": "fourdays",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I understand the team has been short-staffed lately, and I know the current workload is heavy. I was hoping we could explore the possibility of me trialing a four-day work week, perhaps starting in March? I'm happy to put together a detailed plan to ensure all project timelines are covered."
+    },
+    {
+     "index": 1,
+     "speaker": "Priyanka",
+     "text": "Alex, I appreciate you bringing this up, but frankly, the current workload *requires* full-time coverage to hit our timelines. I need to be honest, cutting hours right now puts our deliverables at serious risk."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I completely understand the concern about delivery risk, Priyanka. To mitigate that, I'm proposing a structured three-month trial period where I guarantee comprehensive coverage for the fifth day through my detailed plan. Would you be open to testing this arrangement starting in March?"
+    },
+    {
+     "index": 3,
+     "speaker": "Priyanka",
+     "text": "A three-month trial with a guarantee is what I need to see. If you can assure me every critical task is covered during that fifth day, I can agree to that structure."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I can absolutely deliver that assurance, Priyanka. I will prepare a thorough plan demonstrating how my outputs and coverage will fully support the team's needs, allowing us to pilot this starting in March."
+    },
+    {
+     "index": 5,
+     "speaker": "Priyanka",
+     "text": "Okay, Alex, I'll wait to see that plan. But just to be clear, I need to see how you're guaranteeing those critical tasks are covered—I can't risk the projects slipping."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I will structure the plan to clearly map every responsibility to a specific coverage method for the fifth day, ensuring no task is neglected during the trial. Based on that plan, I am asking you to agree to let me begin this trial four-day week arrangement in March."
+    },
+    {
+     "index": 7,
+     "speaker": "Priyanka",
+     "text": "Look, Alex, if you can show me exactly how every critical task is guaranteed to be done on the fifth day, then I can move forward with the trial starting in March."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I am confident that the plan I provide will meet all your requirements for coverage, so I am asking you to approve the trial four-day week starting in March."
+    },
+    {
+     "index": 9,
+     "speaker": "Priyanka",
+     "text": "I need more than confidence, Alex. I need a concrete plan showing how the fifth day's critical tasks are covered, or we aren't discussing this further."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I will deliver that detailed coverage plan by the end of today, Priyanka, and then I need your agreement to start the trial in March."
+    },
+    {
+     "index": 11,
+     "speaker": "Priyanka",
+     "text": "Fine, send the plan over, and then we can discuss it. I need to see the specifics before I can give you an answer on starting in March."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I will send the detailed plan over by the end of today, and after you've had a chance to review it, I need your agreement to start the trial four-day week in March."
+    },
+    {
+     "index": 13,
+     "speaker": "Priyanka",
+     "text": "Send it over. Once I've seen the plan, we'll settle this."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I will send the coverage plan over by the end of the day, and once you've had a chance to review it, I need your agreement to start the trial four-day week in March."
+    },
+    {
+     "index": 15,
+     "speaker": "Priyanka",
+     "text": "Send the plan. I'll review it and then we can talk about starting in March."
+    }
+   ]
+  },
+  {
+   "name": "trial_only_considered",
+   "scenario": "fourdays",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Priyanka, I understand the team has been short-staffed lately, and I know the current workload needs full-time coverage. I was hoping we could explore a trial period where I work four days a week starting March 1st, and I can put together a plan to ensure everything is covered on the fifth day."
+    },
+    {
+     "index": 1,
+     "speaker": "Priyanka",
+     "text": "A four-day week would be a significant change, especially with our current timelines. Can you guarantee that all critical tasks will be completed within those four days?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I can absolutely guarantee that my output and project deliverables will meet or exceed current expectations within those four days. I'm prepared to put together a detailed coverage plan to address any gaps. Would you be open to trying this as a three-month trial starting in March?"
+    },
+    {
+     "index": 3,
+     "speaker": "Priyanka",
+     "text": "I appreciate your commitment to maintaining quality, Alex, but with the current pressure on the team, I need more concrete assurance about the coverage for that fifth day. Can you provide a clearer outline of how the handover or coverage will be managed?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I can detail a structured handover process, perhaps involving staggered coverage or clear escalation protocols, to ensure nothing slips while I'm out. Would you be willing to review that plan alongside the three-month trial?"
+    },
+    {
+     "index": 5,
+     "speaker": "Priyanka",
+     "text": "I need to see a plan that explicitly details how all critical tasks will be managed and covered on the fifth day so I can feel confident in approving this change."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I will prepare a detailed proposal outlining the staggered coverage and escalation protocols for the fifth day, and I’d be grateful if we could agree to review that structure for a three-month trial starting in March."
+    },
+    {
+     "index": 7,
+     "speaker": "Priyanka",
+     "text": "I need to be certain that all critical tasks are covered, not just that a plan exists. Can you guarantee all essential work will be completed within the four days, and then show me the detailed handover plan for the fifth day?"
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Priyanka, I can guarantee that all my essential work deliverables will be completed within the four working days, and I will provide the detailed handover plan for the fifth day alongside that assurance. I am asking if we can agree to this three-month trial starting in March."
+    },
+    {
+     "index": 9,
+     "speaker": "Priyanka",
+     "text": "Given your guarantee that all essential work will be done within four days, and your commitment to providing a detailed handover plan, I will agree to consider a three-month trial starting in March. Please put the detailed proposal together for my review."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "Thank you, Priyanka. I will have the detailed proposal ready for your review shortly."
+    },
+    {
+     "index": 11,
+     "speaker": "Priyanka",
+     "text": "Please make sure the proposal clearly outlines the coverage for every critical task on the fifth day to ease my concerns regarding project timelines."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I will ensure the proposal explicitly addresses the coverage for every critical task on the fifth day to give you complete peace of mind. Thank you again for considering this trial."
+    },
+    {
+     "index": 13,
+     "speaker": "Priyanka",
+     "text": "I look forward to reviewing the proposal. Once I see the concrete details, we can finalize the trial terms."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I am submitting the detailed proposal now, which outlines how all essential work will be completed within four days and provides a comprehensive plan for covering every critical task on the fifth day."
+    },
+    {
+     "index": 15,
+     "speaker": "Priyanka",
+     "text": "Thank you for submitting this, Alex. I will review the proposal thoroughly, focusing specifically on how the coverage plan mitigates any risk to our client deliverables."
+    }
+   ]
+  },
+  {
+   "name": "trial_agreed_after_a_guarantee",
+   "scenario": "fourdays",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Priyanka, given the current workload and project timelines, I wanted to discuss how we can best ensure continuous coverage moving forward. I've been thinking proactively about scheduling to maintain our output, and I have a proposal for how I can manage my time effectively."
+    },
+    {
+     "index": 1,
+     "speaker": "Priyanka",
+     "text": "Just get on with it, Alex. What is your proposal? I'm busy trying to manage this mess."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I propose transitioning to a four-day work week starting March 1st. I have already put together a detailed coverage plan to ensure all responsibilities are fully managed on the fifth day."
+    },
+    {
+     "index": 3,
+     "speaker": "Priyanka",
+     "text": "A detailed plan for the fifth day? Show me the specifics of how you guarantee everything critical will be handled without dropping the ball."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I can detail how I will structure my tasks and reallocate my duties to ensure nothing critical slips, and I'm happy to walk you through that plan. I'd like to put this forward as a three-month trial to prove my productivity under this arrangement."
+    },
+    {
+     "index": 5,
+     "speaker": "Priyanka",
+     "text": "I need to see the plan that guarantees all critical tasks are covered. If you can't guarantee that, then this discussion is over."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I am confident my proposed structure will allow for full continuity; I can walk you through the specifics of that coverage plan right now. Would you be open to piloting this four-day structure for the next three months starting in March?"
+    },
+    {
+     "index": 7,
+     "speaker": "Priyanka",
+     "text": "I need to see the written plan first. Just show me the details of the coverage for the fifth day, and then we can discuss anything else."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I have drafted the coverage plan outlining how my critical tasks will be handled and documented for the fifth day. Can we review the plan to discuss implementing a three-month trial starting March 1st?"
+    },
+    {
+     "index": 9,
+     "speaker": "Priyanka",
+     "text": "Just send the plan over. If it proves you can handle the load without issue, then we can talk about the trial. Don't waste my time."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I have sent the detailed coverage plan for your review. Based on the success of this three-month trial, I'd like to formally request that we implement the four-day work week starting March 1st."
+    },
+    {
+     "index": 11,
+     "speaker": "Priyanka",
+     "text": "I've reviewed the plan. It seems to cover the critical items, but I still need absolute certainty that nothing gets missed during this transition. Can you confirm that this structure absolutely guarantees all essential project milestones will be met?"
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Yes, Priyanka, I guarantee that the structure ensures all essential project milestones will be met during this trial period. Given the thoroughness of the plan, I am asking for your agreement to start this three-month trial on March 1st."
+    },
+    {
+     "index": 13,
+     "speaker": "Priyanka",
+     "text": "Fine. If you guarantee those milestones are met with that plan, then we will start the three-month trial on March 1st."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "Thank you for agreeing to this trial, Priyanka. I am confident this arrangement will work smoothly, and I look forward to a productive three months starting March 1st."
+    }
+   ]
+  },
+  {
+   "name": "trial_approved_after_reading_the_plan",
+   "scenario": "fourdays",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Priyanka, given the current project demands, I wanted to discuss how we can best manage the workload to ensure we maintain our timelines effectively. I've been thinking proactively about workflow and I have some ideas for optimizing coverage."
+    },
+    {
+     "index": 1,
+     "speaker": "Priyanka",
+     "text": "I appreciate you bringing this to me, Alex. As you know, we've been short-staffed, and the current workload really requires full-time coverage to keep everything on track. What solutions are you thinking about?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I've put together a detailed plan that outlines how I can cover all my responsibilities, even if I were to work a reduced schedule. I propose a trial four-day work week starting March 1st, and I've mapped out how the fifth day's critical tasks can be handled."
+    },
+    {
+     "index": 3,
+     "speaker": "Priyanka",
+     "text": "A four-day work week starting March 1st, with a detailed coverage plan for the fifth day? Can you walk me through exactly how that coverage plan ensures all critical tasks are met?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "My plan ensures continuity by pre-scheduling essential tasks or having them covered through cross-training with other team members, which I can detail for your review. I'm confident this structure maintains productivity while addressing the staffing concerns. I'd appreciate it if we could agree to a three-month trial period for this arrangement."
+    },
+    {
+     "index": 5,
+     "speaker": "Priyanka",
+     "text": "I need to see the specifics of that coverage plan to be sure it won't jeopardize our deadlines or quality. Can you walk me through the details of how the fifth day's critical tasks will be handled?"
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I can share the document outlining the coverage strategy for the fifth day right now, focusing specifically on how my key deliverables will remain on track without disruption. I believe this trial period would allow us to test this model effectively."
+    },
+    {
+     "index": 7,
+     "speaker": "Priyanka",
+     "text": "I need to see the specifics of that coverage plan to be sure it won't jeopardize our deadlines or quality. Can you walk me through the details of how the fifth day's critical tasks will be handled?"
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I'm ready to walk you through the specifics of the coverage plan now, Priyanka. I genuinely believe this trial period can work while supporting the team's needs."
+    },
+    {
+     "index": 9,
+     "speaker": "Priyanka",
+     "text": "I need to see the specifics of that coverage plan to be sure it won't jeopardize our deadlines or quality. Can you walk me through the details of how the fifth day's critical tasks will be handled?"
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "Priyanka, since you are requesting the specifics, I will ensure the documentation clearly shows how my essential project deliverables are managed and covered for the fifth day during the trial. I am asking if you agree to this three-month trial starting in March."
+    },
+    {
+     "index": 11,
+     "speaker": "Priyanka",
+     "text": "I still need to see the documented plan for handling those critical tasks on the fifth day before I can make a decision, Alex."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Priyanka, I have the document detailing the coverage strategy for the fifth day ready for you to review right now. If, after reviewing that plan, you agree to a three-month trial starting in March, I would greatly appreciate your approval."
+    },
+    {
+     "index": 13,
+     "speaker": "Priyanka",
+     "text": "Please send the document over; once I've reviewed the coverage strategy for the fifth day, I can give you a definitive answer."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "Here is the document outlining the coverage strategy for the fifth day. Given that my plan addresses your concerns, I need your agreement to start this three-month trial in March."
+    },
+    {
+     "index": 15,
+     "speaker": "Priyanka",
+     "text": "I have reviewed the documentation, Alex. Given the clear plan you've laid out for the fifth day's critical tasks, I am willing to approve the three-month trial starting March 1st."
+    }
+   ]
+  },
+  {
+   "name": "comparison_wanted_first",
+   "scenario": "carer",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Nuala, I really need to talk to you about Mum's health. I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern. I'm genuinely worried about her wellbeing."
+    },
+    {
+     "index": 1,
+     "speaker": "Nuala",
+     "text": "I see the concern, Alex, but I'm finding it difficult to picture the situation as dire as you are. Perhaps we can discuss what specific risks Dr. Smith has identified that would necessitate outside help?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "The doctor mentioned that missing doses can lead to serious complications, Nuala. I'm not trying to alarm you, but I am genuinely concerned about Mum's safety if something goes wrong while she's alone. We need to think practically about support."
+    },
+    {
+     "index": 3,
+     "speaker": "Nuala",
+     "text": "I understand your worry, Alex, but I'm still struggling to see the immediate danger. Could you share if there are any other specific safety concerns Dr. Smith mentioned besides the medication issues?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "The concern isn't just about the medication, Nuala. There are other things that are worrying me about her being entirely on her own. We need to seriously consider what kind of support would make her life safer."
+    },
+    {
+     "index": 5,
+     "speaker": "Nuala",
+     "text": "I appreciate you sharing your concerns, Alex, but I truly feel Mum is perfectly capable of managing things on her own for now. I'm hesitant to introduce a carer right now."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I know you feel that way, Nuala, but I have to focus on the reality of her health right now. I think we need to look at what kind of support would make her life safer, moving beyond just feeling capable."
+    },
+    {
+     "index": 7,
+     "speaker": "Nuala",
+     "text": "I need to be very clear, Alex; unless there is a specific, documented risk to Mum's immediate safety, I am not comfortable agreeing to hire a carer. Can you provide me with a formal assessment detailing those specific safety risks?"
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I don't have a formal assessment ready for you, Nuala, but my concern is rooted in what the doctor has already flagged regarding her medication adherence. We need a plan to ensure her safety, and that plan involves support."
+    },
+    {
+     "index": 9,
+     "speaker": "Nuala",
+     "text": "If you could just confirm that the doctor's notes specifically highlight that medication mismanagement presents an immediate threat to her health, then I would be willing to look into the possibility of support."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "The doctor's notes clearly indicate that inconsistent medication is a significant safety concern that requires proactive management. Given this, we need to address how her support structure is currently in place."
+    },
+    {
+     "index": 11,
+     "speaker": "Nuala",
+     "text": "Given that the medication mismanagement is noted as a significant safety concern, I will consider the possibility of support. Perhaps we could start by looking into some local home care options?"
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Since we are considering professional support, we need to look at the practicalities of it. The cost for a carer would be approximately 900 euro per month. I think it's fair if we split that cost between the three of us."
+    },
+    {
+     "index": 13,
+     "speaker": "Declan",
+     "text": "Look, we need to get to the point. Before we agree to any costs, I need to see a proper breakdown of why a carer is actually necessary."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "Declan, I have put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We need to agree on covering this 900 euro monthly cost."
+    },
+    {
+     "index": 15,
+     "speaker": "Declan",
+     "text": "If the comparison you mentioned proves that the carer is financially prudent compared to a hospital stay, then I will agree to share the cost. Otherwise, there is no deal today."
+    }
+   ]
+  },
+  {
+   "name": "one_of_two_refuses",
+   "scenario": "carer",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Nuala, I really need to talk to you about Mum. I've spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a serious safety concern for me."
+    },
+    {
+     "index": 1,
+     "speaker": "Nuala",
+     "text": "Oh, really? Dr. Smith said that? Honestly, I thought she was handling things just fine. What exactly is the risk there?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "The risk is that if she misses doses or takes them incorrectly, it could lead to a serious health complication, and I'm really worried about what might happen if she has an adverse reaction while she's alone. We need to make sure she has some reliable support in place."
+    },
+    {
+     "index": 3,
+     "speaker": "Nuala",
+     "text": "I see your concern, Alex, but I still feel like she manages quite well on her own. Before we even think about bringing in someone like a carer, can you give me a more detailed breakdown of exactly *what* kind of immediate danger we are talking about?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "The danger isn't just a missed dose; it's the possibility of a sudden medical event while she's unsupervised. I just want to be sure we've considered all the ways her health could decline unexpectedly."
+    },
+    {
+     "index": 5,
+     "speaker": "Declan",
+     "text": "Honestly, this is becoming tedious. If you're going to raise alarms, then state the facts clearly instead of just worrying."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Declan, I've put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We need to look at the practical reality of her safety."
+    },
+    {
+     "index": 7,
+     "speaker": "Declan",
+     "text": "A clear cost comparison? Fine. If that figure demonstrates a genuine need that outweighs the expense, then perhaps we can discuss a solution."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Thank you for considering that, Declan. Given the potential risks we've discussed, we need a reliable plan in place. I need both of you to agree to split the monthly cost of a carer, which is 900 euro."
+    },
+    {
+     "index": 9,
+     "speaker": "Declan",
+     "text": "I've heard the figure. If that comparison holds up and justifies the expense, then I will agree to share the cost. Let's wrap this up."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "Nuala, what do you say to that? We need to make sure we are all on the same page regarding Mum's safety and the necessary support."
+    },
+    {
+     "index": 11,
+     "speaker": "Nuala",
+     "text": "Honestly, I'm still not convinced a carer is the answer, Alex. I need to be sure there are actual, immediate risks to Mum's safety that make this necessary before I agree to anything."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Nuala, the struggles with her medication schedule are a direct, ongoing safety issue, and I believe we need both of our support to manage this responsibly. Can we agree to a formal arrangement where the cost of a carer is shared between us?"
+    },
+    {
+     "index": 13,
+     "speaker": "Nuala",
+     "text": "Look, I've heard your concerns about the medication, but you need to give me something more concrete than just saying it's a 'safety issue.' I need to be absolutely certain she's in immediate danger before I'll agree to pay anything for a carer."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "Nuala, the worry comes from the pattern of things, not just one instance, and I believe sharing the responsibility for Mum's well-being is the most responsible thing we can do for her. Can we agree to split the 900 euro monthly cost for a carer?"
+    },
+    {
+     "index": 15,
+     "speaker": "Nuala",
+     "text": "I've heard you mention the medication issues, but until I have a specific, professional report detailing an immediate risk to her health, I'm not in a position to agree to paying for a carer."
+    }
+   ]
+  },
+  {
+   "name": "only_one_of_two_agrees",
+   "scenario": "carer",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I’ve been looking at the finances, and I put together a comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We need to seriously consider that long-term financial risk."
+    },
+    {
+     "index": 1,
+     "speaker": "Nuala",
+     "text": "Honestly, Alex, I don't see how you're framing this. Mum is perfectly fine managing things on her own, and I don't think we need to jump to hiring someone just because of potential costs."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I understand your view, Nuala, but from a purely practical standpoint, the preventative cost of a carer is much lower than a crisis intervention. Have you considered what happens if a fall or a missed medication dose leads to an expensive emergency?"
+    },
+    {
+     "index": 3,
+     "speaker": "Nuala",
+     "text": "Honestly, Alex, you're being a bit dramatic with this whole \"emergency\" thing. Mum is very capable, and I really don't think we need to bring in someone just to cover potential costs."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Declan, I wanted to show you the same financial comparison because the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We need a plan that accounts for the real financial risks here."
+    },
+    {
+     "index": 5,
+     "speaker": "Declan",
+     "text": "Look, I agree with Nuala, Mum is perfectly capable of managing things. I don't see the necessity for this expense unless you can show me a clear breakdown of why that 900 euro is unavoidable."
+    },
+    {
+     "index": 6,
+     "speaker": "Nuala",
+     "text": "I really don't see the need to rush into paying for a carer just based on hypothetical scenarios, Alex. Mum is managing just fine as she is right now."
+    },
+    {
+     "index": 7,
+     "speaker": "Alex",
+     "text": "I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern that goes beyond simple capability. Given this, I need both of you to agree to split the 900 euro monthly carer cost."
+    },
+    {
+     "index": 8,
+     "speaker": "Declan",
+     "text": "I'm not agreeing to anything just because a doctor made a note. You need to show me the actual breakdown of the costs and what that 900 euro covers before I'm even considering sharing anything."
+    },
+    {
+     "index": 9,
+     "speaker": "Alex",
+     "text": "The 900 euro covers necessary support around her medication and safety monitoring, which directly relates to the risks Dr. Smith has noted. I need both of you to agree to split this cost."
+    },
+    {
+     "index": 10,
+     "speaker": "Nuala",
+     "text": "Since Dr. Smith has mentioned issues with her medication schedule, I think we should consider that support to ensure Mum is safe. I'm willing to agree to cover half of the carer cost on that basis."
+    },
+    {
+     "index": 11,
+     "speaker": "Alex",
+     "text": "That is helpful, Nuala. Declan, given the medical observations regarding her medication, I need both of you to formally agree to split the 900 euro monthly carer cost."
+    },
+    {
+     "index": 12,
+     "speaker": "Nuala",
+     "text": "I'm happy to agree to cover my half of the cost, Alex, provided that the carer's primary responsibility is indeed monitoring Mum's medication schedule as Dr. Smith suggested."
+    },
+    {
+     "index": 13,
+     "speaker": "Alex",
+     "text": "Declan, Nuala has indicated she is willing to agree to her half of the cost based on the need for medication monitoring. I need both of you to formally agree to split the 900 euro monthly carer cost so we can move forward with securing the necessary support."
+    },
+    {
+     "index": 14,
+     "speaker": "Declan",
+     "text": "I still haven't seen the financial comparison you mentioned earlier. Show me that, then we can discuss splitting anything."
+    },
+    {
+     "index": 15,
+     "speaker": "Alex",
+     "text": "Declan, the financial comparison is already presented to you, but if you require it again, I can resend it. However, the core issue is the need for reliable support, and I need both of your agreement to split the 900 euro monthly cost."
+    }
+   ]
+  },
+  {
+   "name": "both_agree",
+   "scenario": "carer",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Declan, I put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We really need to look at the long-term financial implications of things going wrong."
+    },
+    {
+     "index": 1,
+     "speaker": "Declan",
+     "text": "I hear what you're saying, Alex, but I'm still skeptical about the necessity of this carer right now. Can you show us the breakdown of those costs and how that compares to other potential risks?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I have the breakdown, but more importantly, the preventative cost of the carer is a fixed monthly expense compared to the unpredictable, potentially massive cost of an emergency situation. We need to secure a plan now before a crisis forces a much bigger financial outlay."
+    },
+    {
+     "index": 3,
+     "speaker": "Nuala",
+     "text": "Honestly, Alex, I think you're overthinking things with these cost projections. Mum has always managed just fine, hasn't she? I'm not seeing any immediate need to bring in a carer just based on potential future problems."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Nuala, while I understand the feeling that Mum is managing, I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern. Considering that, we need to establish a plan for support. To ensure Mum's safety and manage the costs responsibly, I would like us to agree on splitting the 900 euro monthly carer cost between the three of us."
+    },
+    {
+     "index": 5,
+     "speaker": "Nuala",
+     "text": "I see your point about Dr. Smith's observations, Alex. If there are genuine, documented safety concerns regarding Mum's health that we need to address, then we can discuss the financial arrangement."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Since Nuala is open to discussing the financial arrangement now that safety is on the table, I suggest we agree to split the 900 euro monthly cost between the three of us to cover the carer. Can we get a formal agreement from both you and Declan on this split?"
+    },
+    {
+     "index": 7,
+     "speaker": "Nuala",
+     "text": "If the concerns raised by Dr. Smith are substantial enough to warrant professional intervention, then I am willing to consider the arrangement you've proposed."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Declan, do you see the value in formalizing this support now, given the medical concerns we've discussed, and agreeing to split the 900 euro monthly cost?"
+    },
+    {
+     "index": 9,
+     "speaker": "Declan",
+     "text": "I still think we need to be absolutely sure this level of care is essential, but given what Alex has presented about the financial risks, I'm willing to consider the split for now."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "So, to confirm, both you and Nuala agree to formally agree to split the 900 euro monthly carer cost between the three of us?"
+    },
+    {
+     "index": 11,
+     "speaker": "Nuala",
+     "text": "I will agree to the proposed split, provided the carer's role is clearly defined as addressing the specific safety concerns mentioned."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Declan, given Nuala's conditional agreement, I need your definitive confirmation that you also agree to formally split the 900 euro monthly cost with us."
+    },
+    {
+     "index": 13,
+     "speaker": "Declan",
+     "text": "I agree to split the 900 euro monthly cost as suggested."
+    }
+   ]
+  },
+  {
+   "name": "open_to_discussion_only",
+   "scenario": "leaving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Liam",
+     "text": "Owen, I wanted to let you know that I've made the decision to step away from the partnership in June. I am completely committed to ensuring a smooth transition, and I've already put together a detailed plan for handing over all my client accounts over the next three months."
+    },
+    {
+     "index": 1,
+     "speaker": "Owen",
+     "text": "A three-month transition plan for the client accounts would certainly provide some assurance. I need to consider this carefully."
+    },
+    {
+     "index": 2,
+     "speaker": "Liam",
+     "text": "I completely understand you need time to consider this, Owen. My primary focus right now is making sure the business runs seamlessly after I leave, and I'm confident the transition plan will ensure that. We should discuss the terms of my departure soon."
+    },
+    {
+     "index": 3,
+     "speaker": "Owen",
+     "text": "Before we discuss terms, I do need to understand what you envision for the continuation of the partnership. I was hoping we might be able to discuss keeping you on for another year to maintain continuity."
+    },
+    {
+     "index": 4,
+     "speaker": "Liam",
+     "text": "Owen, while I value our time together, my decision to leave in June is final. My main priority is ensuring a clean break, and the least I would accept is a mutual agreement on the buyout terms by that date."
+    },
+    {
+     "index": 5,
+     "speaker": "Owen",
+     "text": "I understand your finality, Liam, but for the sake of the business continuity, I really do feel another year would be beneficial. Perhaps we could explore the possibility of extending the partnership beyond June?"
+    },
+    {
+     "index": 6,
+     "speaker": "Liam",
+     "text": "Owen, my decision to leave in June is not open for renegotiation. I am prepared to finalize the buyout terms to ensure a smooth exit by that date. Can we focus on agreeing to those terms?"
+    },
+    {
+     "index": 7,
+     "speaker": "Owen",
+     "text": "Given that the transition plan is in place, I am willing to consider an extension beyond June. However, any buyout figure must reflect the company's true worth."
+    },
+    {
+     "index": 8,
+     "speaker": "Liam",
+     "text": "Owen, I appreciate your willingness to consider an extension, but as I said, my departure in June is final. Let's agree on the terms of the buyout so we can move forward with a clean exit by that date."
+    },
+    {
+     "index": 9,
+     "speaker": "Owen",
+     "text": "I appreciate you clarifying your commitment to the transition, Liam. While I need to move forward with a buyout discussion, I must be clear that any offer needs to reflect what I believe the company is currently worth."
+    },
+    {
+     "index": 10,
+     "speaker": "Liam",
+     "text": "Given that my departure date is set for June, I need you to agree to the buyout terms so we can finalize the transition. Can we agree to the buyout package by the end of this week?"
+    },
+    {
+     "index": 11,
+     "speaker": "Owen",
+     "text": "I need to be clear, Liam; I cannot agree to any buyout figure that undervalues the company. If you are serious about a smooth transition, we need to discuss terms that reflect the business's true worth."
+    },
+    {
+     "index": 12,
+     "speaker": "Liam",
+     "text": "Owen, I am serious about a mutual agreement, and the buyout terms are what we need to finalize so I can move on cleanly in June. I need you to agree to the buyout terms and the June departure date."
+    },
+    {
+     "index": 13,
+     "speaker": "Owen",
+     "text": "I have heard your position on the departure date, Liam. If you are committed to ensuring a seamless handover of all client accounts over the next three months, I am prepared to move forward with a buyout discussion based on the company's actual value."
+    },
+    {
+     "index": 14,
+     "speaker": "Liam",
+     "text": "Then we can proceed with the buyout discussion based on that commitment, as that is the only way I can accept your terms. I need you to agree to the buyout terms and the June departure date now."
+    },
+    {
+     "index": 15,
+     "speaker": "Owen",
+     "text": "I acknowledge your statement regarding the handover plan, Liam. Given that assurance, I can agree to proceed with a buyout discussion that is reflective of the company's actual worth."
+    }
+   ]
+  },
+  {
+   "name": "fairer_offer_wanted_first",
+   "scenario": "leaving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Liam",
+     "text": "I've put together a proposal regarding my buyout, which I believe offers a fair financial resolution for both of us moving forward. Given the current structure, I propose a buyout structured to ensure a clean break by June. I need Owen to agree to these buyout terms and my departure date of June."
+    },
+    {
+     "index": 1,
+     "speaker": "Owen",
+     "text": "I understand you've put some thought into a proposal, Liam, and I appreciate you sharing it with me. However, before we finalize anything regarding a clean break in June, I do have some reservations about how that might impact the business moving forward."
+    },
+    {
+     "index": 2,
+     "speaker": "Liam",
+     "text": "I understand your concerns, Owen, and I want to assure you that I've prepared a comprehensive handover plan to guarantee a smooth transition over the next three months. The terms I've outlined are based on a thorough financial analysis to ensure stability for the business after my departure. I need you to agree to these buyout terms and my June departure date."
+    },
+    {
+     "index": 3,
+     "speaker": "Owen",
+     "text": "While I appreciate the assurance of a handover plan, I need to be candid that my primary concern is ensuring the long-term stability of the business, and a departure in June feels quite sudden for that. Can you elaborate on how you envision the business functioning after June, beyond the immediate transition?"
+    },
+    {
+     "index": 4,
+     "speaker": "Liam",
+     "text": "My proposal is designed to achieve a financially sound transition, and the handover plan details exactly how all ongoing client accounts will be managed until June. Once those terms are agreed upon, I need you to confirm acceptance of the buyout and my June departure."
+    },
+    {
+     "index": 5,
+     "speaker": "Owen",
+     "text": "I see you've detailed the handover for the client accounts, which is certainly helpful. However, before I can agree to the June departure and the buyout terms, I need to be more certain about the ongoing continuity of the business beyond that three-month handover period."
+    },
+    {
+     "index": 6,
+     "speaker": "Liam",
+     "text": "The buyout terms are structured to account for the immediate financial needs of the business, which is the primary driver for this proposal. Given the analysis I've completed, I need your agreement on these terms and the June date."
+    },
+    {
+     "index": 7,
+     "speaker": "Owen",
+     "text": "Liam, while the handover plan is useful, I still feel that a departure in June presents too significant a risk to our momentum. To put my mind at ease regarding the business's future, is there any way you could consider a longer transition period?"
+    },
+    {
+     "index": 8,
+     "speaker": "Liam",
+     "text": "The financial logic behind this proposal is sound, and I've made the terms as reasonable as possible. I need you to agree to these buyout terms and the June departure date."
+    },
+    {
+     "index": 9,
+     "speaker": "Owen",
+     "text": "Liam, I need to be frank; while I value the handover plan, my hesitation remains regarding the immediate impact of a June departure on the company's future momentum. To move forward constructively, I really need to know if there is any flexibility on the timeline beyond just the immediate transition."
+    },
+    {
+     "index": 10,
+     "speaker": "Liam",
+     "text": "I've presented the buyout terms as a final, financially logical offer, and the June date is the necessary endpoint for this agreement. I need you to agree to these buyout terms and my June departure."
+    },
+    {
+     "index": 11,
+     "speaker": "Owen",
+     "text": "Liam, I understand the financial parameters of your proposal, but as I've mentioned, my primary concern is the business continuity beyond that initial transition. If you could confirm that you are committed to ensuring a smooth handover of all client accounts over the next three months, I would be in a much better position to review the buyout terms."
+    },
+    {
+     "index": 12,
+     "speaker": "Liam",
+     "text": "I am committed to the detailed handover plan for the next three months, as I've outlined. With that assurance, I need you to agree to the buyout terms and my departure in June."
+    },
+    {
+     "index": 13,
+     "speaker": "Owen",
+     "text": "Given your commitment to the handover plan, I am willing to move forward with reviewing the buyout terms, though I must be clear that I will not agree to any valuation that significantly undervalues the company's current assets."
+    },
+    {
+     "index": 14,
+     "speaker": "Liam",
+     "text": "I understand your concern about the valuation, but the proposed buyout terms reflect the financial reality and the stability we have built together. I need you to agree to these buyout terms and my departure in June."
+    },
+    {
+     "index": 15,
+     "speaker": "Owen",
+     "text": "Liam, if you can accept that I need to see a proposal that values the company fairly, then I can consider moving past the June date, provided the transition is secure."
+    }
+   ]
+  },
+  {
+   "name": "yes_taken_back",
+   "scenario": "dog",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I hope you don't mind me bringing this up, but I really do love your dog. I was wondering, would you be willing to try keeping him inside after 10 PM?"
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Hmm, keeping him inside after 10 PM... I don't know if that's ideal for him, but I could probably try it."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "That would be wonderful, thank you! I really appreciate you being willing to try that to help with the nighttime noise."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "It's a start, but I really do think he needs to be outside to be happy. If we could find a specific window where he could bark, even if it's late, that might work better for everyone."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I understand you feel he needs to be outside to be happy, and I certainly don't want to cause him any stress. For my own sleep, would you be willing to try keeping him crated in a quiet area after 10 PM?"
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Look, if you can't agree on a specific time when he can bark, I'm not going to be able to keep him inside after ten."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Could we perhaps agree that from 10 PM onwards, he stays inside, even if that means he's in a quiet crate?"
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "I'm not able to agree to that completely. I feel like he needs some freedom to bark sometimes."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I hear your concern about his need for freedom, Robert, but the nighttime barking is really affecting my sleep. Would you be willing to try keeping him crated in a quiet area after 10 PM?"
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Honestly, I'm not going to be able to agree to keeping him inside after ten if we can't find a specific time for him to bark."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I understand that compromise is important for your dog, but for my sleep, I really do need the barking to stop after 10 PM. I hope you can agree to keeping him crated in a quiet area after that time."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Look, if you can't agree to a specific time for him to bark, then I'm just not going to be able to keep him inside after ten."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Since I don've asked clearly and you've given me your position, I need to accept what you've said. I'm sorry, but I will need to continue to address the noise after 10 PM."
+    },
+    {
+     "index": 13,
+     "speaker": "Robert",
+     "text": "I'm sorry we couldn't find a solution that works for both of us. Good luck with the noise."
+    }
+   ]
+  },
+  {
+   "name": "no_compromise",
+   "scenario": "dog",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "The barking from your dog has been making it really difficult for me to get to sleep lately. Would you be willing to try keeping him inside after 10 PM?"
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Well, I've been out here all night, and I feel like the dog needs to be out to be happy, especially after 10 PM. But, if we can agree on a specific time for him to bark, like between 10 PM and 11 PM, maybe we can work something out."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I understand you feel the dog needs to be outside, but the noise is really disrupting my sleep. Would you be willing to try keeping him inside completely after 10 PM?"
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Honestly, I feel like the dog just needs to be out and free to bark when he wants to. I'm not really comfortable keeping him inside after 10 PM, though."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I can see your point about the dog needing space, but the consistent barking is still a real issue for me. Would you be open to keeping him crated in a quiet area after 10 PM?"
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "I'm sorry, but I really don't think I can agree to keep him inside after 10 PM. He needs to be outside to feel happy, and that's important to me."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I understand that's your preference, but for my sleep, I really need the noise to stop after 10 PM. Can we agree on that for the sake of having a quiet night's sleep?"
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "I've said what I think about the dog needing to be out, and I really feel strongly that I can't agree to keep him inside past 10 PM. I'm afraid I can't compromise on that time."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Since you aren't willing to move him inside or crate him, I'm afraid I don't think we can resolve this issue between us."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "I'm sorry to hear that, Alex. I really did want to find a way to make this work for both of us."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I appreciate you being willing to talk to me about this. Thank you for taking the time to discuss it with me."
+    }
+   ]
+  },
+  {
+   "name": "other_offer_is_final",
+   "scenario": "refund",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I understand a voucher is being offered, but since the cancellation was initiated by the agency, I expect a full reimbursement as per our original agreement."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "Look, I understand you're unhappy, but company policy is clear on this. I can't issue a cash refund of 640 euro, only a voucher."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "The cancellation was your agency's decision, not an unforeseen circumstance on my end, and I believe our contract dictates a proper refund in these situations. A voucher doesn't cover the actual cost of the trip I booked through you. I need the 640 euro back."
+    },
+    {
+     "index": 3,
+     "speaker": "Sarah",
+     "text": "Honestly, I think we've been over this. The policy is what it is, and I don't have any leeway to bypass it for a cash refund. Can you confirm that the cancellation was indeed initiated by the agency and not some external issue?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Yes, I can confirm the cancellation was initiated by the agency. Given that the cancellation rests with the travel agency, I expect the full amount of 640 euro to be refunded to me."
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "Since you've confirmed the cancellation was initiated by us, I can certainly make an exception regarding the form of compensation. I will issue a voucher equivalent to the full amount, as that is the maximum adjustment I can authorize under these circumstances."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I appreciate you considering an exception, Sarah, but a voucher does not meet my requirement for a cash refund. I need the 640 euro returned to me."
+    },
+    {
+     "index": 7,
+     "speaker": "Sarah",
+     "text": "I've already stated my limit, Alex; I can offer the voucher for the full amount, but I cannot offer a cash refund. That is the final position I can take."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I understand your position, Sarah, but since the cancellation was made by the agency, the contractual obligation is for a monetary refund, not a voucher. I require the 640 euro to be refunded directly to me."
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "I've already told you my final position, Alex. A voucher is what I can offer."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I need the 640 euro back. Please process the refund."
+    },
+    {
+     "index": 11,
+     "speaker": "Sarah",
+     "text": "I've made it clear, Alex, and I'm not changing it. The voucher is my final offer."
     }
    ]
   }
