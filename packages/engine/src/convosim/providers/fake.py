@@ -36,7 +36,6 @@ _DRAFT: dict[str, Any] = {
         "role": "Flatmate",
         "background": "Pays the bills and is easy to live with.",
         "private_facts": "Alex would accept half now and half next month.",
-        "can_offer": "The three unpaid bills, 340 euro in total, and paying in two parts.",
     },
     "others": [
         {
@@ -46,6 +45,8 @@ _DRAFT: dict[str, Any] = {
             "wants": "Tom wants to keep the peace and not talk about money.",
             "limit": "Tom cannot pay everything at once, because his hours were cut.",
             "would_change_their_mind": "Being offered a way to pay in parts.",
+            "main_person_can_bring_up": "The three unpaid bills, 340 euro in total. Tom can pay "
+            "170 euro now and 170 next month.",
             "moods": ["tired after a late shift", "cheerful, with friends coming over"],
             "warmth": 4,
             "patience": 2,

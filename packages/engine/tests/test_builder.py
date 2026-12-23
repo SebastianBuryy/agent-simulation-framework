@@ -22,6 +22,7 @@ def person(name: str, *, joins_later: bool = False) -> dict[str, Any]:
         "wants": f"{name} wants to avoid the subject",
         "limit": f"{name} has no money until payday.",
         "would_change_their_mind": "Paying in two parts",
+        "main_person_can_bring_up": "Alex would take 170 euro now and 170 in February",
         "moods": ["tired after work", "in a good mood"],
         "warmth": 5,
         "patience": 1,
@@ -41,7 +42,6 @@ def form() -> dict[str, Any]:
             "role": "Flatmate",
             "background": "Pays on time.",
             "private_facts": "Alex would accept two payments.",
-            "can_offer": "The unpaid bills, and paying in two parts",
         },
         "others": [
             person("Tom"),
@@ -50,6 +50,7 @@ def form() -> dict[str, Any]:
                 "wants": "Peace in the kitchen",
                 "limit": "Mia will not take sides, because both are friends",
                 "would_change_their_mind": "Seeing that the electricity could be cut off",
+                "main_person_can_bring_up": "The final notice of 12 December",
             },
         ],
         "approaches": [
@@ -79,6 +80,17 @@ async def test_a_form_becomes_a_scenario_that_can_be_saved(form: dict[str, Any])
     brief = scenario.counterparts[0].private_brief
     assert "avoid the subject." in brief and "payday." in brief and "two parts." in brief
     assert scenario_from_yaml(scenario_to_yaml(scenario)) == scenario
+
+
+async def test_your_side_is_given_what_would_change_each_mind(form: dict[str, Any]) -> None:
+    scenario = await draft(form)
+    assert scenario.protagonist.private_brief.splitlines() == [
+        "Alex would accept two payments.",
+        "What Alex can bring up:",
+        "- Alex would take 170 euro now and 170 in February.",
+        "- The final notice of 12 December.",
+    ]
+    assert "170" not in scenario.counterparts[0].private_brief
 
 
 async def test_drafted_people_vary_around_their_usual_character(form: dict[str, Any]) -> None:

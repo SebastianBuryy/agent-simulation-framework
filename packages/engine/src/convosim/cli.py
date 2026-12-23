@@ -143,7 +143,8 @@ def new(
         except DraftFailed as error:
             raise ValueError(str(error)) from error
         out.write_text(scenario_to_yaml(result.scenario), encoding="utf-8")
-    _out.print(f"Wrote {escape(str(out))}. Edit it, then run: convosim run {escape(str(out))}")
+    _out.print(f"Wrote {escape(str(out))}. It makes up facts you did not give, so replace those.")
+    _out.print(f"Then run: convosim run {escape(str(out))}")
     for hint in find_hints(result.scenario):
         _out.print(f"{hint.field}: {hint.message}", markup=False)
 

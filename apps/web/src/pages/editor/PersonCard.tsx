@@ -71,8 +71,8 @@ export function PersonCard({
       </div>
       {isYou ? (
         <p className="text-sm leading-relaxed text-muted lg:pt-1">
-          This is you. Your words change with the approach being tried. What the others can be
-          persuaded by has to be in what only you know, or you cannot bring it up.
+          This is you. Your words change with the approach being tried. You can only bring up what is
+          written here. A draft makes up facts you did not give, so replace those with real ones.
         </p>
       ) : (
         <div className="min-w-0 rounded-xl bg-sunken p-5">

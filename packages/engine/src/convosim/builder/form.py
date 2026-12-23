@@ -45,10 +45,6 @@ class MainPerson(_Form):
     private_facts: _Text = Field(
         description="By name: what they want, why, and the least they would accept."
     )
-    can_offer: _Text = Field(
-        description="By name: the facts, figures and offers main_person can bring up, with "
-        "concrete numbers. They must include what would change the others' minds."
-    )
 
 
 class Other(_Form):
@@ -63,6 +59,13 @@ class Other(_Form):
     would_change_their_mind: _Text = Field(
         description="By name: the specific thing that would move this person. It must be something "
         "main_person can say, show or offer during this conversation, not homework for later."
+    )
+    # Asked for here because the model fills the form in order. Asked for with main_person, it was
+    # written before anyone knew what the others needed to hear.
+    main_person_can_bring_up: _Text = Field(
+        description="By name: what main_person says, shows or offers to give this person exactly "
+        "that. Write out the facts themselves, with figures and dates. Do not only say that a plan "
+        "or data exists."
     )
     moods: list[_Text] = Field(
         min_length=2,
@@ -143,10 +146,7 @@ def to_scenario(form: DraftForm) -> Scenario:
             name=form.main_person.name,
             role=form.main_person.role,
             public_profile=form.main_person.background,
-            private_brief=(
-                f"{_sentence(form.main_person.private_facts)}\nWhat {form.main_person.name} can "
-                f"bring up: {_sentence(form.main_person.can_offer)}"
-            ),
+            private_brief=_own_brief(form),
         ),
         counterparts=[
             _persona(other, is_late=other.joins_later and not (everyone_is_late and index == 0))
@@ -159,6 +159,17 @@ def to_scenario(form: DraftForm) -> Scenario:
         outcomes=_outcomes(form),
         limits=Limits(max_turns=_MAX_TURNS),
         success_rule=SuccessRule(all_of=[Condition(outcome=GOAL, op="==", value=True)]),
+    )
+
+
+def _own_brief(form: DraftForm) -> str:
+    facts = dict.fromkeys(_sentence(other.main_person_can_bring_up) for other in form.others)
+    return "\n".join(
+        [
+            _sentence(form.main_person.private_facts),
+            f"What {form.main_person.name} can bring up:",
+            *(f"- {fact}" for fact in facts),
+        ]
     )
 
 
