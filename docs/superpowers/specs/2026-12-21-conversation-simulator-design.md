@@ -221,7 +221,11 @@ After a run ends, a single **judge** call receives the transcript and the outcom
 - `turning_point` (turn index plus a one-line reason);
 - `objections` (a short list of objections the counterparts raised).
 
-**Agreements need evidence.** Judges tend to report an open offer as a deal. An outcome can therefore declare `without_agreement`, the values it may take when nothing was agreed. When any outcome does, the judge must also describe the final proposal, classify the reply to it and quote that reply. Code then checks the quote, the order and that the two speakers are on opposite sides. Without a valid acceptance, each such outcome falls back to its first `without_agreement` value.
+**Agreements need evidence.** Judges tend to report an open offer as a deal. An outcome can therefore declare `without_agreement`, the values it may take when nothing was agreed. The judge then has to show where the agreement is, and what it cites depends on what was agreed:
+- **A figure** (one of these outcomes is a number): the final proposal, the kind of reply it got and the words of that reply. Code checks the quote, the order and that the two speakers are on opposite sides, and decides whether there is an agreement.
+- **A plain yes** (a request, a date, a decision): the other side's last answer and its words. The judge decides whether that was a yes, and code checks that someone on the other side said those words.
+
+Without a valid acceptance, each such outcome falls back to its first `without_agreement` value.
 
 **Code does the arithmetic.** Small models miscalculate percentages. A number outcome can set `percent_above` to a parameter, such as the current salary. The judge then copies the agreed figure and says whether it is a percentage, a new total or an increase, and code works out the percentage. If both an amount and a percentage were agreed, the amount counts.
 

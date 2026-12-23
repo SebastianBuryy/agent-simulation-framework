@@ -89,17 +89,25 @@ Drafted people were too stubborn. The same four descriptions were drafted and re
 
 The samples are small, and every row but the last two used new drafts. The size of the change and the endings support it all the same: none of the 36 conversations of the first version finished before the message limit, and 17 of 27 do now.
 
-The last row differs because the judge misses agreements. See the open problem below.
+The last row differs because the judge missed agreements at the time. That is fixed, see "The judge on plain goals" below.
 
 Character changes the result. With the same draft and the same approach, parents who were cold, short-tempered and set in their ways agreed in 3 of 10 conversations (likely 11 to 60 percent). Warm, patient and open-minded ones agreed in 9 of 10 (60 to 98 percent). These are the two extremes. The effect of a single trait has not been measured.
 
-## Open problem: the judge undercounts
+## The judge on plain goals (2026-12-23)
 
-Of 27 conversations read by hand, 22 met their goal and the judge counted 15. It missed 7 and invented none. Five of the seven are requests that were simply granted ("I will grant you an extension until Monday"). The judge is asked for the final proposal and the reply to it, which suits a negotiation. For a plain request it answers that there was no proposal. The built-in templates look less affected: in nine conversations of the driving template, one borderline yes was missed.
+The judge used to undercount. Of the 27 conversations read by hand, 22 met their goal and it counted 15. Its own answer was right each time, and our code overruled it. The code wanted a final proposal and the reply to it, which suits haggling over a figure. A request that is simply granted has neither. The judge now cites the other side's last answer (v1 design, section 8.3).
 
-Two changes to the prompt and the schema were tried and dropped. Forbidding the empty answer fixed the granted requests, and then "yes, provided we keep to 100 a month" was read as a refusal. A clearer definition of a conditional yes did not fix that and broke one of the 22 salary cases.
+| Conversations | Right before | Right now | Successes it invented |
+|---|---|---|---|
+| 16 labelled ones it used to struggle with | 9 | 16 | 0 |
+| 26 from six new descriptions | 24 | 24 | 0 |
+| 22 about a salary, where nothing changed | 22 | 22 | 0 |
 
-Suggested next: for a goal that is one checkable statement, ask the judge directly whether it became true and which message settles it, and let code check the quote. Sixteen of these conversations are kept as labelled cases in `packages/engine/tests/data/judge_goal_cases.json`, and `uv run pytest -m ollama` scores the judge on them.
+Two readers labelled the 26 without seeing the judge's answers or each other's, and agreed on all of them. The two it misses share one goal, "agrees to fix the heating by Friday or agrees to a rent reduction". The yes comes early, the talk moves on to the other half, and the judge quotes the later message.
+
+Three other wordings were tried on these. Asking for the final answer, or for the message closest to a yes, missed the same two and one more, and invented a success. Saying that either half is enough changed nothing.
+
+Of all these, 33 are labelled cases in `packages/engine/tests/data/judge_goal_cases.json`, and `uv run pytest -m ollama` scores the judge on them.
 
 ## Decided with the owner (2026-12-23)
 
