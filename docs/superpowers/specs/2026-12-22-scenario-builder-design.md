@@ -2,7 +2,7 @@
 
 Implements goal G3 and section 8.6 of the v1 design. You describe a conversation in your own words, get an editable draft, see where it is weak, and rehearse it.
 
-Status: the engine part is being built first. The screens need the owner's review before they are built.
+Status: the engine, the API and the web editor are built. "Review with AI" is not.
 
 ## How a draft is made
 
@@ -10,9 +10,9 @@ The model fills in a small form instead of writing a whole `Scenario`. Code turn
 
 | The model writes | Code adds |
 |---|---|
-| Title and situation | Id, limits |
-| You: name, role, background, what you know privately | The private brief |
-| One to three others: name, role, background, what they want, their limit, what would change their mind, moods, whether they join later | The private brief, `joins_at_turn` |
+| Title and situation | Id, limits (16 messages) |
+| You: name, role, background, what you know privately | The private brief, with what you can say to each of the others |
+| One to three others: name, role, background, what they want, their limit, what would change their mind, what you say to give them that, moods, a level from 1 to 5 for each character trait, whether they join later | The private brief, `joins_at_turn`, the range around each trait |
 | Two or three contrasting approaches | |
 | The goal as one checkable statement, and whether it needs the other side to agree | The `goal_met` outcome, its agreement rule and the success rule |
 | Two to four ways it could end | The `ending` outcome, plus `relationship_tone`, which every draft gets |
@@ -20,6 +20,14 @@ The model fills in a small form instead of writing a whole `Scenario`. Code turn
 Everyone is written about by name. When the form said "you", the local model gave the other side the user's own goal, which removes the resistance and inflates the odds.
 
 Asking for a want, a limit and something that would change their mind is deliberate. Without a limit everyone agrees at once. Without a way to change their mind nobody ever does. Both make the odds meaningless.
+
+What would change their mind has to be something your side can say, show or offer during the conversation, and your side has to be given it. So the form asks, straight after it, for the words your side would use. Code puts those words in your side's private brief.
+
+Each of the others is told that hearing those very words, or something as good, is enough. Once it has been said they agree as far as their limit allows. If it is missing or dodged they ask once more and then refuse. So whether an approach works depends on whether it brings up what matters, which is what a rehearsal should show.
+
+If the goal needs a yes, your side is told to ask for it in plain words.
+
+A draft makes up facts the user did not give, such as a salary figure. The editor and the command line both say so, because a made-up fact that nobody replaces makes the odds meaningless.
 
 A draft has no parameters. The user's facts are written into the text, where they can be edited.
 
@@ -34,6 +42,26 @@ Hints are pure code. Each names the field it concerns, so that a screen can show
 - There is only one approach, so there is nothing to compare.
 - The success rule can be met without anything the judge can check, or an outcome has a vague name.
 - Two people share the same brief.
+- Nothing about someone on the other side varies between runs.
+
+## Character
+
+A person has more than a brief. They also have four traits, each on a scale from 1 to 5:
+
+| Trait | 1 | 5 |
+|---|---|---|
+| Warmth | Cold | Warm |
+| Patience | Short-tempered | Patient |
+| Openness | Set in their ways | Open-minded |
+| Directness | Drops hints | Blunt |
+
+A scenario stores a range for each trait, not a level. Every run picks a level inside the range, so you rehearse with several versions of the same person. The same seed always gives the same person. Traits are picked separately from moods: a trait is how someone is, a mood is how their day has been.
+
+Levels 1, 2, 4 and 5 add a sentence to that person's prompt. Level 3 adds nothing, so the brief decides.
+
+In the web app a face shows the levels: the mouth is warmth, the brows patience, the eyes openness, the gaze directness. The editor sets the ranges with two-ended sliders and shows six versions of the person you may meet. The report shows how often the goal was met at each level, and fades levels with fewer than five conversations.
+
+The editor and the templates give traits only to the other side. Your own side changes with the approach, and a second source of variation there would blur the comparison between approaches.
 
 ## Order of work
 
@@ -46,9 +74,33 @@ Hints are pure code. Each names the field it concerns, so that a screen can show
 
 Four descriptions, from one line to a paragraph, each gave a valid draft on the first call. A draft takes about 6 to 8 seconds. Names and amounts were kept, and people named as joining later did.
 
-Open: the one draft that was rehearsed (a client who adds unpaid work) met its goal in 0 of 6 conversations. Six is too few to say why. Check whether drafted people are too stubborn, by rehearsing several drafts, before building the screens.
+## Rehearsing the drafts (2026-12-23, `gemma4:e4b-it-qat`)
 
-## To decide with the owner
+Drafted people were too stubborn. The same four descriptions were drafted and rehearsed with each version of the form, three or four tries per approach. The numbers are conversations that met their goal, as counted by the judge.
 
-- How much the first editor should expose. Suggested: people, approaches and the goal as plain text fields, with outcomes and moods behind "More".
-- Which colour a user's own scenario gets. Suggested: the default indigo.
+| Version of the form | Lecturer | Client | Flatmate | Leaving medicine |
+|---|---|---|---|---|
+| First version | 0 of 12 | 0 of 8 | 2 of 8 | 1 of 8 |
+| Your side lists what it can offer | | 2 of 6 | 1 of 6 | 0 of 9 |
+| The same, asked for each person | | 0 of 6 | | 0 of 9 |
+| Asked as spoken words, with a rule for when to agree | | 1 of 9 | | 0 of 6 |
+| The same words in both briefs (current) | 1 of 6 | 7 of 9 | 5 of 6 | 2 of 6 |
+| Current, counted by hand | 6 of 6 | 8 of 9 | 6 of 6 | 2 of 6 |
+
+The samples are small, and every row but the last two used new drafts. The size of the change and the endings support it all the same: none of the 36 conversations of the first version finished before the message limit, and 17 of 27 do now.
+
+The last row differs because the judge misses agreements. See the open problem below.
+
+## Open problem: the judge undercounts
+
+Of 27 conversations read by hand, 22 met their goal and the judge counted 15. It missed 7 and invented none. Five of the seven are requests that were simply granted ("I will grant you an extension until Monday"). The judge is asked for the final proposal and the reply to it, which suits a negotiation. For a plain request it answers that there was no proposal. The built-in templates look less affected: in nine conversations of the driving template, one borderline yes was missed.
+
+Two changes to the prompt and the schema were tried and dropped. Forbidding the empty answer fixed the granted requests, and then "yes, provided we keep to 100 a month" was read as a refusal. A clearer definition of a conditional yes did not fix that and broke one of the 22 salary cases.
+
+Suggested next: for a goal that is one checkable statement, ask the judge directly whether it became true and which message settles it, and let code check the quote. Sixteen of these conversations are kept as labelled cases in `packages/engine/tests/data/judge_goal_cases.json`, and `uv run pytest -m ollama` scores the judge on them.
+
+## Decided with the owner (2026-12-23)
+
+- The editor shows people, approaches and the goal as plain text. Outcomes, moods and the length sit behind "More".
+- People are personas with traits that vary between runs, and they are drawn, not only described.
+- A user's own scenario gets the default indigo for now.

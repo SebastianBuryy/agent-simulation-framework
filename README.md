@@ -10,7 +10,7 @@ Results are labelled "in simulation" on purpose. The personas are model-generate
 
 ## Status
 
-The simulation engine, the command line and a web app that runs on your own machine all work. In the web app you pick a scenario, edit its details, watch the conversations happen and read or replay the results. Writing your own scenario in the browser is not built yet. Until then, use a YAML file with the command line.
+The simulation engine, the command line and a web app that runs on your own machine all work. In the web app you pick a scenario or describe your own, edit the details, watch the conversations happen and read or replay the results. The other people turn up with a slightly different character each time, and the report shows which version of them you did better with.
 
 The original 2025 university project (SwEng Project 22) is archived at the git tag `v0-sweng-archive`.
 
@@ -65,7 +65,9 @@ uv run convosim run --template salary_negotiation --provider fake --runs 2
 
 ### Your own conversation
 
-Describe it, and a model drafts the people, the approaches and the goal. This needs a real model, such as one from Ollama (see below). Read the draft and edit it before you run it:
+Describe it, and a model drafts the people, the approaches and the goal. This needs a real model, such as one from Ollama (see below). The draft makes up facts you did not give, so read it and put in your own before you run it.
+
+In the web app, the box for this is on the home page, below the templates. On the command line:
 
 ```sh
 uv run convosim new "My flatmate owes me 340 euro and I want it back by the end of January" --out flatmate.yaml

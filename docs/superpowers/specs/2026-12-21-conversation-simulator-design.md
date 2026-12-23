@@ -212,7 +212,7 @@ There is **no LLM speaker selection** (the old design used one, which roughly do
 
 Near the turn limit, personas are told that time is short. The last message has to accept or refuse what is on the table, and it goes to the protagonist if a counterpart spoke before it. Counterparts get at most two turns in a row (one more if someone joins at that point), so they cannot talk past the protagonist. Each run records whether it ended naturally.
 
-**Diversity across runs:** each run gets a seed. Temperature defaults to about 0.8. The seed is used to vary counterpart mood within the bounds of the brief (e.g. a "today you are slightly more stressed than usual" line chosen from a small persona-defined list, if one is provided). Exact reproducibility is *not* guaranteed with remote providers, and the docs say so.
+**Diversity across runs:** each run gets a seed. Temperature defaults to about 0.8. The seed is used to vary counterpart mood within the bounds of the brief (e.g. a "today you are slightly more stressed than usual" line chosen from a small persona-defined list, if one is provided). It also picks a level for each character trait the persona has a range for, see "Character" in `2026-12-22-scenario-builder-design.md`. Exact reproducibility is *not* guaranteed with remote providers, and the docs say so.
 
 ### 8.3 Outcome extraction and analysis
 

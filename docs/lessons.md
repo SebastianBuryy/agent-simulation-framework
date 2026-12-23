@@ -10,17 +10,23 @@ Findings that the code alone does not explain. Add to this when a test with a re
 - **They do not read schema descriptions.** Ollama uses the schema only to constrain the reply. Rewriting the field descriptions of the draft form changed nothing until they were also put in the prompt (`builder/form.py`, `field_guide`).
 - **They fill forms well and design structures badly.** Ask for the parts that need imagination and assemble the rest in code, as the scenario builder does.
 - **"You" confuses them when several people are involved.** Asked to write to each person as "you", the model gave the other side the user's own goal. Use names.
-- **They fill fields in order.** Put the evidence before the verdict in a schema.
-- **Judge prompts need labelled cases.** Every judge change must be run against `packages/engine/tests/data/judge_cases.json` with `uv run pytest -m ollama`. Unit tests passed on the version that scored 13 of 22. The prompt was tuned on these same cases, so 22 of 22 is not an estimate of accuracy on new conversations. New failures should be added as cases.
+- **They fill fields in order.** Put the evidence before the verdict in a schema. Ask what would persuade someone after asking what that person needs, not before.
+- **They point at evidence instead of giving it.** Asked what the user could bring up, the model wrote "Alex can provide market research showing the average starting salaries", without a salary. Nobody may invent facts during a conversation, so Alex could not answer when asked for one. Asking for the words Alex would say out loud gets the figures (`main_person_tells_them` in `builder/form.py`).
+- **The judge misses requests that are simply granted.** It is asked for the final proposal, and answers null when someone just says yes to a request. In drafted scenarios it counted 15 of 22 met goals and invented none, so their odds are too low rather than too high. Two prompt changes moved the errors around without reducing them. The numbers and a suggested approach are in the scenario builder design, under "Open problem".
+- **The same judge call can give different answers.** At temperature 0, one borderline conversation was scored both ways in two runs. Compare judge versions on many cases, not on one.
+- **Judge prompts need labelled cases.** Every judge change must be run against `judge_cases.json` (salary) and `judge_goal_cases.json` (drafted scenarios) in `packages/engine/tests/data` with `uv run pytest -m ollama`. Unit tests passed on the version that scored 13 of 22. The prompt was tuned on these same cases, so 22 of 22 is not an estimate of accuracy on new conversations. New failures should be added as cases.
 
 ## Reading the results
 
 - Eight tries per approach is too few to separate approaches. In the 32-run salary simulation the best two were 4 of 8 and 3 of 8, with intervals of 22 to 78 and 14 to 69 percent.
 - The local model is agreeable. Templates need a stated limit and a stated way to change someone's mind, or the results bunch at 0 or 100 percent. The investor pitch was rewritten for this reason.
+- People need to be told what is enough and when to give ground. Drafted people asked for more each time they got an answer, until the messages ran out. The investor pitch says "once you have heard both, offer the meeting", and drafts now say the same kind of thing.
+- What someone wants to hear and what the user can say must be the same thing. The model wrote them as two answers that nearly matched: a guaranteed scholarship was wanted, a guaranteed internship was offered, and nobody gave way. Code now puts the user's words in both briefs. This made the largest difference (see the results in the scenario builder design).
 - Saved simulations keep the scores they were given. Judge fixes do not change them, so older simulations can disagree with newer ones.
 
 ## Web app
 
 - Charts of who did the talking and of when a conversation was decided were tried and removed. Neither told the approaches apart.
 - Three designs exist. Only the third is developed. The others are frozen builds of the tags `design-1-poster.1` and `design-2-dashboard`, started with `convosim-web --design 1` or `2`. They use the live API, so removing or renaming an API field breaks them.
+- Using `Scenario` as a request body makes FastAPI publish two TypeScript types for it, one for input and one for output, and they do not fit each other. The save route takes a plain object and validates it itself, which also lets it say what is wrong in one sentence.
 - Mona Sans draws tabular digits in a monospaced style, so `tabular-nums` is not used.
