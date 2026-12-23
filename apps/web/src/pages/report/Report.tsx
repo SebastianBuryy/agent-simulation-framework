@@ -7,6 +7,7 @@ import { Overview } from '../../components/Overview'
 import { Banner, Page } from '../../components/Page'
 import { isScored } from '../../lib/chart'
 import { modelName } from '../../lib/format'
+import { Characters } from './Characters'
 import { Conversations } from './Conversations'
 import { Distribution } from './Distribution'
 import { Endings } from './Endings'
@@ -30,13 +31,25 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
       <Banner
         title={headline(simulation)}
         aside={
-          <Link
-            to="/rehearse/$templateId"
-            params={{ templateId: simulation.template_id }}
-            className={buttonClass()}
-          >
-            Run again
-          </Link>
+          simulation.scenario_id ? (
+            <Link
+              to="/scenarios/$scenarioId"
+              params={{ scenarioId: simulation.scenario_id }}
+              className={buttonClass()}
+            >
+              Edit and run again
+            </Link>
+          ) : (
+            !simulation.template_id.startsWith('own:') && (
+              <Link
+                to="/rehearse/$templateId"
+                params={{ templateId: simulation.template_id }}
+                className={buttonClass()}
+              >
+                Run again
+              </Link>
+            )
+          )
         }
       >
         <p className="mt-5 max-w-[60ch] text-lg leading-snug font-medium">
@@ -120,6 +133,7 @@ function Explore({ simulation }: { simulation: SimulationDetail }) {
             runs={scored}
           />
         ))}
+        <Characters simulation={simulation} runs={scored} />
         <Moods simulation={simulation} runs={scored} />
       </Tabs.Content>
       <Tabs.Content value="conversations" className="mt-5">

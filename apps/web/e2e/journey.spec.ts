@@ -83,6 +83,34 @@ test('an impossible number blocks the start and says why', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start simulation' })).toBeDisabled()
 })
 
+test('edit a scenario of your own, run it and see who turned up', async ({ page, request }) => {
+  // Drafted through the API, so that a local model is never used here.
+  const data = { description: 'My flatmate owes me money', provider: 'fake' }
+  const { id } = (await (await request.post('/api/scenarios', { data })).json()) as { id: string }
+  await page.goto('/')
+  await expect(page.getByRole('form', { name: 'Describe your conversation' })).toBeVisible()
+  await page.locator(`a[href="/scenarios/${id}"]`).click()
+
+  const tom = page.getByRole('region', { name: 'Tom', exact: true })
+  await expect(tom).toBeVisible()
+  await expectSoundPage(page)
+  await tom.getByLabel('What only Tom knows').fill('Be nice.')
+  await expect(page.getByText(/they will agree to almost anything/)).toBeVisible()
+  await tom.getByRole('slider', { name: 'Tom, cold to warm, lowest' }).press('Home')
+  await page.getByLabel('Name of approach 1').fill('Show the bills')
+  await expect(page.getByRole('status').first()).toHaveText('Saved')
+  await page.reload()
+  await expect(page.getByLabel('Name of approach 1')).toHaveValue('Show the bills')
+
+  await chooseDemo(page)
+  await page.getByRole('button', { name: 'Start simulation' }).click()
+  await page.getByRole('tab', { name: 'What may have mattered' }).click({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { name: 'Which Tom you met' })).toBeVisible()
+  await expectSoundPage(page)
+  await page.getByRole('link', { name: 'Edit and run again' }).click()
+  await expect(page.getByLabel('Name of approach 1')).toHaveValue('Show the bills')
+})
+
 for (const template of TEMPLATES) {
   test(`the ${template} brief is accessible`, async ({ page }) => {
     await page.goto(`/rehearse/${template}`)
