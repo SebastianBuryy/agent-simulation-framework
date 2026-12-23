@@ -137,7 +137,7 @@ function Player({ run, protagonist }: { run: Run; protagonist: string }) {
               }
             >
               {isTurning && <Note title="This decided it" text={turning.reason} />}
-              {agreement?.proposal_turn === turn.index && (
+              {agreement?.terms && agreement.proposal_turn === turn.index && (
                 <Note title="The offer that was accepted" text={agreement.terms} />
               )}
             </Bubble>

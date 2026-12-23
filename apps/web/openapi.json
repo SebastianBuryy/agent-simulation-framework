@@ -636,11 +636,25 @@
       "Agreement": {
         "properties": {
           "terms": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Terms"
           },
           "proposal_turn": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Proposal Turn"
           },
           "acceptance_turn": {
@@ -654,13 +668,11 @@
         },
         "type": "object",
         "required": [
-          "terms",
-          "proposal_turn",
           "acceptance_turn",
           "acceptance_quote"
         ],
         "title": "Agreement",
-        "description": "What the two sides agreed, with the words that accepted it."
+        "description": "Where the two sides agreed. The terms are only recorded when a figure was at stake."
       },
       "Condition": {
         "properties": {

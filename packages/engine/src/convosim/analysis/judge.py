@@ -7,14 +7,17 @@ from typing import Any
 from pydantic import BaseModel
 
 from convosim.analysis.agreement import (
-    PROPOSAL_SCHEMA,
+    EVIDENCE_SCHEMAS,
     FinalProposal,
+    LastAnswer,
+    confirm_answer,
+    evidence_needed,
     find_agreement,
-    needs_agreement,
     without_agreement,
 )
+from convosim.analysis.judge_prompts import build_judge_messages
 from convosim.conversation.cleaning import strip_reasoning
-from convosim.conversation.prompts import SYSTEM_SPEAKER, build_judge_messages
+from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import (
     OutcomeSpec,
     OutcomeValue,
@@ -37,6 +40,7 @@ class _Reply(BaseModel):
     turning_point: TurningPoint | None
     objections: list[str]
     final_proposal: FinalProposal | None = None
+    last_answer: LastAnswer | None = None
 
 
 class JudgeFailed(RuntimeError):
@@ -84,10 +88,10 @@ def judge_schema(scenario: Scenario) -> dict[str, Any]:
         "required": ["outcomes", "turning_point", "objections"],
         "additionalProperties": False,
     }
-    if needs_agreement(scenario):
+    if evidence := evidence_needed(scenario):
         # Models fill fields in order, so the evidence comes before the verdicts built on it.
-        schema["properties"] = {"final_proposal": PROPOSAL_SCHEMA, **schema["properties"]}
-        schema["required"] = ["final_proposal", *schema["required"]]
+        schema["properties"] = {evidence: EVIDENCE_SCHEMAS[evidence], **schema["properties"]}
+        schema["required"] = [evidence, *schema["required"]]
     return schema
 
 
@@ -160,12 +164,17 @@ def _parse(
     reply = _Reply.model_validate_json(strip_reasoning(text).strip())
     values = validate_outcome_values(scenario.outcomes, reply.outcomes, scenario.parameter_values)
     agreement = None
-    if needs_agreement(scenario):
-        if "final_proposal" not in reply.model_fields_set:
-            raise ValueError("final_proposal: missing, expected an object or null")
-        agreement = find_agreement(reply.final_proposal, scenario, turns)
-        if agreement is None:
-            values = without_agreement(scenario.outcomes, values)
+    match evidence_needed(scenario):
+        case "final_proposal":
+            if "final_proposal" not in reply.model_fields_set:
+                raise ValueError("final_proposal: missing, expected an object or null")
+            agreement = find_agreement(reply.final_proposal, scenario, turns)
+        case "last_answer":
+            agreement = confirm_answer(reply.last_answer, scenario, turns, values)
+        case None:
+            pass
+    if agreement is None:
+        values = without_agreement(scenario.outcomes, values)
     objections = (item.strip() for item in reply.objections)
     analysis = RunAnalysis(
         turning_point=_in_range(reply.turning_point, turns),

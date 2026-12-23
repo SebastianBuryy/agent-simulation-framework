@@ -1,10 +1,10 @@
-"""All prompt text sent to models, kept in one place."""
+"""What the people in a conversation are told. The judge has its own `judge_prompts`."""
 
 from collections.abc import Sequence
 
 from convosim.conversation.cleaning import END_MARKER
 from convosim.models.run import Turn
-from convosim.models.scenario import OutcomeSpec, Persona, Scenario, Strategy
+from convosim.models.scenario import Persona, Scenario, Strategy
 from convosim.providers.base import ChatMessage
 
 SYSTEM_SPEAKER = "system"
@@ -30,48 +30,6 @@ _LAST_MESSAGE = (
     "that there is no deal today."
 )
 _NOT_STARTED = "(The conversation is about to begin.)"
-_JUDGE_INSTRUCTIONS = (
-    "You are an impartial analyst. Read the conversation below and report what "
-    "actually happened. Base every answer only on what the participants said. "
-    "Do not guess about anything the conversation does not settle."
-)
-
-_PROPOSAL_INSTRUCTIONS = (
-    "Start with final_proposal: the last concrete proposal either side made, and how the other "
-    "side answered it. The two sides are {protagonist} and everyone else. Give the proposal's "
-    "terms and its #, then the # of the other side's reply and its key words, copied exactly. "
-    "Classify the reply as one of:\n"
-    "- accepted: clearly says yes to the terms as proposed. This includes approving or "
-    "confirming what the other side asked for, or something better for them. The terms are then "
-    "the figures that were approved.\n"
-    "- conditional: says yes only if something changes, or is merely open to it.\n"
-    "- countered: answers with different terms.\n"
-    "- declined: says no.\n"
-    "- undecided: wants to think, check or follow up later.\n"
-    "- no_reply: the conversation stopped before the other side answered. The reply # and "
-    "words are then null.\n"
-    "Thanks, praise and confirmations after an acceptance are not new proposals, so look past "
-    "them to the proposal that was accepted. "
-    "Work back from the end of the conversation. When a proposal was countered and the counter "
-    "was then accepted, the final proposal is the counter. "
-    "Use null for final_proposal if nobody made a concrete proposal. The two sides have an "
-    "agreement only if the reply is accepted."
-)
-
-_FINDINGS_INSTRUCTIONS = (
-    "For turning_point, give the # of the message that decided how this conversation ended, and "
-    "one sentence on why it did. For objections, list the reasons the others gave for resisting "
-    "what {protagonist} wanted, at most three, most important first. Write each as a short "
-    "phrase in general terms, without names or # numbers, for example 'The timing is wrong'. "
-    "Leave out {protagonist}'s own requests and complaints. Use an empty list if nobody resisted."
-)
-
-
-_FIGURE_INSTRUCTIONS = (
-    "Do not calculate anything. Copy the agreed figure as it was said, and give its kind: "
-    "new_total for the full amount after the change, increase for the amount added, or percent "
-    "for a percentage. If both an amount and a percentage were agreed, copy the amount."
-)
 
 
 def join_note(persona: Persona) -> str:
@@ -99,21 +57,6 @@ def build_participant_messages(
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": _user_prompt(persona, transcript)},
-    ]
-
-
-def build_judge_messages(scenario: Scenario, transcript: Sequence[Turn]) -> list[ChatMessage]:
-    """Builds the messages that ask the judge to extract the scenario's outcomes."""
-    outcomes = "\n".join(_describe_outcome(outcome) for outcome in scenario.outcomes)
-    sections = [_JUDGE_INSTRUCTIONS, f"Situation: {scenario.situation}"]
-    if any(outcome.without_agreement for outcome in scenario.outcomes):
-        sections.append(_PROPOSAL_INSTRUCTIONS.format(protagonist=scenario.protagonist.name))
-    sections.append(f"Outcomes to report:\n{outcomes}")
-    sections.append(_FINDINGS_INSTRUCTIONS.format(protagonist=scenario.protagonist.name))
-    lines = "\n".join(_judge_line(turn) for turn in transcript) or "(No one spoke.)"
-    return [
-        {"role": "system", "content": "\n\n".join(sections)},
-        {"role": "user", "content": f"Conversation:\n{lines}"},
     ]
 
 
@@ -164,26 +107,13 @@ def _describe_other(persona: Persona) -> str:
 
 def _user_prompt(persona: Persona, transcript: Sequence[Turn]) -> str:
     if transcript:
-        body = "Conversation so far:\n" + "\n".join(_transcript_line(turn) for turn in transcript)
+        body = "Conversation so far:\n" + "\n".join(transcript_line(turn) for turn in transcript)
     else:
         body = _NOT_STARTED
     return f"{body}\n\nWrite {persona.name}'s next message."
 
 
-def _transcript_line(turn: Turn) -> str:
+def transcript_line(turn: Turn) -> str:
     if turn.speaker == SYSTEM_SPEAKER:
         return f"[{turn.text}]"
     return f"{turn.speaker}: {turn.text}"
-
-
-def _judge_line(turn: Turn) -> str:
-    return f"#{turn.index} {_transcript_line(turn)}"
-
-
-def _describe_outcome(outcome: OutcomeSpec) -> str:
-    line = f"- {outcome.name} ({outcome.type}): {outcome.description}"
-    if outcome.categories:
-        line += f" Choose one of: {', '.join(outcome.categories)}."
-    if outcome.percent_above is not None:
-        line += f" {_FIGURE_INSTRUCTIONS}"
-    return line

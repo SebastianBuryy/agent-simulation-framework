@@ -33,17 +33,17 @@ export type ActiveRun = {
 /**
  * Agreement
  *
- * What the two sides agreed, with the words that accepted it.
+ * Where the two sides agreed. The terms are only recorded when a figure was at stake.
  */
 export type Agreement = {
     /**
      * Terms
      */
-    terms: string;
+    terms?: string | null;
     /**
      * Proposal Turn
      */
-    proposal_turn: number;
+    proposal_turn?: number | null;
     /**
      * Acceptance Turn
      */

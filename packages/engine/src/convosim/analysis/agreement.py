@@ -1,7 +1,7 @@
 """Decides whether the two sides agreed, from what the judge cites in the transcript.
 
-Judges tend to report an open offer as a deal. So the judge only describes the final
-proposal and the reply to it, and the rules here decide whether that is an agreement.
+Judges tend to report an open offer as a deal, so they have to show where the agreement
+is and the rules here check it.
 """
 
 import re
@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import Agreement, OutcomeSpec, OutcomeValue, Scenario, Turn
 
+type Evidence = Literal["final_proposal", "last_answer"]
 ReplyKind = Literal["accepted", "conditional", "countered", "declined", "undecided", "no_reply"]
 
 _NON_WORD = re.compile(r"[\W_]+")
@@ -28,7 +29,14 @@ class FinalProposal(BaseModel):
     reply: ReplyKind
 
 
-PROPOSAL_SCHEMA: dict[str, Any] = {
+class LastAnswer(BaseModel):
+    """The other side's last answer to what the protagonist wanted, in its own words."""
+
+    turn: int
+    quote: str
+
+
+_PROPOSAL_SCHEMA: dict[str, Any] = {
     "type": ["object", "null"],
     "properties": {
         "terms": {"type": "string"},
@@ -42,9 +50,29 @@ PROPOSAL_SCHEMA: dict[str, Any] = {
 }
 
 
-def needs_agreement(scenario: Scenario) -> bool:
-    """Whether any outcome of `scenario` depends on the two sides agreeing."""
-    return any(outcome.without_agreement for outcome in scenario.outcomes)
+_ANSWER_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"turn": {"type": "integer"}, "quote": {"type": "string"}},
+    "required": ["turn", "quote"],
+    "additionalProperties": False,
+}
+EVIDENCE_SCHEMAS: dict[Evidence, dict[str, Any]] = {
+    "final_proposal": _PROPOSAL_SCHEMA,
+    "last_answer": _ANSWER_SCHEMA,
+}
+
+
+def evidence_needed(scenario: Scenario) -> Evidence | None:
+    """What the judge must cite before an outcome of `scenario` can rest on an agreement.
+
+    Figures are offered, countered and accepted, so there the judge describes the final
+    proposal and code decides. Judges get a plain yes or no right by themselves. There it
+    is enough to cite the answer.
+    """
+    agreed = [outcome for outcome in scenario.outcomes if outcome.without_agreement]
+    if not agreed:
+        return None
+    return "final_proposal" if any(o.type == "number" for o in agreed) else "last_answer"
 
 
 def find_agreement(
@@ -71,8 +99,7 @@ def find_agreement(
     protagonist = scenario.protagonist.name
     if (offer.speaker == protagonist) == (answer.speaker == protagonist):
         return None
-    quote = _words(proposal.reply_quote or "")
-    if not quote or f" {quote} " not in f" {_words(answer.text)} ":
+    if not _is_quoted(proposal.reply_quote or "", answer.text):
         raise ValueError(
             f"final_proposal: the reply_quote does not appear in #{answer.index}. "
             "Copy the accepting words exactly, or choose another reply if there are none"
@@ -82,6 +109,40 @@ def find_agreement(
         proposal_turn=offer.index,
         acceptance_turn=answer.index,
         acceptance_quote=proposal.reply_quote or "",
+    )
+
+
+def confirm_answer(
+    answer: LastAnswer | None,
+    scenario: Scenario,
+    turns: Sequence[Turn],
+    values: dict[str, OutcomeValue],
+) -> Agreement | None:
+    """Returns the agreement that `values` claim, once the judge has shown where it is.
+
+    Raises `ValueError`, phrased for the judge, when the cited words are not the other side's.
+    """
+    if not _claim_agreement(scenario.outcomes, values):
+        return None
+    protagonist = scenario.protagonist.name
+    said = {t.index: t.text for t in turns if t.speaker not in (SYSTEM_SPEAKER, protagonist)}
+    if answer is None or answer.turn not in said:
+        raise ValueError(f"last_answer: cite a message by someone other than {protagonist}")
+    if not _is_quoted(answer.quote, said[answer.turn]):
+        raise ValueError(
+            f"last_answer: the quote does not appear in #{answer.turn}. Copy the words exactly"
+        )
+    return Agreement(acceptance_turn=answer.turn, acceptance_quote=answer.quote)
+
+
+def _claim_agreement(outcomes: Sequence[OutcomeSpec], values: dict[str, OutcomeValue]) -> bool:
+    """Whether any value needs an agreement. True or false questions decide if there are any."""
+    agreed = [outcome for outcome in outcomes if outcome.without_agreement]
+    deciding = [outcome for outcome in agreed if outcome.type == "boolean"] or agreed
+    return any(
+        (value := values[outcome.name]) is not None
+        and value not in (outcome.without_agreement or [])
+        for outcome in deciding
     )
 
 
@@ -96,6 +157,11 @@ def without_agreement(
         else value
         for name, value in values.items()
     }
+
+
+def _is_quoted(quote: str, text: str) -> bool:
+    words = _words(quote)
+    return bool(words) and f" {words} " in f" {_words(text)} "
 
 
 def _words(text: str) -> str:

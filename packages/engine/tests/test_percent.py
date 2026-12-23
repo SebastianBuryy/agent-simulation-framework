@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 from convosim.analysis.judge import judge_schema
-from convosim.conversation.prompts import build_judge_messages
+from convosim.analysis.judge_prompts import build_judge_messages
 from convosim.models import OutcomeSpec, Parameter, Scenario
 from convosim.outcomes import OutcomeValidationError, validate_outcome_values
 from convosim.providers.fake import FakeProvider

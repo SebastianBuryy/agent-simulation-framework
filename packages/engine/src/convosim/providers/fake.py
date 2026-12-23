@@ -100,6 +100,14 @@ def _fake_proposal(transcript: str) -> dict[str, Any] | None:
     return None
 
 
+def _fake_answer(transcript: str) -> dict[str, Any]:
+    """Cites the last line by anyone but the opening speaker."""
+    lines = _JUDGE_LINE.findall(transcript)
+    answers = [(int(turn), text) for turn, speaker, text in lines if speaker != lines[0][1]]
+    turn, quote = answers[-1] if answers else (0, "")
+    return {"turn": turn, "quote": quote}
+
+
 def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str:
     properties = schema.get("properties", {})
     if "approaches" in properties:
@@ -122,6 +130,8 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
     }
     if "final_proposal" in properties:
         reply["final_proposal"] = _fake_proposal(transcript) if seed % 2 == 0 else None
+    if "last_answer" in properties:
+        reply["last_answer"] = _fake_answer(transcript)
     return json.dumps(reply)
 
 
