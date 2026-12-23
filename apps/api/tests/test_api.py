@@ -277,6 +277,19 @@ async def test_edits_are_checked_and_come_back_with_hints(client: httpx.AsyncCli
     assert (await client.get(path)).json() == edited
 
 
+async def test_a_broken_character_is_not_saved(client: httpx.AsyncClient) -> None:
+    saved = await describe(client)
+    path = f"/api/scenarios/{saved['id']}"
+    half_an_emoji = json.dumps({"scenario": saved["scenario"] | {"title": "Rent \ud83d"}})
+    refused = await client.put(
+        path, content=half_an_emoji, headers={"content-type": "application/json"}
+    )
+    assert refused.status_code == 422
+    assert "broken character" in refused.json()["detail"]
+    assert (await client.get("/api/scenarios")).status_code == 200
+    assert (await client.get(path)).json() == saved
+
+
 async def test_own_scenario_can_be_run_and_then_deleted(client: httpx.AsyncClient) -> None:
     saved = await describe(client)
     query = {"scenario_id": saved["id"], "provider": "fake", "runs_per_strategy": 2}

@@ -5,6 +5,7 @@ from convosim.models import Scenario
 from convosim.providers.base import ProviderError
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
+from pydantic_core import PydanticSerializationError
 
 from convosim_api import providers
 from convosim_api.lookup import find_provider, find_saved, get_store
@@ -59,6 +60,11 @@ async def save_scenario(scenario_id: str, body: SaveScenario, request: Request) 
     except ValidationError as error:
         problem = error.errors()[0]["msg"].removeprefix("Value error, ")
         raise HTTPException(422, f"Not saved: {problem}.") from error
+    try:
+        # Half an emoji is a valid string that cannot be sent. Once saved, it broke the whole list.
+        scenario.model_dump_json()
+    except PydanticSerializationError as error:
+        raise HTTPException(422, "Not saved: the text contains a broken character.") from error
     await get_store(request).update_scenario(scenario_id, scenario)
     return await find_saved(request, scenario_id)
 
