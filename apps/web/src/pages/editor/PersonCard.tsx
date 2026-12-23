@@ -1,0 +1,97 @@
+import type { Hint, Persona } from '../../api/generated/types.gen'
+import { Portrait } from '../../components/Portrait'
+import { TraitRanges, Versions } from '../../components/Traits'
+import { usual } from '../../lib/traits'
+import { Hints, TextField } from './fields'
+
+/** Someone in the conversation: who they are, what they keep to themselves and how they vary. */
+export function PersonCard({
+  person,
+  path,
+  hints,
+  isYou = false,
+  onChange,
+}: {
+  person: Persona
+  /** Where the person is in the scenario, which is how hints refer to them. */
+  path: string
+  hints: Hint[]
+  isYou?: boolean
+  onChange: (person: Persona) => void
+}) {
+  const about = (field: string) => hints.filter((hint) => hint.field === `${path}.${field}`)
+  const name = person.name || 'this person'
+  return (
+    <section
+      aria-label={isYou ? `${name}, you` : name}
+      className="grid gap-x-8 gap-y-6 rounded-card border border-line bg-surface p-6 shadow-card lg:grid-cols-[1fr_19rem]"
+    >
+      <div className="min-w-0 space-y-4">
+        <div className="flex items-start gap-5">
+          <Portrait
+            name={person.name}
+            levels={usual(person.traits)}
+            isYou={isYou}
+            className="size-24"
+          />
+          <div className="grid min-w-0 grow gap-3 sm:grid-cols-2">
+            <TextField
+              label={isYou ? 'Name (you)' : 'Name'}
+              value={person.name}
+              onChange={(value) => {
+                onChange({ ...person, name: value.replace(/\n/g, '') })
+              }}
+            />
+            <TextField
+              label="Role"
+              value={person.role}
+              onChange={(role) => {
+                onChange({ ...person, role })
+              }}
+            />
+          </div>
+        </div>
+        <TextField
+          label="What everyone knows"
+          rows={2}
+          value={person.public_profile}
+          onChange={(public_profile) => {
+            onChange({ ...person, public_profile })
+          }}
+        />
+        <TextField
+          label={isYou ? 'What only you know' : `What only ${name} knows`}
+          rows={3}
+          value={person.private_brief}
+          hints={about('private_brief')}
+          onChange={(private_brief) => {
+            onChange({ ...person, private_brief })
+          }}
+        />
+      </div>
+      {isYou ? (
+        <p className="text-sm leading-relaxed text-muted lg:pt-1">
+          This is you. Your words change with the approach being tried. What the others can be
+          persuaded by has to be in what only you know, or you cannot bring it up.
+        </p>
+      ) : (
+        <div className="min-w-0 rounded-xl bg-sunken p-5">
+          <h2 className="font-bold tracking-tight">Character</h2>
+          <p className="mt-1 mb-4 text-sm text-muted">
+            Set how far each trait can go. Every conversation picks a point in between.
+          </p>
+          <TraitRanges
+            person={name}
+            ranges={person.traits}
+            onChange={(traits) => {
+              onChange({ ...person, traits })
+            }}
+          />
+          <p className="mt-4 mb-2 text-sm text-muted">Some versions of {name} you may meet:</p>
+          <Versions person={person.name} ranges={person.traits} />
+          <Hints hints={about('traits')} />
+        </div>
+      )}
+    </section>
+  )
+}

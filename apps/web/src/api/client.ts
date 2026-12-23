@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import * as sdk from './generated/sdk.gen'
+import type { Scenario } from './generated/types.gen'
 
 /** An error whose message was written for the user by the API. */
 export class ApiError extends Error {}
@@ -11,9 +12,14 @@ async function unwrap<T>(result: Result<T>): Promise<T> {
   if (data !== undefined) return data
   const detail = (error as { detail?: unknown } | undefined)?.detail
   throw new ApiError(
-    typeof detail === 'string' ? detail : 'The app is not answering. Check that it is still running.',
+    typeof detail === 'string'
+      ? detail
+      : 'The app is not answering. Check that it is still running.',
   )
 }
+
+/** What to rehearse: a template or one of the user's own scenarios. */
+export type Source = { template_id: string } | { scenario_id: string }
 
 export const queries = {
   templates: queryOptions({
@@ -31,16 +37,25 @@ export const queries = {
     queryKey: ['providers'],
     queryFn: () => unwrap(sdk.getProviders()),
   }),
-  estimate: (templateId: string, provider: string, runs: number) =>
+  estimate: (source: Source, provider: string, runs: number) =>
     queryOptions({
-      queryKey: ['estimate', templateId, provider, runs],
+      queryKey: ['estimate', source, provider, runs],
       queryFn: () =>
         unwrap(
           sdk.getEstimate({
-            query: { template_id: templateId, provider, runs_per_strategy: runs },
+            query: { ...source, provider, runs_per_strategy: runs },
           }),
         ),
       staleTime: Infinity,
+    }),
+  scenarios: queryOptions({
+    queryKey: ['scenarios'],
+    queryFn: () => unwrap(sdk.getScenarios()),
+  }),
+  scenario: (id: string) =>
+    queryOptions({
+      queryKey: ['scenarios', id],
+      queryFn: () => unwrap(sdk.getScenario({ path: { scenario_id: id } })),
     }),
   simulations: queryOptions({
     queryKey: ['simulations'],
@@ -58,6 +73,17 @@ export const queries = {
         unwrap(sdk.getRun({ path: { simulation_id: simulationId, run_id: runId } })),
       staleTime: Infinity,
     }),
+}
+
+export const createScenario = (body: { description: string; provider: string }) =>
+  unwrap(sdk.createScenario({ body }))
+
+export const saveScenario = (id: string, scenario: Scenario) =>
+  unwrap(sdk.saveScenario({ path: { scenario_id: id }, body: { scenario } }))
+
+export async function deleteScenario(id: string): Promise<void> {
+  const { error } = await sdk.deleteScenario({ path: { scenario_id: id } })
+  if (error) throw new ApiError('It could not be deleted. Try again.')
 }
 
 export const startSimulation = (body: Parameters<typeof sdk.startSimulation>[0]['body']) =>

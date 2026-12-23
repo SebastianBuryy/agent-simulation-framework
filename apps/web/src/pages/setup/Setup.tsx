@@ -5,8 +5,11 @@ import { queries } from '../../api/client'
 import type { Persona, ParamValue } from '../../api/generated/types.gen'
 import { Filled, isValid, type Values } from '../../components/Filled'
 import { Banner, Page } from '../../components/Page'
-import { Avatar, Card } from '../../components/Surface'
+import { Portrait } from '../../components/Portrait'
+import { Card } from '../../components/Surface'
+import { Versions } from '../../components/Traits'
 import { lineFor } from '../../lib/lines'
+import { usual } from '../../lib/traits'
 import { Details } from './Details'
 import { RunPanel } from './RunPanel'
 
@@ -65,7 +68,16 @@ export function Setup() {
             </ul>
           </Card>
         </div>
-        <RunPanel scenario={scenario} values={values} invalid={invalid} />
+        <RunPanel
+          source={{ template_id: templateId }}
+          strategies={strategies.length}
+          parameters={values}
+          problem={
+            invalid.length > 0
+              ? `Check ${invalid.map((parameter) => parameter.label.toLowerCase()).join(' and ')}.`
+              : undefined
+          }
+        />
       </div>
     </Page>
   )
@@ -87,7 +99,12 @@ function Person({
 }) {
   return (
     <li className="flex gap-4 py-5 first:pt-0 last:pb-0">
-      <Avatar name={person.name} isYou={isYou} />
+      <Portrait
+        name={person.name}
+        levels={usual(person.traits)}
+        isYou={isYou}
+        className="size-16"
+      />
       <div className="min-w-0">
         <h3 className="font-semibold">
           {person.name}
@@ -97,7 +114,15 @@ function Person({
         <p className="mt-1 max-w-[75ch] leading-relaxed">
           <Filled text={person.public_profile} values={values} />
         </p>
-        <details className="group mt-2">
+        {Object.keys(person.traits).length > 0 && (
+          <div className="mt-4">
+            <p className="mb-2 text-sm text-muted">
+              Different every time. Some versions of {person.name} you may meet:
+            </p>
+            <Versions person={person.name} ranges={person.traits} />
+          </div>
+        )}
+        <details className="group mt-3">
           <summary className="w-fit rounded text-sm font-medium text-accent-strong hover:underline">
             Private brief
           </summary>

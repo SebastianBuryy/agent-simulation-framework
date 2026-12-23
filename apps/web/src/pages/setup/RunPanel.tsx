@@ -2,24 +2,31 @@ import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tansta
 import { useNavigate } from '@tanstack/react-router'
 import { Play } from 'lucide-react'
 import { useState } from 'react'
-import { queries, startSimulation } from '../../api/client'
-import type { Parameter, ProviderInfo, Scenario } from '../../api/generated/types.gen'
+import { queries, startSimulation, type Source } from '../../api/client'
+import type { ProviderInfo } from '../../api/generated/types.gen'
 import { Button, Select, Slider } from '../../components/Controls'
 import type { Values } from '../../components/Filled'
 import { Card } from '../../components/Surface'
 import { duration, money } from '../../lib/format'
+import { firstReady } from '../../lib/providers'
 
 const DEFAULT_RUNS = 5
 const DEFAULT_CAP_USD = 1
 
 export function RunPanel({
-  scenario,
-  values,
-  invalid,
+  source,
+  strategies,
+  parameters = {},
+  problem: blocker,
+  beforeStart,
 }: {
-  scenario: Scenario
-  values: Values
-  invalid: Parameter[]
+  source: Source
+  /** How many approaches there are. */
+  strategies: number
+  parameters?: Values
+  /** Why it cannot start yet, if it cannot. */
+  problem?: string
+  beforeStart?: () => Promise<void>
 }) {
   const { data: providers } = useSuspenseQuery(queries.providers)
   const [chosen, setChosen] = useState<string>()
@@ -30,12 +37,15 @@ export function RunPanel({
   const client = useQueryClient()
 
   const { data: estimate } = useQuery({
-    ...queries.estimate(scenario.id, provider?.name ?? '', runs),
+    ...queries.estimate(source, provider?.name ?? '', runs),
     enabled: provider !== undefined,
     placeholderData: (previous) => previous,
   })
   const start = useMutation({
-    mutationFn: startSimulation,
+    mutationFn: async (body: Parameters<typeof startSimulation>[0]) => {
+      await beforeStart?.()
+      return startSimulation(body)
+    },
     onSuccess: async (simulation) => {
       void client.invalidateQueries({ queryKey: queries.simulations.queryKey, exact: true })
       await navigate({
@@ -46,10 +56,7 @@ export function RunPanel({
   })
   if (!provider) return null
 
-  const problem =
-    invalid.length > 0
-      ? `Check ${invalid.map((parameter) => parameter.label.toLowerCase()).join(' and ')}.`
-      : (provider.problem ?? start.error?.message)
+  const problem = blocker ?? provider.problem ?? start.error?.message
   const cost =
     estimate?.cost_usd == null
       ? 'Unknown'
@@ -64,8 +71,8 @@ export function RunPanel({
       onSubmit={(event) => {
         event.preventDefault()
         start.mutate({
-          template_id: scenario.id,
-          parameters: values,
+          ...source,
+          parameters,
           provider: provider.name,
           runs_per_strategy: runs,
           max_cost_usd: provider.is_priced ? DEFAULT_CAP_USD : null,
@@ -84,7 +91,7 @@ export function RunPanel({
           max={provider.max_runs_per_strategy}
           onChange={setWanted}
         />
-        <Plan strategies={scenario.strategies.length} runs={runs} />
+        <Plan strategies={strategies} runs={runs} />
 
         <p className="mt-6 mb-1.5 text-sm font-medium">Model</p>
         <Select
@@ -114,7 +121,7 @@ export function RunPanel({
         <Button
           type="submit"
           kind="primary"
-          disabled={!provider.ready || invalid.length > 0 || start.isPending}
+          disabled={!provider.ready || blocker !== undefined || start.isPending}
           className="w-full py-3 text-base"
         >
           <Play className="size-4 fill-current" aria-hidden="true" />
@@ -147,10 +154,6 @@ function Fact({ term, value }: { term: string; value: string }) {
       <dd className="text-right font-medium">{value}</dd>
     </div>
   )
-}
-
-function firstReady(providers: ProviderInfo[]): ProviderInfo | undefined {
-  return providers.find((p) => p.ready && p.name !== 'fake') ?? providers.find((p) => p.ready)
 }
 
 function modelName({ name, model }: ProviderInfo): string {

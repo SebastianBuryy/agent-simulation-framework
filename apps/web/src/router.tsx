@@ -7,6 +7,7 @@ import {
 import { queries } from './api/client'
 import { Loading, Notice } from './components/Page'
 import { Shell } from './components/Shell'
+import { Editor } from './pages/editor/Editor'
 import { Home } from './pages/Home'
 import { Replay } from './pages/Replay'
 import { Setup } from './pages/setup/Setup'
@@ -20,6 +21,8 @@ const home = createRoute({
   loader: ({ context: { client } }) =>
     Promise.all([
       client.ensureQueryData(queries.templates),
+      client.ensureQueryData(queries.providers),
+      client.fetchQuery(queries.scenarios),
       client.fetchQuery(queries.simulations),
     ]),
   component: Home,
@@ -33,6 +36,16 @@ const setup = createRoute({
       client.ensureQueryData(queries.providers),
     ]),
   component: Setup,
+})
+const editor = createRoute({
+  getParentRoute: () => root,
+  path: '/scenarios/$scenarioId',
+  loader: ({ context: { client }, params }) =>
+    Promise.all([
+      client.ensureQueryData(queries.scenario(params.scenarioId)),
+      client.ensureQueryData(queries.providers),
+    ]),
+  component: Editor,
 })
 const simulation = createRoute({
   getParentRoute: () => root,
@@ -54,7 +67,7 @@ const replay = createRoute({
 
 export function makeRouter(client: QueryClient) {
   return createRouter({
-    routeTree: root.addChildren([home, setup, simulation, replay]),
+    routeTree: root.addChildren([home, setup, editor, simulation, replay]),
     context: { client },
     scrollRestoration: true,
     defaultPendingComponent: Loading,

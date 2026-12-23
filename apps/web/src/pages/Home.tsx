@@ -8,6 +8,7 @@ import { Card } from '../components/Surface'
 import samples from '../data/samples.json'
 import { when } from '../lib/format'
 import { byOrder, lineFor } from '../lib/lines'
+import { Describe, OwnScenarios } from './Describe'
 
 /** Real conversations, drawn on the scenario cards. */
 const SAMPLES = samples as Record<string, TurnMark[][]>
@@ -16,6 +17,7 @@ const ROWS = 16
 export function Home() {
   const { data: templates } = useSuspenseQuery(queries.templates)
   const { data: simulations } = useSuspenseQuery(queries.simulations)
+  const { data: own } = useSuspenseQuery(queries.scenarios)
   return (
     <Page>
       <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-4 pt-6 pb-9">
@@ -34,6 +36,10 @@ export function Home() {
           </li>
         ))}
       </ul>
+      <div className="mt-5">
+        <Describe />
+      </div>
+      <OwnScenarios scenarios={own} />
       {simulations.length > 0 && (
         <div id="past" className="scroll-mt-6 pt-8">
           <Card title="Past simulations">
