@@ -13,6 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from convosim_api.routes import router
 from convosim_api.runner import Runner
+from convosim_api.scenario_routes import router as scenario_router
 from convosim_api.settings import LATEST_DESIGN, Settings
 from convosim_api.store import Store, migrate
 
@@ -46,6 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # The app has no login, so only pages on this machine may talk to it.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
     app.include_router(router)
+    app.include_router(scenario_router)
     if settings.web_dist.is_dir():
         _serve_web(app, settings.web_dist.resolve())
     return app

@@ -18,6 +18,8 @@ class SimulationRow(Base):
 
     id: Mapped[str] = mapped_column(primary_key=True)
     template_id: Mapped[str]
+    # Set when the scenario is one of the user's own, until they delete it.
+    scenario_id: Mapped[str | None]
     title: Mapped[str]
     provider: Mapped[str]
     model: Mapped[str]
@@ -30,6 +32,17 @@ class SimulationRow(Base):
     created_at: Mapped[datetime] = mapped_column(index=True)
     finished_at: Mapped[datetime | None]
     objection_themes: Mapped[list[Any] | None]
+
+
+class ScenarioRow(Base):
+    """A scenario the user made, with the words it was drafted from."""
+
+    __tablename__ = "scenarios"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    description: Mapped[str]
+    scenario: Mapped[dict[str, Any]]
+    updated_at: Mapped[datetime] = mapped_column(index=True)
 
 
 class RunRow(Base):

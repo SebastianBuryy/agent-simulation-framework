@@ -1,5 +1,6 @@
-"""Reads and writes simulations. The only module that touches the database."""
+"""Reads and writes scenarios and simulations. The only module that touches the database."""
 
+import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,17 +10,21 @@ from alembic import command
 from alembic.config import Config
 from convosim.analysis.report import build_report
 from convosim.analysis.themes import ObjectionTheme
+from convosim.builder import find_hints
 from convosim.models import Run, Scenario
-from sqlalchemy import event, select, update
+from sqlalchemy import delete, event, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from convosim_api.schemas import (
+    PersonSummary,
+    SavedScenario,
+    ScenarioSummary,
     SimulationDetail,
     SimulationStatus,
     SimulationSummary,
     summarise_run,
 )
-from convosim_api.tables import RunRow, SimulationRow
+from convosim_api.tables import RunRow, ScenarioRow, SimulationRow
 
 _MIGRATIONS = Path(__file__).parent / "migrations"
 _HISTORY_LIMIT = 50
@@ -126,11 +131,71 @@ class Store:
             row = await session.get(RunRow, (simulation_id, run_id))
         return Run.model_validate(row.data) if row else None
 
+    async def add_scenario(self, description: str, scenario: Scenario) -> SavedScenario:
+        row = ScenarioRow(
+            id=uuid.uuid4().hex[:12],
+            description=description,
+            scenario=scenario.model_dump(mode="json"),
+            updated_at=now_utc(),
+        )
+        async with self._session.begin() as session:
+            session.add(row)
+        return _saved(row)
+
+    async def scenarios(self) -> list[ScenarioSummary]:
+        """The user's own scenarios, last edited first."""
+        query = select(ScenarioRow).order_by(ScenarioRow.updated_at.desc())
+        async with self._session() as session:
+            rows = (await session.scalars(query)).all()
+        return [_scenario_summary(row) for row in rows]
+
+    async def get_scenario(self, scenario_id: str) -> SavedScenario | None:
+        async with self._session() as session:
+            row = await session.get(ScenarioRow, scenario_id)
+        return _saved(row) if row else None
+
+    async def update_scenario(self, scenario_id: str, scenario: Scenario) -> None:
+        async with self._session.begin() as session:
+            await session.execute(
+                update(ScenarioRow)
+                .where(ScenarioRow.id == scenario_id)
+                .values(scenario=scenario.model_dump(mode="json"), updated_at=now_utc())
+            )
+
+    async def delete_scenario(self, scenario_id: str) -> None:
+        async with self._session.begin() as session:
+            await session.execute(
+                update(SimulationRow)
+                .where(SimulationRow.scenario_id == scenario_id)
+                .values(scenario_id=None)
+            )
+            await session.execute(delete(ScenarioRow).where(ScenarioRow.id == scenario_id))
+
+
+def _saved(row: ScenarioRow) -> SavedScenario:
+    scenario = Scenario.model_validate(row.scenario)
+    return SavedScenario(
+        id=row.id, description=row.description, scenario=scenario, hints=find_hints(scenario)
+    )
+
+
+def _scenario_summary(row: ScenarioRow) -> ScenarioSummary:
+    scenario = Scenario.model_validate(row.scenario)
+    people = [PersonSummary(name=p.name, role=p.role) for p in scenario.participants()]
+    return ScenarioSummary(
+        id=row.id,
+        title=scenario.title,
+        protagonist=people[0],
+        counterparts=people[1:],
+        updated_at=row.updated_at.replace(tzinfo=UTC),
+    )
+
 
 def _summary(row: SimulationRow, successes: Sequence[bool]) -> dict[str, Any]:
     return {
         "id": row.id,
         "template_id": row.template_id,
+        "scenario_id": row.scenario_id,
         "title": row.title,
         "provider": row.provider,
         "model": row.model,

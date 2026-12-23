@@ -158,9 +158,15 @@ class Runner:
     async def _record(self, simulation_id: str, live: _Live, event: engine.SimulationEvent) -> None:
         match event:
             case engine.RunStarted():
-                started = ActiveRun(id=event.run_id, strategy=event.strategy, turns=[])
+                started = ActiveRun(
+                    id=event.run_id, strategy=event.strategy, traits=event.traits, turns=[]
+                )
                 live.active[event.run_id] = started
-                live.publish(RunStartedEvent(run_id=event.run_id, strategy=event.strategy))
+                live.publish(
+                    RunStartedEvent(
+                        run_id=event.run_id, strategy=event.strategy, traits=event.traits
+                    )
+                )
             case engine.TurnEvent():
                 live.active[event.run_id].turns.append(event.turn)
                 live.publish(TurnEvent(run_id=event.run_id, turn=event.turn))

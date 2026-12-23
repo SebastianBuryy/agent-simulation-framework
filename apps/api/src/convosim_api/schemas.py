@@ -4,8 +4,18 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from convosim.analysis.report import Report
+from convosim.builder import Hint
+from convosim.builder.draft import MAX_DESCRIPTION
 from convosim.conversation.prompts import SYSTEM_SPEAKER
-from convosim.models import OutcomeValue, ParamValue, Run, RunStatus, Scenario, Turn
+from convosim.models import (
+    OutcomeValue,
+    ParamValue,
+    Run,
+    RunStatus,
+    Scenario,
+    TraitLevels,
+    Turn,
+)
 from convosim.simulation import DEFAULT_RUNS_PER_STRATEGY
 from pydantic import BaseModel, Field
 
@@ -26,6 +36,32 @@ class TemplateSummary(BaseModel):
     strategies: list[str]
 
 
+class DescribeScenario(BaseModel):
+    description: str = Field(min_length=1, max_length=MAX_DESCRIPTION)
+    provider: str = "ollama"
+
+
+class SaveScenario(BaseModel):
+    scenario: Scenario
+
+
+class ScenarioSummary(BaseModel):
+    """One of the user's own scenarios."""
+
+    id: str
+    title: str
+    protagonist: PersonSummary
+    counterparts: list[PersonSummary]
+    updated_at: datetime
+
+
+class SavedScenario(BaseModel):
+    id: str
+    description: str
+    scenario: Scenario
+    hints: list[Hint]
+
+
 class ProviderInfo(BaseModel):
     name: str
     model: str
@@ -43,7 +79,10 @@ class Estimate(BaseModel):
 
 
 class StartSimulation(BaseModel):
-    template_id: str
+    """Names either a template or one of the user's own scenarios."""
+
+    template_id: str | None = None
+    scenario_id: str | None = None
     parameters: dict[str, ParamValue] = {}
     provider: str = "ollama"
     runs_per_strategy: int = Field(default=DEFAULT_RUNS_PER_STRATEGY, ge=1)
@@ -73,6 +112,7 @@ class RunSummary(BaseModel):
     success: bool | None
     ended_naturally: bool | None
     moods: dict[str, str]
+    traits: dict[str, TraitLevels]
     outcome_values: dict[str, OutcomeValue]
     error: str | None
     shape: list[TurnMark]
@@ -82,6 +122,7 @@ class RunSummary(BaseModel):
 class SimulationSummary(BaseModel):
     id: str
     template_id: str
+    scenario_id: str | None
     title: str
     provider: str
     model: str
@@ -107,6 +148,7 @@ class ActiveRun(BaseModel):
 
     id: str
     strategy: str
+    traits: dict[str, TraitLevels]
     turns: list[Turn]
 
 
@@ -120,6 +162,7 @@ class RunStartedEvent(BaseModel):
     type: Literal["run_started"] = "run_started"
     run_id: str
     strategy: str
+    traits: dict[str, TraitLevels]
 
 
 class TurnEvent(BaseModel):

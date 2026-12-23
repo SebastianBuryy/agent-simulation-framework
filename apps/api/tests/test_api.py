@@ -12,6 +12,7 @@ import pytest
 from convosim_api.main import create_app
 from convosim_api.settings import Settings
 
+TRAIT_NAMES = {"warmth", "patience", "openness", "directness"}
 START = {"template_id": "salary_negotiation", "provider": "fake", "runs_per_strategy": 2}
 
 
@@ -241,3 +242,69 @@ def test_the_web_client_schema_is_current(tmp_path: Path) -> None:
     assert json.loads(schema.read_text(encoding="utf-8")) == json.loads(json.dumps(current)), (
         "Run `npm run api` in apps/web"
     )
+
+
+async def describe(client: httpx.AsyncClient) -> dict[str, Any]:
+    body = {"description": "My flatmate owes me money", "provider": "fake"}
+    response = await client.post("/api/scenarios", json=body)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def test_a_description_becomes_a_saved_scenario(client: httpx.AsyncClient) -> None:
+    saved = await describe(client)
+    assert saved["description"] == "My flatmate owes me money"
+    assert saved["hints"] == []
+    tom = saved["scenario"]["counterparts"][0]
+    assert tom["traits"]["warmth"] == {"low": 3, "high": 5}
+    (listed,) = (await client.get("/api/scenarios")).json()
+    assert (listed["id"], listed["title"]) == (saved["id"], saved["scenario"]["title"])
+    assert (await client.get(f"/api/scenarios/{saved['id']}")).json() == saved
+
+
+async def test_edits_are_checked_and_come_back_with_hints(client: httpx.AsyncClient) -> None:
+    saved = await describe(client)
+    path = f"/api/scenarios/{saved['id']}"
+    scenario = saved["scenario"]
+    scenario["counterparts"][0]["private_brief"] = "Be nice."
+    edited = (await client.put(path, json={"scenario": scenario})).json()
+    assert [hint["field"] for hint in edited["hints"]] == ["counterparts.0.private_brief"]
+
+    scenario["counterparts"][0]["name"] = scenario["protagonist"]["name"]
+    assert (await client.put(path, json={"scenario": scenario})).status_code == 422
+    assert (await client.get(path)).json() == edited
+
+
+async def test_own_scenario_can_be_run_and_then_deleted(client: httpx.AsyncClient) -> None:
+    saved = await describe(client)
+    query = {"scenario_id": saved["id"], "provider": "fake", "runs_per_strategy": 2}
+    assert (await client.get("/api/estimate", params=query)).json()["runs"] == 4
+
+    simulation_id = await start(client, template_id=None, scenario_id=saved["id"])
+    done = await wait_until_done(client, simulation_id)
+    assert done["scenario_id"] == saved["id"]
+    assert all(3 <= run["traits"]["Tom"]["warmth"] <= 5 for run in done["runs"])
+
+    assert (await client.delete(f"/api/scenarios/{saved['id']}")).status_code == 204
+    assert (await client.get(f"/api/scenarios/{saved['id']}")).status_code == 404
+    kept = (await client.get(f"/api/simulations/{simulation_id}")).json()
+    assert kept["scenario_id"] is None
+    assert kept["scenario"]["title"] == saved["scenario"]["title"]
+
+
+async def test_a_run_needs_exactly_one_scenario(client: httpx.AsyncClient) -> None:
+    for choice in ({"template_id": None}, {"scenario_id": "abc"}):
+        response = await client.post("/api/simulations", json={**START, **choice})
+        assert response.status_code == 422
+    missing = {**START, "template_id": None, "scenario_id": "abc"}
+    assert (await client.post("/api/simulations", json=missing)).status_code == 404
+
+
+async def test_live_events_say_who_turned_up(client: httpx.AsyncClient) -> None:
+    saved = await describe(client)
+    simulation_id = await start(client, template_id=None, scenario_id=saved["id"])
+    events = await stream(client, simulation_id)
+    started = [event for event in events if event["type"] == "run_started"]
+    seen = [run for run in events[0]["active"]] + started
+    assert seen
+    assert all(set(run["traits"]["Tom"]) == TRAIT_NAMES for run in seen)
