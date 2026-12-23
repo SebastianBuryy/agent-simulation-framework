@@ -306,6 +306,28 @@ def test_concurrency_defaults() -> None:
     assert BUILTIN_PROVIDERS["groq"].concurrency == 8
 
 
+def test_ollama_gets_as_many_conversations_as_it_has_slots(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("OLLAMA_NUM_PARALLEL", "4")
+    config_file = tmp_path / "convosim.toml"
+    config_file.write_text("", encoding="utf-8")
+    assert load_provider_configs(config_file)["ollama"].concurrency == 4
+
+    config_file.write_text("[providers.ollama]\nmax_concurrency = 3\n", encoding="utf-8")
+    assert load_provider_configs(config_file)["ollama"].concurrency == 3
+
+
+@pytest.mark.parametrize("slots", ["", "0", "auto"])
+def test_ollama_without_a_number_of_slots_keeps_the_default(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, slots: str
+) -> None:
+    monkeypatch.setenv("OLLAMA_NUM_PARALLEL", slots)
+    config_file = tmp_path / "convosim.toml"
+    config_file.write_text("", encoding="utf-8")
+    assert load_provider_configs(config_file)["ollama"].concurrency == 2
+
+
 def test_cost() -> None:
     config = BUILTIN_PROVIDERS["ollama"].model_copy(
         update={"input_usd_per_mtok": 0.05, "output_usd_per_mtok": 0.08}

@@ -249,7 +249,7 @@ The aggregation is pure code and deterministic. Only the clustering and summarie
 ### 8.5 Providers, concurrency, cost
 
 - A `Provider` config has: `name`, `kind` (`local | hosted`), `base_url`, `api_key_env`, default `model`, `max_concurrency`, optional per-token prices.
-- Every provider has an `asyncio.Semaphore` capping its concurrency. Defaults: Ollama 2, hosted providers 8.
+- Every provider has an `asyncio.Semaphore` capping its concurrency. Defaults: Ollama 2, or `OLLAMA_NUM_PARALLEL` if that is set, and hosted providers 8.
 - On 429 or 5xx: exponential backoff with jitter, at most 4 attempts, then the run fails with a clear error. **No unbounded loops anywhere.**
 - Token usage is recorded for every call. The estimated cost appears in the report and in the CLI output.
 - A `FakeProvider` with scripted responses is used by all unit tests.

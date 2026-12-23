@@ -13,6 +13,9 @@ from convosim.providers.openai_compat import OpenAICompatProvider
 
 CONFIG_ENV_VAR = "CONVOSIM_CONFIG"
 DEFAULT_CONFIG_FILE = Path("convosim.toml")
+# Ollama reads this itself and answers one request at a time without it. Reading it here too
+# makes one setting enough to play that many conversations side by side.
+_OLLAMA_SLOTS_ENV_VAR = "OLLAMA_NUM_PARALLEL"
 
 # The Ollama default was the fastest of three models tried on an 8 GB GPU, and tied for best
 # as judge. The hosted model names are placeholders until they are benchmarked too.
@@ -45,6 +48,14 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
 }
 
 
+def _builtin_providers() -> dict[str, ProviderConfig]:
+    configs = dict(BUILTIN_PROVIDERS)
+    slots = os.environ.get(_OLLAMA_SLOTS_ENV_VAR, "")
+    if slots.isdecimal() and int(slots) > 0:
+        configs["ollama"] = configs["ollama"].model_copy(update={"max_concurrency": int(slots)})
+    return configs
+
+
 def _resolve_config_path(config_path: Path | None) -> Path | None:
     if config_path is not None:
         return config_path
@@ -55,7 +66,7 @@ def _resolve_config_path(config_path: Path | None) -> Path | None:
 
 def load_provider_configs(config_path: Path | None = None) -> dict[str, ProviderConfig]:
     """Returns the built-in providers overlaid with `[providers.<name>]` TOML tables."""
-    configs = dict(BUILTIN_PROVIDERS)
+    configs = _builtin_providers()
     path = _resolve_config_path(config_path)
     if path is None:
         return configs

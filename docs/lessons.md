@@ -17,6 +17,12 @@ Findings that the code alone does not explain. Add to this when a test with a re
 - **The same judge call can give different answers.** At temperature 0, one borderline conversation was scored both ways in two runs. Compare judge versions on many cases, not on one.
 - **Judge prompts need labelled cases.** Every judge change must be run against `judge_cases.json` (salary) and `judge_goal_cases.json` (drafted scenarios) in `packages/engine/tests/data` with `uv run pytest -m ollama`. Unit tests passed on the version that scored 13 of 22. The prompt was tuned on these same cases, so 22 of 22 is not an estimate of accuracy on new conversations. New failures should be added as cases.
 
+## Speed (RTX 3070, `gemma4:e4b-it-qat`)
+
+- **Ollama answers one request at a time unless told otherwise.** Two conversations at once only took turns. With `OLLAMA_NUM_PARALLEL=4` and four at once, output went from 58 to 103 tokens a second. Eight at once gave 112. We read the same variable, so one setting is enough.
+- **Most of each prompt is read twice, and it hardly matters.** About 80 percent of the prompt tokens are processed again each turn, because the closing line "Write Tom's next message." comes after the last point the model can restart from. Layouts that avoid it, with one message per line or as a real chat, saved 7 and 14 percent of the time. The share of conversations that met the goal moved as well, so every template would need testing again. Not worth it for now.
+- **Conversations do not waste turns.** Most are settled within three messages of the end, so ending them earlier would save little.
+
 ## Reading the results
 
 - Eight tries per approach is too few to separate approaches. In the 32-run salary simulation the best two were 4 of 8 and 3 of 8, with intervals of 22 to 78 and 14 to 69 percent.

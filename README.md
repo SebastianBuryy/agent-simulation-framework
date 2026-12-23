@@ -87,6 +87,14 @@ Ollama is the default provider, so no flag is needed.
 
 The default model needs about 6 GB of VRAM. `qwen3.5:9b` argues its case harder and reaches firmer endings, but took about 2.7 times as long per call on an RTX 3070. To try it, pull it and add `--model qwen3.5:9b`.
 
+**Make it faster.** On most machines Ollama answers one request at a time, so a second conversation only waits for the first. Set the environment variable `OLLAMA_NUM_PARALLEL` to 4, then restart Ollama and the terminal you use for convosim. Both read it. On Windows:
+
+```powershell
+setx OLLAMA_NUM_PARALLEL 4
+```
+
+Ollama's documentation covers [macOS and Linux](https://docs.ollama.com/faq#how-do-i-configure-ollama-server). On an RTX 3070, four salary conversations took 43 seconds instead of 69, for about 200 MB more video memory. Eight at once was barely faster than four.
+
 ### With a hosted model
 
 Set the provider's API key, then pick the provider. Groq and OpenRouter are built in.
