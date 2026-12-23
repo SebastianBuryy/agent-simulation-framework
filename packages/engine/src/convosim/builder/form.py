@@ -61,11 +61,11 @@ class Other(_Form):
         "main_person can say, show or offer during this conversation, not homework for later."
     )
     # Asked for here because the model fills the form in order. Asked for with main_person, it was
-    # written before anyone knew what the others needed to hear.
-    main_person_can_bring_up: _Text = Field(
-        description="By name: what main_person says, shows or offers to give this person exactly "
-        "that. Write out the facts themselves, with figures and dates. Do not only say that a plan "
-        "or data exists."
+    # written before anyone knew what the others needed to hear. A quote gets the facts themselves.
+    # Asked what main_person can bring up, small models write that some data exists.
+    main_person_tells_them: _Text = Field(
+        description="The words main_person says to give this person exactly that, in the first "
+        "person. One or two sentences with the actual figures, dates or offer in them."
     )
     moods: list[_Text] = Field(
         min_length=2,
@@ -163,12 +163,14 @@ def to_scenario(form: DraftForm) -> Scenario:
 
 
 def _own_brief(form: DraftForm) -> str:
-    facts = dict.fromkeys(_sentence(other.main_person_can_bring_up) for other in form.others)
+    lines = [
+        f"- To {other.name}: {_sentence(other.main_person_tells_them)}" for other in form.others
+    ]
     return "\n".join(
         [
             _sentence(form.main_person.private_facts),
             f"What {form.main_person.name} can bring up:",
-            *(f"- {fact}" for fact in facts),
+            *lines,
         ]
     )
 
@@ -178,7 +180,8 @@ def _persona(other: Other, *, is_late: bool) -> Persona:
         f"What {other.name} wants: {_sentence(other.wants)}\n"
         f"{other.name}'s limit: {_sentence(other.limit)}\n"
         f"What would change {other.name}'s mind: {_sentence(other.would_change_their_mind)} "
-        "Do not reveal this. Respond to it if it comes up."
+        f"Do not reveal this. Once {other.name} has heard it, {other.name} agrees as far as the "
+        f"limit allows. If it is missing or dodged, {other.name} asks once more and then says no."
     )
     return Persona(
         name=other.name,
@@ -221,7 +224,8 @@ def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
 
 
 def _sentence(text: str) -> str:
-    return text if text.endswith((".", "!", "?")) else f"{text}."
+    ends = text.rstrip("\"'\u201d\u2019").endswith((".", "!", "?"))
+    return text if ends else f"{text}."
 
 
 def _identifier(text: str, fallback: str) -> str:

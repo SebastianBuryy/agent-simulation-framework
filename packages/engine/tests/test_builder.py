@@ -22,7 +22,7 @@ def person(name: str, *, joins_later: bool = False) -> dict[str, Any]:
         "wants": f"{name} wants to avoid the subject",
         "limit": f"{name} has no money until payday.",
         "would_change_their_mind": "Paying in two parts",
-        "main_person_can_bring_up": "Alex would take 170 euro now and 170 in February",
+        "main_person_tells_them": "I would take 170 euro now and 170 in February",
         "moods": ["tired after work", "in a good mood"],
         "warmth": 5,
         "patience": 1,
@@ -50,7 +50,7 @@ def form() -> dict[str, Any]:
                 "wants": "Peace in the kitchen",
                 "limit": "Mia will not take sides, because both are friends",
                 "would_change_their_mind": "Seeing that the electricity could be cut off",
-                "main_person_can_bring_up": "The final notice of 12 December",
+                "main_person_tells_them": "Alex says, 'We got the final notice.'",
             },
         ],
         "approaches": [
@@ -87,10 +87,16 @@ async def test_your_side_is_given_what_would_change_each_mind(form: dict[str, An
     assert scenario.protagonist.private_brief.splitlines() == [
         "Alex would accept two payments.",
         "What Alex can bring up:",
-        "- Alex would take 170 euro now and 170 in February.",
-        "- The final notice of 12 December.",
+        "- To Tom: I would take 170 euro now and 170 in February.",
+        "- To Mia: Alex says, 'We got the final notice.'",
     ]
     assert "170" not in scenario.counterparts[0].private_brief
+
+
+async def test_drafted_people_know_when_to_agree_and_when_to_refuse(form: dict[str, Any]) -> None:
+    brief = (await draft(form)).counterparts[0].private_brief
+    assert "Once Tom has heard it, Tom agrees as far as the limit allows." in brief
+    assert "If it is missing or dodged, Tom asks once more and then says no." in brief
 
 
 async def test_drafted_people_vary_around_their_usual_character(form: dict[str, Any]) -> None:
