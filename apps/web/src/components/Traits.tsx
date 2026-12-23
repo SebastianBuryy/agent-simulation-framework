@@ -74,12 +74,17 @@ function Range({
 /** Some of the people a set of ranges can produce. */
 export function Versions({ person, ranges }: { person: string; ranges: Ranges }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="grid max-w-84 grid-cols-6 gap-2">
       {versions(ranges, 6).map((levels, index) => (
         <li key={index}>
           <Tip content={sentence(describe(levels) || 'nothing unusual')}>
-            <span tabIndex={0} role="img" aria-label={`${person}, ${describe(levels) || 'as usual'}`}>
-              <Portrait name={person} levels={levels} className="size-12" />
+            <span
+              tabIndex={0}
+              role="img"
+              aria-label={`${person}, ${describe(levels) || 'as usual'}`}
+              className="block rounded-[30%]"
+            >
+              <Portrait name={person} levels={levels} className="w-full" />
             </span>
           </Tip>
         </li>
