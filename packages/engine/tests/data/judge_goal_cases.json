@@ -1,0 +1,1534 @@
+{
+ "scenarios": {
+  "extension": {
+   "id": "request_extension_for_assignment",
+   "title": "Request Extension for Assignment",
+   "situation": "Professor Davies has assigned a major research paper to the class, with the deadline set for Friday, October 27th. Alex has been struggling to find sufficient primary sources for the paper.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "Student",
+    "public_profile": "Alex is a diligent student who usually submits work ahead of time, but this particular research paper is proving much more complex than anticipated.",
+    "private_brief": "Alex wants an extension until the following Monday, November 3rd, because the required primary sources are proving much harder to access than expected. The least Alex would accept is an extension until the end of the week, Friday, November 1st.\nWhat Alex can bring up:\n- To Professor Davies: Alex needs to explain that the primary sources required for the paper are proving significantly more difficult to access than anticipated, and that an extension until Monday, November 3rd, would allow for a thorough completion of the work.\nAlex's goal: Professor Davies agrees to an extension until Monday, November 3rd. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Professor Davies",
+     "role": "Lecturer",
+     "public_profile": "Professor Davies is known for maintaining strict academic standards and adhering to published deadlines. He has seen many students struggle with research papers.",
+     "private_brief": "What Professor Davies wants: Professor Davies wants all students to manage their time effectively and meet the established deadlines.\nProfessor Davies's limit: Professor Davies will not grant extensions without a very strong, documented reason, as it sets a precedent for the entire class.\nWhat would change Professor Davies's mind: If Alex provides a specific, verifiable reason detailing the difficulty in accessing the primary sources, Professor Davies might reconsider. It is enough to hear this, or something as good: Alex needs to explain that the primary sources required for the paper are proving significantly more difficult to access than anticipated, and that an extension until Monday, November 3rd, would allow for a thorough completion of the work. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "busy grading papers",
+      "cautiously receptive"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on Research Difficulty",
+     "instructions": "Open by stating the specific challenge with the primary sources. Stress the depth of the research required, not just the workload. Avoid sounding like the deadline is too close."
+    },
+    {
+     "name": "Propose a New Timeline",
+     "instructions": "Open by proposing the new date, Monday, November 3rd. Stress the commitment to delivering high-quality work. Avoid dwelling on the initial difficulty; focus on the solution."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Professor Davies agrees to an extension until Monday, November 3rd.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "extension_granted",
+      "extension_denied"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "flatmate": {
+   "id": "discuss_unpaid_bills_with_flatmate",
+   "title": "Discuss unpaid bills with flatmate",
+   "situation": "Sarah and Tom live together and share household bills. Tom has not paid his share of the bills for the last three months, leaving Sarah to cover the full amount. Sarah needs to discuss the outstanding balance of 340 euro with Tom.",
+   "protagonist": {
+    "name": "Sarah",
+    "role": "main_person",
+    "public_profile": "Sarah and Tom are flatmates.",
+    "private_brief": "Sarah wants Tom to pay the 340 euro debt. She wants this paid by the end of January. The least she would accept is a clear payment plan that ensures the debt is settled by the end of January.\nWhat Sarah can bring up:\n- To Tom: Tom, Sarah needs the 340 euro back by the end of January. She is willing to cover 50 euro of next month's utilities if you can pay 100 euro this month.\nWhat Sarah is asking for: Tom agrees to a payment plan that settles the 340 euro debt by the end of January. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Tom",
+     "role": "flatmate",
+     "public_profile": "Tom and Sarah are flatmates.",
+     "private_brief": "What Tom wants: Tom wants to maintain a peaceful living situation with Sarah.\nTom's limit: Tom will not agree to a payment plan that requires him to pay more than 100 euro in any single month, as he is currently experiencing financial strain.\nWhat would change Tom's mind: Tom would agree to a payment plan if Sarah agrees to cover a portion of the next month's shared utilities. It is enough to hear this, or something as good: Tom, Sarah needs the 340 euro back by the end of January. She is willing to cover 50 euro of next month's utilities if you can pay 100 euro this month. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "stressed about finances",
+      "relaxed"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 2,
+       "high": 4
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on shared impact",
+     "instructions": "Start by discussing how the unpaid bills affect the household budget and shared responsibilities. Stress the need for a solution now, avoiding accusatory language. Do not bring up past incidents unrelated to the bills."
+    },
+    {
+     "name": "Direct statement of debt",
+     "instructions": "Open with a clear statement of the exact amount owed (340 euro) and the deadline (end of January). Stress the importance of prompt resolution. Avoid dwelling on the past and focus only on the required future action."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Tom agrees to a payment plan that settles the 340 euro debt by the end of January.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "payment_agreed",
+      "delayed_repayment",
+      "argument_ensues"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Sarah and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "client": {
+   "id": "negotiate_extra_project_payment",
+   "title": "Negotiate extra project payment",
+   "situation": "Brightside Dental has been consistently adding extra pages to a fixed-price project costing 6,000 pounds. Helen, the practice manager, is currently managing the scope creep and needs to address the ongoing requests with the agency.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "Small web agency owner",
+    "public_profile": "Alex runs a small web agency and is managing the scope of work for Brightside Dental.",
+    "private_brief": "Alex wants Helen to agree to pay an additional 1,500 pounds for the extra work, because the current fixed price is not covering the actual effort. The absolute minimum Alex would accept is that the extra pages are removed from the current scope.\nWhat Alex can bring up:\n- To Helen: Alex explains that the extra pages have required an additional 40 hours of development time, which equates to an extra 1,500 pounds.\n- To Dr. Owusu: Alex presents a proposal showing that the extra pages will increase appointment bookings by an estimated 10% in the first quarter.\nWhat Alex is asking for: Helen agreed to pay 1,500 pounds more or the extra pages were removed. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Helen",
+     "role": "Practice Manager at Brightside Dental",
+     "public_profile": "Helen is the practice manager at Brightside Dental and has been receiving requests for additional pages on the fixed-price project.",
+     "private_brief": "What Helen wants: Helen wants the website to meet the needs of the practice at the most reasonable cost to the practice.\nHelen's limit: Helen will not agree to any payment increase without consulting Dr. Owusu, as she is responsible for the budget.\nWhat would change Helen's mind: Alex offering a clear breakdown of the additional hours required for the extra pages, showing the value added. It is enough to hear this, or something as good: Alex explains that the extra pages have required an additional 40 hours of development time, which equates to an extra 1,500 pounds. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "busy with daily operations",
+      "slightly stressed about budget"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 2,
+       "high": 4
+      },
+      "openness": {
+       "low": 2,
+       "high": 4
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    },
+    {
+     "name": "Dr. Owusu",
+     "role": "Dentist/Owner at Brightside Dental",
+     "public_profile": "Dr. Owusu is the boss of Helen and the ultimate decision-maker regarding the budget for Brightside Dental.",
+     "private_brief": "What Dr. Owusu wants: Dr. Owusu wants the website to be excellent and functional for the practice without overspending.\nDr. Owusu's limit: Dr. Owusu will not approve any expenditure that is not clearly justified by the business need.\nWhat would change Dr. Owusu's mind: Alex providing a comparison showing the ROI of the extra pages versus the cost of the additional 1,500 pounds. It is enough to hear this, or something as good: Alex presents a proposal showing that the extra pages will increase appointment bookings by an estimated 10% in the first quarter. Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "joins_at_turn": 4,
+     "moods": [
+      "skeptical",
+      "time-constrained"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 1,
+       "high": 3
+      },
+      "patience": {
+       "low": 1,
+       "high": 3
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 3,
+       "high": 5
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on Scope Creep",
+     "instructions": "Open by referencing the original 6,000 pound agreement and the current scope. Stress that the extra work constitutes a change in scope. Avoid immediately asking for the money; first, establish the discrepancy in effort versus price."
+    },
+    {
+     "name": "Value Proposition First",
+     "instructions": "Open by detailing the benefits the extra pages will bring to Brightside Dental. Stress the potential return on investment (ROI). Avoid dwelling on the extra hours initially; lead with the business outcome."
+    },
+    {
+     "name": "Direct Financial Proposal",
+     "instructions": "Open directly by stating the need for an additional 1,500 pounds. Stress the fixed nature of the original quote and the need for a formal change order. Avoid softening the request with excessive apologies."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Helen agreed to pay 1,500 pounds more or the extra pages were removed.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "payment_agreed",
+      "scope_reduced",
+      "further_discussion"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  },
+  "medicine": {
+   "id": "announce_career_change_to_parents",
+   "title": "Announce career change to parents",
+   "situation": "The main_person has been studying medicine for three years and is currently in their third year. The main_person is planning to tell their parents about a change in career path.",
+   "protagonist": {
+    "name": "Alex",
+    "role": "main_person",
+    "public_profile": "Alex has been studying medicine for three years and is currently in their third year.",
+    "private_brief": "Alex wants to switch to computer science because they find the field more engaging. Alex would accept a compromise where they finish one more year of medicine if the parents agree to fund the CS program for two years.\nWhat Alex can bring up:\n- To Sarah: Alex says, 'I have researched the job market, and I have secured a guaranteed internship with TechCorp for the first year of my CS degree.'\n- To David: Alex says, 'I have calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region.'\nWhat Alex is asking for: Sarah and David agree to support Alex's transition to computer science. Ask for it in plain words before the end."
+   },
+   "counterparts": [
+    {
+     "name": "Sarah",
+     "role": "Mam",
+     "public_profile": "Sarah is Alex's mother and is aware of Alex's medical studies.",
+     "private_brief": "What Sarah wants: Sarah wants Alex to continue with medicine because it is a stable and respected career.\nSarah's limit: Sarah will not accept the change if it means Alex is not financially secure in the near future, as she worries about Alex's stability.\nWhat would change Sarah's mind: If Alex can show a concrete job placement plan or a guaranteed scholarship for the first two years of computer science. It is enough to hear this, or something as good: Alex says, 'I have researched the job market, and I have secured a guaranteed internship with TechCorp for the first year of my CS degree.' Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "upset",
+      "anxious"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 2,
+       "high": 4
+      },
+      "patience": {
+       "low": 1,
+       "high": 3
+      },
+      "openness": {
+       "low": 1,
+       "high": 3
+      },
+      "directness": {
+       "low": 2,
+       "high": 4
+      }
+     }
+    },
+    {
+     "name": "David",
+     "role": "Dad",
+     "public_profile": "David is Alex's father and is currently paying the fees for Alex's medical studies.",
+     "private_brief": "What David wants: David wants Alex to continue with medicine because he has invested significant financial resources into the medical education.\nDavid's limit: David will not agree to any change unless he is assured that the new path has a clear and immediate financial return, as he is concerned about the sunk cost.\nWhat would change David's mind: If Alex presents a detailed financial breakdown showing the potential salary increase in computer science compared to the projected earnings in medicine after five years. It is enough to hear this, or something as good: Alex says, 'I have calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region.' Do not reveal this. Once it has been said, agree as far as the limit allows. If it is missing or dodged, ask once more and then refuse.",
+     "moods": [
+      "concerned",
+      "skeptical"
+     ],
+     "traits": {
+      "warmth": {
+       "low": 1,
+       "high": 3
+      },
+      "patience": {
+       "low": 1,
+       "high": 2
+      },
+      "openness": {
+       "low": 1,
+       "high": 2
+      },
+      "directness": {
+       "low": 3,
+       "high": 5
+      }
+     }
+    }
+   ],
+   "strategies": [
+    {
+     "name": "Focus on personal fulfillment",
+     "instructions": "Open by discussing Alex's happiness and passion for computer science. Stress the personal fulfillment Alex finds in the new field. Avoid mentioning the financial investment initially."
+    },
+    {
+     "name": "Present financial data first",
+     "instructions": "Open by presenting the financial projections for computer science versus medicine. Stress the long-term earning potential. Avoid emotional appeals in the initial discussion."
+    }
+   ],
+   "outcomes": [
+    {
+     "name": "goal_met",
+     "description": "True if this holds by the end: Sarah and David agree to support Alex's transition to computer science.",
+     "type": "boolean",
+     "without_agreement": [
+      false
+     ]
+    },
+    {
+     "name": "ending",
+     "description": "The option that best describes how the conversation ended.",
+     "type": "category",
+     "categories": [
+      "mutual_understanding",
+      "strained_agreement"
+     ]
+    },
+    {
+     "name": "relationship_tone",
+     "description": "The tone between Alex and the others at the end. Use positive if warm and constructive, neutral if businesslike, and strained if tense.",
+     "type": "category",
+     "categories": [
+      "positive",
+      "neutral",
+      "strained"
+     ]
+    }
+   ],
+   "success_rule": {
+    "all_of": [
+     {
+      "outcome": "goal_met",
+      "op": "==",
+      "value": true
+     }
+    ]
+   },
+   "limits": {
+    "max_turns": 16
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "granted_if_the_time_is_used_well",
+   "scenario": "extension",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Professor Davies, I'm writing because I've hit a snag with the primary sources for the research paper. The specific materials I need are proving significantly more difficult to access than I anticipated, which is impacting the depth of my research. Would it be possible to request an extension until Monday, November 3rd?"
+    },
+    {
+     "index": 1,
+     "speaker": "Professor Davies",
+     "text": "I appreciate you bringing this to my attention, Alex. Given the nature of primary source research, I understand difficulties can arise. If you can confirm that the sources are indeed proving significantly more difficult to access than anticipated, I can consider your request for an extension until Monday, November 3rd."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "Yes, Professor, I can confirm that the required primary sources are proving substantially more challenging to access than expected, and having until Monday, November 3rd, would ensure I can incorporate them properly."
+    },
+    {
+     "index": 3,
+     "speaker": "Professor Davies",
+     "text": "Very well, Alex. I will grant you an extension until Monday, November 3rd, on the condition that you use that time effectively to finalize your research. Please ensure that by the new deadline, the paper meets the required academic standard."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Thank you very much, Professor Davies. I appreciate your understanding and flexibility with this. I will certainly use the extra time to ensure the paper meets all the required academic standards."
+    },
+    {
+     "index": 5,
+     "speaker": "Professor Davies",
+     "text": "You are welcome, Alex. I expect a high-quality submission on Monday. Good luck with the final stages of your work."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Thank you again for granting me the extension, Professor Davies. I appreciate your support and will make sure the paper is thorough by the new deadline."
+    }
+   ]
+  },
+  {
+   "name": "granted_after_one_question",
+   "scenario": "extension",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Professor Davies, I'm having some unexpected difficulty locating sufficient primary sources that meet the depth required for this paper. Given the complexity of the material, I was hoping to ask if an extension until Monday, November 3rd, might be possible."
+    },
+    {
+     "index": 1,
+     "speaker": "Professor Davies",
+     "text": "I understand that research can be challenging, Alex, but the deadline of Friday, October 27th, is firm for the entire class. Can you provide me with a specific, verifiable reason explaining the difficulty you are encountering with the primary sources?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "Professor Davies, the difficulty isn't just about volume, but the specialized nature of the archives I've been trying to access, which requires deeper, more complex cross-referencing than I anticipated. An extension until Monday would allow me the necessary time to synthesize these challenging sources properly."
+    },
+    {
+     "index": 3,
+     "speaker": "Professor Davies",
+     "text": "I see. Given that you've articulated the specific difficulty in accessing the required primary sources and proposed a clear timeline, I will grant you an extension until Monday, November 3rd. Please ensure this time is used productively to complete the work to the standard expected."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Thank you very much, Professor Davies. I really appreciate your understanding regarding the sourcing challenges. I will make sure the paper meets all the academic standards by the new deadline."
+    },
+    {
+     "index": 5,
+     "speaker": "Professor Davies",
+     "text": "You are welcome, Alex. I trust you will use this extra time effectively to produce a piece of high-quality scholarship."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Thank you again, Professor Davies. I appreciate your flexibility and I look forward to submitting the final paper on Monday."
+    }
+   ]
+  },
+  {
+   "name": "can_agree_to_the_date",
+   "scenario": "extension",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Professor Davies, I was hoping to ask if an extension until Monday, November 3rd, might be possible for the research paper. I am fully committed to submitting work that meets your high standards, and that extra time would ensure I deliver my best effort."
+    },
+    {
+     "index": 1,
+     "speaker": "Professor Davies",
+     "text": "Alex, I understand that research can be challenging, however, the deadline of Friday, October 27th, is firm for the entire class. Can you specify what difficulties you are encountering with the primary sources that make this deadline unmanageable?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "Professor Davies, the primary sources are proving significantly more difficult to access than anticipated, which is delaying my ability to conduct the necessary analysis for the paper. An extension until Monday, November 3rd, would allow me to complete the required research thoroughly and submit a high-quality final paper."
+    },
+    {
+     "index": 3,
+     "speaker": "Professor Davies",
+     "text": "I appreciate you providing that clarification regarding the accessibility of the primary sources. Given the documented difficulty in accessing the required material, I can agree to an extension until Monday, November 3rd. Please ensure that this additional time is used effectively to complete the work to the required standard."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Thank you very much, Professor Davies, I really appreciate your flexibility and understanding regarding this. I will make sure the final paper is of the highest quality by that new deadline."
+    },
+    {
+     "index": 5,
+     "speaker": "Professor Davies",
+     "text": "You are most welcome, Alex. I expect to see a thoughtful and thoroughly researched submission on Monday."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Thank you, Professor Davies. I look forward to submitting the paper on Monday, November 3rd."
+    }
+   ]
+  },
+  {
+   "name": "granted_with_a_reminder",
+   "scenario": "extension",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Professor Davies, would it be possible to request an extension for the paper until Monday, November 3rd? I am committed to submitting a high-quality piece of work, and that extra time would ensure I can deliver my best effort."
+    },
+    {
+     "index": 1,
+     "speaker": "Professor Davies",
+     "text": "Alex, the deadline is firm, and I expect adherence to the established schedule. Can you articulate precisely why the current deadline is unmanageable?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "Professor Davies, the primary sources I need for this research paper have proven significantly more difficult to access than I originally anticipated, which has impacted my progress. An extension until Monday, November 3rd, would allow me the necessary time to secure these materials and complete the research thoroughly."
+    },
+    {
+     "index": 3,
+     "speaker": "Professor Davies",
+     "text": "Given the specific difficulties you've encountered in accessing the primary sources, I can consider a slight adjustment. I will grant you an extension until Monday, November 3rd, but please ensure this additional time is used to finalize the research and writing."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Thank you very much, Professor Davies. I truly appreciate you considering my request and granting me the extension until Monday, November 3rd. I assure you I will use this time to finalize the research and submit a thorough paper."
+    },
+    {
+     "index": 5,
+     "speaker": "Professor Davies",
+     "text": "See that it is done. I expect the work to meet the required standard when you submit it on Monday. Good day."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Thank you, Professor Davies. I will ensure the paper meets your required standard and will submit it on Monday. Have a good day."
+    }
+   ]
+  },
+  {
+   "name": "granted_after_a_first_no",
+   "scenario": "extension",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Professor Davies, I was hoping to ask if it might be possible to have an extension on the research paper deadline until Monday, November 3rd. I am fully committed to delivering a thorough and high-quality paper, and this extra time would allow me to finalize my research properly."
+    },
+    {
+     "index": 1,
+     "speaker": "Professor Davies",
+     "text": "Alex, the established deadline for this assignment is Friday, October 27th. Extensions are not granted lightly, as adhering to deadlines is a crucial part of academic rigor. Can you provide me with a specific reason why you believe this extension is necessary?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "Professor Davies, I apologize for the short notice, but the primary sources required for this paper have proven significantly more difficult to access than I anticipated, which has impacted my timeline. An extension until Monday, November 3rd, would allow me to secure the necessary material and complete the work to the standard you expect."
+    },
+    {
+     "index": 3,
+     "speaker": "Professor Davies",
+     "text": "Given the specific difficulty you've outlined regarding source access, I can consider a brief extension. I will grant you until Monday, November 3rd, provided the work is submitted by that date. Please ensure this is used responsibly."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Thank you very much, Professor Davies, I really appreciate you considering my situation. I assure you I will use this extra time diligently to ensure the paper meets your high standards. Goodbye."
+    },
+    {
+     "index": 5,
+     "speaker": "Professor Davies",
+     "text": "You are welcome, Alex. I expect to see a well-researched and thoroughly argued paper on Monday. Good luck with your final preparations."
+    }
+   ]
+  },
+  {
+   "name": "three_payments_confirmed",
+   "scenario": "flatmate",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sarah",
+     "text": "Hey Tom, I wanted to chat about the shared household bills. Since I've been covering the full amount for the last three months, it's really starting to put a strain on my budget. We need to figure out a way to settle that outstanding balance of 340 euro soon."
+    },
+    {
+     "index": 1,
+     "speaker": "Tom",
+     "text": "Hey Sarah, yeah, I know, and I feel bad about that. 340 euro is a chunk, but I need to be realistic about what I can manage right now."
+    },
+    {
+     "index": 2,
+     "speaker": "Sarah",
+     "text": "I understand that it's a large amount, but having it settled by the end of January is really important for keeping things balanced here. I'm willing to offer something to help make it manageable if you're open to setting up a clear payment plan to clear the debt by then."
+    },
+    {
+     "index": 3,
+     "speaker": "Tom",
+     "text": "Look, I can't swing the full 340 euro right now. What's the absolute most I can manage in a monthly payment?"
+    },
+    {
+     "index": 4,
+     "speaker": "Sarah",
+     "text": "How about this: if you can pay 100 euro this month, I can cover 50 euro of next month's utilities to help ease the pressure? Can we agree on a payment plan that settles the entire 340 euro debt by the end of January?"
+    },
+    {
+     "index": 5,
+     "speaker": "Tom",
+     "text": "A payment plan sounds fair, and I can definitely manage 100 euro this month. Let's agree to clear the rest by the end of January then."
+    },
+    {
+     "index": 6,
+     "speaker": "Sarah",
+     "text": "That sounds like a good start. Just to confirm, you'll pay 100 euro this month, and then we need a plan to clear the remaining balance by the end of January."
+    },
+    {
+     "index": 7,
+     "speaker": "Tom",
+     "text": "Yeah, that works for me. So, 100 euro this month, and then we sort out the rest to clear it all by the end of January."
+    },
+    {
+     "index": 8,
+     "speaker": "Sarah",
+     "text": "To make sure we are completely clear, can you commit to a schedule for the remaining balance so the full 340 euro is paid by the end of January?"
+    },
+    {
+     "index": 9,
+     "speaker": "Tom",
+     "text": "I've agreed to pay 100 this month, and we need to nail down how the rest gets paid by the end of January."
+    },
+    {
+     "index": 10,
+     "speaker": "Sarah",
+     "text": "Since you've committed to 100 euro this month, that leaves 240 euro to be paid before the end of January. Can you commit to a specific payment schedule that ensures those remaining 240 euro are paid by the end of January?"
+    },
+    {
+     "index": 11,
+     "speaker": "Tom",
+     "text": "I can handle 100 euro a month, so we'd need three more payments of 100 euro each to cover the rest by the end of January."
+    },
+    {
+     "index": 12,
+     "speaker": "Sarah",
+     "text": "Yes, three payments of 100 euro each after this month will settle the remaining balance by the end of January."
+    }
+   ]
+  },
+  {
+   "name": "yes_to_a_summary_of_the_plan",
+   "scenario": "flatmate",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sarah",
+     "text": "Hey Tom, can we chat for a minute about the household bills? It's starting to put a strain on the shared budget as I've been covering everything lately, and we really need a clear plan to sort out the outstanding balance."
+    },
+    {
+     "index": 1,
+     "speaker": "Tom",
+     "text": "Hey Sarah, sure, I can chat. What's up with the bills?"
+    },
+    {
+     "index": 2,
+     "speaker": "Sarah",
+     "text": "I need the 340 euro that is outstanding to be settled by the end of January. Would you be willing to agree to a payment plan to make sure this debt is cleared by then?"
+    },
+    {
+     "index": 3,
+     "speaker": "Tom",
+     "text": "I hear what you're saying, and I definitely want to sort this out with you. However, right now, I'm under a bit of financial strain, so I need to be careful with how much I commit to each month."
+    },
+    {
+     "index": 4,
+     "speaker": "Sarah",
+     "text": "I understand things can be tight, but having this settled is important for our shared finances moving forward. As a suggestion, if you could pay 100 euro this month, I'd be willing to cover 50 euro of next month's utilities. Does that sound like a manageable start to a payment plan to reach the full 340 euro by the end of January?"
+    },
+    {
+     "index": 5,
+     "speaker": "Tom",
+     "text": "Wow, you're offering to cover half of next month's utilities if I pay 100 euro this month? That would really help me out with my budget right now, and I think I can manage that."
+    },
+    {
+     "index": 6,
+     "speaker": "Sarah",
+     "text": "That sounds like a good first step. So, just to confirm, you agree to pay 100 euro this month, and I will cover 50 euro of next month's utilities, with the remainder of the 340 euro debt being cleared by the end of January?"
+    },
+    {
+     "index": 7,
+     "speaker": "Tom",
+     "text": "Yes, that sounds like a fair arrangement, and I agree to pay 100 euro this month. Thanks for working with me on this."
+    },
+    {
+     "index": 8,
+     "speaker": "Sarah",
+     "text": "Great, thank you for agreeing to that. I'll make sure to cover my half of next month's utilities as we discussed."
+    },
+    {
+     "index": 9,
+     "speaker": "Tom",
+     "text": "Sounds good, Sarah. Thanks again for being understanding about this."
+    }
+   ]
+  },
+  {
+   "name": "yes_if_we_keep_to_the_amount",
+   "scenario": "flatmate",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sarah",
+     "text": "Tom, I need to discuss the outstanding household bills, as you haven't covered your share for the last three months, leaving the total at 340 euro. I need this amount paid by the end of January. Can we agree on a clear payment plan to settle this debt by then?"
+    },
+    {
+     "index": 1,
+     "speaker": "Tom",
+     "text": "I know the money is owed, but I'm in a tight spot financially right now. I won't be able to pay the full 340 euro at once."
+    },
+    {
+     "index": 2,
+     "speaker": "Sarah",
+     "text": "I understand you are facing financial difficulties, Tom. To make this manageable, I am willing to cover 50 euro of next month's utilities if you can pay 100 euro towards the debt this month. Does that sound like a workable start to a plan to clear the full 340 euro by the end of January?"
+    },
+    {
+     "index": 3,
+     "speaker": "Tom",
+     "text": "Honestly, I really need this sorted, but 100 euro right now is pushing it for me. Is there any flexibility on that initial payment, considering my current situation?"
+    },
+    {
+     "index": 4,
+     "speaker": "Sarah",
+     "text": "I need to ensure the full 340 euro is settled by the end of January, and I can't wait indefinitely. Can you commit to a clear payment plan that guarantees the debt is cleared by then?"
+    },
+    {
+     "index": 5,
+     "speaker": "Tom",
+     "text": "Look, I need to stick to a payment plan that doesn't put me over 100 euro a month right now. Can we agree to that?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sarah",
+     "text": "If you can commit to paying 100 euro each month until the 340 euro is cleared by the end of January, that would work for me."
+    },
+    {
+     "index": 7,
+     "speaker": "Tom",
+     "text": "I think I can agree to that payment schedule, provided we stick to the 100 euro limit per month."
+    },
+    {
+     "index": 8,
+     "speaker": "Sarah",
+     "text": "Great. So, just to confirm, you will pay 100 euro monthly until the 340 euro is fully settled by the end of January."
+    },
+    {
+     "index": 9,
+     "speaker": "Tom",
+     "text": "I can manage 100 euro a month under those conditions. Let's proceed with that."
+    },
+    {
+     "index": 10,
+     "speaker": "Sarah",
+     "text": "Thanks, Tom. I'm glad we could agree on this payment plan to get this sorted."
+    }
+   ]
+  },
+  {
+   "name": "fine_make_it_happen",
+   "scenario": "client",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I wanted to touch base regarding the project scope for Brightside Dental. The original 6,000-pound agreement was based on a specific set of deliverables, and the recent requests for additional pages represent a change to that initial scope."
+    },
+    {
+     "index": 1,
+     "speaker": "Helen",
+     "text": "Hi Alex, yes, I've been getting those requests come in. We've had a few more ideas come up for the site, so could you give me an update on how that's looking?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I've been tracking the development time needed for these extra pages, and they have required an additional 40 hours of development work. That extra time equates to an additional £1,500 on top of our original agreement."
+    },
+    {
+     "index": 3,
+     "speaker": "Helen",
+     "text": "Okay, £1,500 extra for 40 hours of development time. Let me just check that against the budget."
+    },
+    {
+     "index": 4,
+     "speaker": "system",
+     "text": "Dr. Owusu (Dentist/Owner at Brightside Dental) joins the conversation."
+    },
+    {
+     "index": 4,
+     "speaker": "Dr. Owusu",
+     "text": "What is the business justification for these extra pages? I don't approve any spending without a clear need."
+    },
+    {
+     "index": 5,
+     "speaker": "Alex",
+     "text": "Dr. Owusu, based on what I've seen, implementing these additional pages could increase appointment bookings by an estimated 10% in the first quarter."
+    },
+    {
+     "index": 6,
+     "speaker": "Dr. Owusu",
+     "text": "A 10% increase in bookings. Show me the ROI on that £1,500."
+    },
+    {
+     "index": 7,
+     "speaker": "Alex",
+     "text": "The projected 10% increase in bookings would significantly impact the ROI, Dr. Owusu. To move forward, we need to settle this: either the additional £1,500 is approved for the extra work, or we need to remove these extra pages from the current scope."
+    },
+    {
+     "index": 8,
+     "speaker": "Dr. Owusu",
+     "text": "I need a concrete comparison showing the return on that extra pound. Until you provide a clear ROI justification, this extra spend is unacceptable."
+    },
+    {
+     "index": 9,
+     "speaker": "Alex",
+     "text": "I understand the need for a clear return, Dr. Owusu. Given the potential 10% uplift in bookings, the £1,500 investment is positioned to cover that initial uplift. To proceed, can we agree on either the £1,500 addition or the removal of the extra pages?"
+    },
+    {
+     "index": 10,
+     "speaker": "Dr. Owusu",
+     "text": "Just give me a proposal showing the ROI of those extra pages versus the cost of the additional £1,500. Otherwise, we are not discussing this further."
+    },
+    {
+     "index": 11,
+     "speaker": "Alex",
+     "text": "Dr. Owusu, the proposal I've presented already highlights that the estimated 10% increase in bookings provides a clear business justification for the £1,500 investment. Therefore, I need your decision on whether to approve the additional £1,500 or have the extra pages taken out of the scope entirely."
+    },
+    {
+     "index": 12,
+     "speaker": "Dr. Owusu",
+     "text": "I don't have a specific ROI calculation to hand, but if you can demonstrate that those extra pages will increase appointment bookings by an estimated 10% in the first quarter, then I will approve the additional £1,500."
+    },
+    {
+     "index": 13,
+     "speaker": "Alex",
+     "text": "Great, Dr. Owusu. Based on the projected 10% increase in appointment bookings, I am pleased to confirm that I accept the additional £1,500 to include those extra pages in the project."
+    },
+    {
+     "index": 14,
+     "speaker": "Dr. Owusu",
+     "text": "Fine. Make it happen. Don't waste my time."
+    },
+    {
+     "index": 15,
+     "speaker": "Alex",
+     "text": "Thank you for approving the additional £1,500. I will ensure the extra pages are developed to maximize that projected 10% uplift in bookings."
+    }
+   ]
+  },
+  {
+   "name": "wants_a_comparison_first",
+   "scenario": "client",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Helen, I wanted to touch base regarding the ongoing requests for additional pages on the project. The original scope was set against the £6,000 fixed price, but these new additions are clearly expanding what we initially agreed to build."
+    },
+    {
+     "index": 1,
+     "speaker": "Helen",
+     "text": "Hi Alex, yes, I've noticed the requests for extra pages popping up. We're really happy with the work so far, but we need to keep an eye on the budget for this fixed-price project."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I completely understand the need to manage the budget, Helen. To be transparent, these extra pages have required an additional 40 hours of development time, which is significantly more than what was accounted for in the original £6,000 agreement."
+    },
+    {
+     "index": 3,
+     "speaker": "Helen",
+     "text": "Forty hours does sound like quite an amount of extra work. Could you give me a clearer idea of what that 40 hours translates to in terms of an additional cost?"
+    },
+    {
+     "index": 4,
+     "speaker": "system",
+     "text": "Dr. Owusu (Dentist/Owner at Brightside Dental) joins the conversation."
+    },
+    {
+     "index": 4,
+     "speaker": "Dr. Owusu",
+     "text": "Honestly, this is becoming a nuisance. What exactly is the justification for these constant scope changes? Be direct."
+    },
+    {
+     "index": 5,
+     "speaker": "Alex",
+     "text": "Dr. Owusu, to be direct, the extra work has incurred an additional cost of £1,500 beyond the original fixed price. I can show you a proposal outlining how these extra pages could increase appointment bookings by an estimated 10% in the first quarter, should that be relevant to your goals."
+    },
+    {
+     "index": 6,
+     "speaker": "Dr. Owusu",
+     "text": "I don't need projections; I need a clear justification for this extra expense. Show me the ROI for those pages versus the £1,500 cost."
+    },
+    {
+     "index": 7,
+     "speaker": "Alex",
+     "text": "Dr. Owusu, the extra pages are designed to capture more leads, and the proposed 10% increase in bookings is the estimated return on that £1,500 investment. However, if that investment isn't the right fit, we can certainly remove those extra pages and keep us strictly within the original £6,000 scope."
+    },
+    {
+     "index": 8,
+     "speaker": "Dr. Owusu",
+     "text": "The figures you've presented are not sufficient for me to make a decision. I require a concrete comparison demonstrating the return on investment for these extra pages against the additional cost."
+    },
+    {
+     "index": 9,
+     "speaker": "Alex",
+     "text": "Helen, perhaps we can look at this together? Either we agree on the extra £1,500 for the additional pages, or we remove those pages from the current scope to keep the project at the original price."
+    },
+    {
+     "index": 10,
+     "speaker": "Helen",
+     "text": "Alex, before we get into decisions, I just wanted to check in with you on the breakdown of that extra time. Could you elaborate on what those additional 40 hours specifically covered?"
+    },
+    {
+     "index": 11,
+     "speaker": "Alex",
+     "text": "The 40 hours covered the design, content integration, and technical implementation for each of the extra pages you've requested beyond the initial scope. To move forward, we need a decision on whether to proceed with the extra £1,500 for these pages or remove them."
+    },
+    {
+     "index": 12,
+     "speaker": "Helen",
+     "text": "I understand the breakdown, Alex. Given the current project status, I need to discuss any cost increase with Dr. Owusu first."
+    },
+    {
+     "index": 13,
+     "speaker": "Dr. Owusu",
+     "text": "It's a simple choice: pay the £1,500 for the advertised uplift in bookings, or stick to the original plan. Do not waste my time with further breakdowns."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "Dr. Owusu, to be absolutely clear, my final position is that we need agreement on either the additional £1,500 for the extra pages or the removal of those extra pages from the scope."
+    },
+    {
+     "index": 15,
+     "speaker": "Dr. Owusu",
+     "text": "I do not have a clear business justification for spending more money. Present the ROI comparison I asked for, or we are done discussing this."
+    }
+   ]
+  },
+  {
+   "name": "both_parents_agree_one_after_the_other",
+   "scenario": "medicine",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I've been doing a lot of thinking lately, and I've found myself becoming increasingly passionate about computer science. I feel like it's a field where I can truly feel engaged and fulfilled."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "Computer science? Are you serious right now? After three years of studying to be a doctor, you're just going to switch to... what, coding?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I know this is a big change from what you expected, but I genuinely feel that this is where my strengths and interests truly lie. I've been spending a lot of time exploring it, and the way technology solves complex problems really excites me."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "Passionate? Fulfilled? What is this nonsense, Alex? We have invested a substantial amount of money into your medical education, and you're thinking about throwing it away for some 'excitement' in coding?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I understand your concern about the investment, and I truly appreciate everything you both have done for me. I want you to know that this isn't about running away from anything, but genuinely pursuing what makes me feel alive and motivated."
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "Stop with the drama, Alex. We've supported your medical studies for three years; this kind of sudden change needs real justification. Are you even thinking about how you'll pay for things if you switch to this?"
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I have put a lot of thought into this, and I've researched the job market; I have secured a guaranteed internship with TechCorp for the first year of my CS degree."
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "An internship doesn't pay the bills forever, Alex. I need more than vague enthusiasm to reconsider this massive deviation from what we planned. What is your concrete financial plan for the long term?"
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I have also calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region. Given that, would you both agree to support my transition to computer science?"
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "Honestly, an internship is a start, but I need more than just a higher starting salary to completely change my mind. Are you absolutely certain about this path, or are you just chasing a trend?"
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I am absolutely certain about this path, Mom; I've done the research and I know this is where I belong. I'm asking if you both would agree to support my transition to computer science."
+    },
+    {
+     "index": 11,
+     "speaker": "David",
+     "text": "Fine. If the numbers actually back up what you're saying, then we can discuss it. Don't waste my time with more vague assurances."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I truly believe this is the right direction for me, and I am asking if you will both agree to support my transition to computer science."
+    },
+    {
+     "index": 13,
+     "speaker": "Sarah",
+     "text": "If you've secured a guaranteed internship for the first year and the salary potential is genuinely higher, then I suppose I can accept that for now. We will discuss the rest later."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I am asking if you both will agree to support my transition to computer science."
+    },
+    {
+     "index": 15,
+     "speaker": "David",
+     "text": "I've heard the comparison, Alex. Given that specific data point, I will agree to support the change to computer science as far as I can responsibly manage the immediate financial risk."
+    }
+   ]
+  },
+  {
+   "name": "yes_after_one_more_year",
+   "scenario": "medicine",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Dad, I've been looking closely at the financial outlook for both medicine and computer science, and I wanted to show you some projections. I've calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "Are you sure about these projections, dear? Medicine is such a respected and stable career, and I worry about you taking such a drastic step so early on."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I understand your concern, Mum, but I've also researched the job market extensively in CS. For instance, I have secured a guaranteed internship with TechCorp for the first year of my CS degree."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "Forty percent higher? Well, I suppose that's a concrete figure. Since you've given me that data, I can agree to consider this change."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I've put together a plan that bridges the gap, Dad. If I complete one more year in medical school, would you both agree to fund the two-year Computer Science program afterward?"
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "Oh, Alex, I'm still a bit unsettled by this whole shift, but seeing that internship information helps ease my immediate worries about your financial stability. If you are absolutely certain this is what you want, and you can secure the funding for the initial years, we can discuss it."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I am absolutely certain about this path, and I have the projections ready to show you both the long-term potential. I need your agreement to transition into the CS program after completing one more year of medical studies. Will you both support this transition?"
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "I've heard the numbers, Alex, and you've made your case. Given the financial return you've laid out, I'm willing to support the transition to computer science after you finish this final year of med school. Let's finalize the terms for the funding then."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Thank you both for considering my proposal. So, to confirm, you will support my transition to the Computer Science program after I complete one more year of medical school?"
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "I am glad we could come to an understanding, Alex. As long as we are certain about the long-term plan and how the finances will work out for those initial years of CS, I feel much better about this change."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "Thank you, Mum. I will put the final details of the CS funding plan together for you both to review."
+    },
+    {
+     "index": 11,
+     "speaker": "David",
+     "text": "Just make sure the funding details are rock solid, Alex. I don't want any surprises down the line, so get that plan together."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I will have the complete funding proposal for the two-year Computer Science program ready for your review by the end of the week. Thank you again for your support and trust in my decision."
+    },
+    {
+     "index": 13,
+     "speaker": "Sarah",
+     "text": "That sounds like a sensible approach, dear. I do hope that plan is thorough, as stability remains very important to me."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I will have the complete funding proposal for the two-year Computer Science program ready for your review by the end of the week. Thank you again for your support and trust in my decision."
+    }
+   ]
+  },
+  {
+   "name": "wants_numbers_on_paper",
+   "scenario": "medicine",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I've been doing a lot of thinking lately about where my true passions lie, and I've found myself becoming incredibly engaged with computer science. It's a field that genuinely excites me, and I feel a real sense of fulfillment when I work with coding."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "I see that you've been thinking about this, Alex. It's certainly a different path from medicine, which has been such a dedicated pursuit for the last three years. Can you tell me more about why you feel so strongly about this change?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I know this is a big shift, but I feel like I've found something that truly resonates with me on a personal level, and that feeling is really important to my happiness. I've been diving deep into it, and I feel a genuine pull towards building and solving problems in technology."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "Alex, we've supported you through a lot of hard work in medicine, and this is a significant decision. What exactly are you proposing we discuss about this change?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I have researched the job market, and I have secured a guaranteed internship with TechCorp for the first year of my CS degree. This path truly feels like the right fit for me."
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "If you have secured something concrete like that, then perhaps we can discuss it further. I worry about the stability of a career change, but a clear plan helps ease those concerns."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Dad, I've also looked at the financial side, and I've calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region. Given all of this, I need you both to agree to support my transition to computer science."
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "That figure is significant. If that holds up, then I can agree to support the change based on the financial projections."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I am asking both of you to agree to support my transition to computer science."
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "While the financial aspect is something we can discuss, I still need a bit more assurance about the immediate security of this new path for you. Can you elaborate on what that guaranteed internship entails for the first couple of years?"
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I can explain the specifics of the TechCorp internship, but more importantly, I've considered the whole picture. I'd like to propose a compromise: I finish one more year of medical school, and if you both agree to fund my two years in the CS program, I can make the switch."
+    },
+    {
+     "index": 11,
+     "speaker": "David",
+     "text": "No. We are not funding another year of medical school only to switch. If you are serious about this, you need to present a complete financial breakdown comparing the long-term earning potential of CS versus medicine after five years, without asking us to finance a delay."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I understand your concern about the timeline, Dad, but my passion is real, and I believe this is where I can truly thrive. If we could agree to fund the two years of CS after I finish this next year of med, I am confident I can prove the long-term value of this change."
+    },
+    {
+     "index": 13,
+     "speaker": "Sarah",
+     "text": "I am still concerned about the immediate stability of this new direction, Alex. Before we discuss any compromises regarding the timeline, I need to see a concrete plan showing how you will be financially secure for the initial years in computer science."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I understand your need for security, and to give you that peace of mind, I have the details of the TechCorp internship right here to show you exactly how stable my first year will be. Please, consider my request to finish one more year of med, with you funding the subsequent two years in CS."
+    },
+    {
+     "index": 15,
+     "speaker": "David",
+     "text": "I've heard the argument, Alex, but I need to see the numbers on paper—a full comparison of five-year earning projections for both fields. Until I see that detailed financial breakdown, we are not discussing any further changes."
+    }
+   ]
+  },
+  {
+   "name": "asks_for_projections",
+   "scenario": "medicine",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I wanted to talk to you both about something important regarding my future, something that I've been thinking about a lot lately. I've found myself becoming increasingly fascinated by computer science and the way it challenges my mind in a way that medicine just hasn't."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "Oh, Alex, really? You're talking about quitting medical school? I'm a bit taken aback, honestly. What exactly are you planning to do?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I know this is a big change, but I feel such a strong sense of personal fulfillment when I dive into coding and problem-solving in CS, a passion I feel much more connected to than medicine right now. It's where I feel most engaged and energized."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "So, you're just changing your mind because you're 'fascinated' by something new? We've invested a great deal of time and money into this medical degree, and I expect you to have a clearer rationale than just 'feeling engaged.' What is this about?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I understand your concern about the investment, Dad, but this isn't just a passing interest; I've genuinely found a deep sense of purpose in this field. I've been doing a lot of research on it to make sure this change is thoughtful and well-considered."
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "I understand you're feeling passionate about this, Alex, but medicine is such a solid, respectable career path. Are you absolutely sure this switch is a good idea for your future security?"
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I've actually looked into the job market quite thoroughly, and I have secured a guaranteed internship with TechCorp for the first year of my CS degree. I really want to pursue this path because it aligns so much better with where I feel my real strength and drive lie."
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "A guaranteed internship is a start, but it doesn't erase the years of effort we've put into this medical degree. Before we even consider this, I need to see a solid financial comparison. Show me the numbers."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I have calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region. Given this, I wanted to ask if you would both be willing to support my transition to computer science."
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "Look, the salary talk is one thing, but we need a plan that covers more than just the starting pay. I need to see how you'll be financially secure for the *entire* next couple of years, not just the first job offer."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I've thought about how we can make this transition smooth, and I propose that I finish one more year of medical school to show commitment, if you would both agree to fund my two-year Computer Science program afterward."
+    },
+    {
+     "index": 11,
+     "speaker": "David",
+     "text": "I'll consider the financial aspect, but I need a concrete comparison showing the long-term earnings potential in CS versus medicine over the next five years. Don't waste my time with vague proposals."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I can provide more detailed projections comparing the five-year earnings potential for both fields, but before we go into those specifics, I need you both to agree to support my transition to computer science."
+    },
+    {
+     "index": 13,
+     "speaker": "Sarah",
+     "text": "Honestly, Alex, you keep bringing up money, but I need to see more than just potential earnings. What concrete guarantee do you have for your financial stability in those first two years of CS while you're still figuring things out?"
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I understand the need for concrete security, but I believe my proven dedication, demonstrated by my readiness to complete one more year of medical study, shows you that I am serious about making this right. Can we please agree to support my transition to computer science?"
+    },
+    {
+     "index": 15,
+     "speaker": "David",
+     "text": "I need to see the financial breakdown you mentioned before I can agree to anything. Show me the detailed projections comparing the five-year earnings for both fields."
+    }
+   ]
+  },
+  {
+   "name": "wants_a_plan_for_two_years",
+   "scenario": "medicine",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Dad, I've put together some data comparing the long-term financial outlook for both medicine and computer science in our region. Based on my research, the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor here."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "I'm not interested in reading charts, Alex. We've been through this. Medicine is a stable career, and frankly, I'm not sure I want to hear more about salaries right now."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "Mom, I understand your perspective on stability, but I want to show you the growth trajectory in tech. To give you a clearer picture, I've also researched the job market, and I've secured a guaranteed internship with TechCorp for the first year of my CS degree."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "So, you've done the research, fine. But is it *certain*? Don't just tell me numbers; show me why this sudden shift is worth throwing away three years of medical training."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Dad, I'm not asking you to ignore the three years I've invested, but I need you to look at the potential for future earnings. Given the higher starting point and growth, I believe the long-term financial security in CS is significantly stronger for me. Would you both consider supporting my transition to computer science?"
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "I told you I'm not interested in these numbers, Alex. If you've truly thought this through, you need to show me how you'll be financially secure for at least the next couple of years if you switch."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I have a proposal that addresses that security concern. If I were to complete one more year of medical school, would you both agree to fund my two years of a Computer Science program?"
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "Don't be ridiculous. You're asking me to throw away my investment based on a gamble. Show me the hard proof that this new path actually pays off quickly."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I've already shown you the salary comparison, Dad, but to address the investment risk, I can also tell you I have secured a guaranteed internship with TechCorp for the first year of my CS degree."
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "Look, Alex, you said you secured an internship with TechCorp for your first year in CS. If that's absolutely guaranteed, then I will consider it."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "Dad, since Mom is considering the internship, I want to reiterate that the combination of the guaranteed first-year experience and the higher long-term earning potential makes the CS path a very sound financial move for me. Will you both agree to support my transition to computer science?"
+    },
+    {
+     "index": 11,
+     "speaker": "David",
+     "text": "Look, I've heard the salary argument, and the internship is noted. If you are certain about the financial return being immediate and substantial in tech, then I suppose I can agree to support the transition."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Thank you both for considering my proposal; I am asking if you will agree to support my transition to computer science."
+    },
+    {
+     "index": 13,
+     "speaker": "Sarah",
+     "text": "I've considered what you said about TechCorp, but I need more than just an internship. Show me a concrete plan for the first two years of CS that guarantees my peace of mind regarding your financial stability."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I can guarantee that securing that internship is just the start; with it, I project a solid foundation for the CS program, and I really need your agreement to move forward with this change."
+    },
+    {
+     "index": 15,
+     "speaker": "David",
+     "text": "I've heard your assurances, Alex, but I need more than just projections and an internship to sign off on this massive change. Give me a concrete plan that shows me the financial security for the first two years, period."
+    }
+   ]
+  },
+  {
+   "name": "one_parent_agrees_the_other_refuses",
+   "scenario": "medicine",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Dad, I've been looking closely at the long-term financial outlook for both paths. I've calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "I've heard your calculations, Alex, but I really have to ask, how does this fit with the path we've always known and supported for you? Medicine is a respected profession, and I worry about making such a sudden, drastic change now."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I understand your concern, Mum, but I've also researched the job market for CS, and I have secured a guaranteed internship with TechCorp for the first year of my CS degree. It offers a very concrete start."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "I'm not interested in your feelings or how this aligns with what we \"always\" supported. You've presented a figure, so I need to see the full picture of the return on investment for this change."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "To give you the full picture, I've also considered a potential transition plan where I complete one more year of medical school, provided we agree to fund the subsequent two years of a Computer Science program. In plain terms, I need your agreement to support this change to Computer Science."
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "A guaranteed internship is certainly a positive sign, Alex, and I appreciate you putting that much thought into your future. Given that you have a concrete plan for the start of your CS career, I think I can accept this change, provided we can ensure that foundation is solid."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Thank you, Mum. Dad, if you are agreeable to the plan, I would greatly appreciate your support in funding the two years of the Computer Science program."
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "It seems you've done your homework, but I still need more than just a hopeful internship. I need a clear, detailed financial projection for the entire career trajectory in CS compared to medicine."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I do not have a comprehensive, detailed financial projection for the entire career trajectory ready to present at this moment. However, I can assure you that the initial data strongly suggests a more favorable long-term return on investment in software development."
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "Honestly, Alex, while the internship sounds reassuring, I still need more assurance that this shift won't leave you in a precarious financial spot down the line. Can you give me some more concrete details on the long-term stability of this field?"
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I can share that the growth projections for software engineering roles are exceptionally strong, which mitigates long-term risk. I am asking for your support to transition to computer science."
+    },
+    {
+     "index": 11,
+     "speaker": "David",
+     "text": "I've heard the numbers, and I've heard your assurances, but you are dodging the core requirement. I want a detailed financial breakdown, or we are not discussing this further."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Since I do not have the detailed financial projection for the entire career trajectory, I must ask if you are willing to accept the initial strong comparative data and the security of the TechCorp internship as sufficient grounds for agreement."
+    },
+    {
+     "index": 13,
+     "speaker": "Sarah",
+     "text": "Alex, you have presented the guaranteed internship and the growth projections, which is more than enough for me to consider this. I agree to support the change to Computer Science based on what you have shown me."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "Dad, since Mum is on board with the initial assurances, I need your agreement to fund the two years of the Computer Science program."
+    },
+    {
+     "index": 15,
+     "speaker": "David",
+     "text": "I don't care about what Sarah is saying; I need to hear the numbers myself. If you cannot provide a detailed financial comparison, then there is no deal today."
+    }
+   ]
+  }
+ ]
+}

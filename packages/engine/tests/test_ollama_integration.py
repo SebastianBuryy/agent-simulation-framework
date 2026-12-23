@@ -11,13 +11,17 @@ from typing import Any
 import pytest
 from convosim.analysis.judge import judge_run
 from convosim.conversation.prompts import SYSTEM_SPEAKER
-from convosim.models import Turn
+from convosim.models import Scenario, Turn
 from convosim.providers.registry import create_provider, load_provider_configs
 from convosim.scenario_io import resolve_parameters
 from convosim.simulation import run_simulation
 from convosim.templates import load_template
 
 JUDGE_CASES = Path(__file__).parent / "data" / "judge_cases.json"
+GOAL_CASES = JUDGE_CASES.with_name("judge_goal_cases.json")
+
+# The judge often misses a request that is simply granted. Lower this when it improves.
+MOST_MISSED_GOALS = 8
 
 
 @pytest.mark.ollama
@@ -59,3 +63,27 @@ async def test_judge_separates_offers_from_agreements() -> None:
         if got != pytest.approx(case["agreed_raise"], abs=0.6)
     }
     assert len(wrong) <= 1, wrong
+
+
+@pytest.mark.ollama
+async def test_judge_never_invents_success_in_drafted_scenarios() -> None:
+    """Scores the judge on rehearsals of drafted scenarios, labelled by hand."""
+    data = json.loads(GOAL_CASES.read_text(encoding="utf-8"))
+    scenarios = {name: Scenario.model_validate(raw) for name, raw in data["scenarios"].items()}
+    provider = create_provider(load_provider_configs()["ollama"])
+
+    async def goal_met(case: dict[str, Any]) -> bool:
+        turns = [Turn.model_validate(turn) for turn in case["turns"]]
+        result = await judge_run(scenarios[case["scenario"]], turns, provider)
+        return result.outcome_values["goal_met"] is True
+
+    try:
+        reported = await asyncio.gather(*(goal_met(case) for case in data["cases"]))
+    finally:
+        await provider.aclose()
+
+    pairs = list(zip(data["cases"], reported, strict=True))
+    invented = [case["name"] for case, met in pairs if met and not case["goal_met"]]
+    missed = [case["name"] for case, met in pairs if not met and case["goal_met"]]
+    assert not invented
+    assert len(missed) <= MOST_MISSED_GOALS, missed
