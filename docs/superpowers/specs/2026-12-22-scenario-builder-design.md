@@ -91,6 +91,8 @@ The samples are small, and every row but the last two used new drafts. The size 
 
 The last row differs because the judge misses agreements. See the open problem below.
 
+Character changes the result. With the same draft and the same approach, parents who were cold, short-tempered and set in their ways agreed in 3 of 10 conversations (likely 11 to 60 percent). Warm, patient and open-minded ones agreed in 9 of 10 (60 to 98 percent). These are the two extremes. The effect of a single trait has not been measured.
+
 ## Open problem: the judge undercounts
 
 Of 27 conversations read by hand, 22 met their goal and the judge counted 15. It missed 7 and invented none. Five of the seven are requests that were simply granted ("I will grant you an extension until Monday"). The judge is asked for the final proposal and the reply to it, which suits a negotiation. For a plain request it answers that there was no proposal. The built-in templates look less affected: in nine conversations of the driving template, one borderline yes was missed.
