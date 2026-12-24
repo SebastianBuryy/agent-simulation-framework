@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { useState } from 'react'
 import { queries } from '../../api/client'
 import type { Persona, ParamValue } from '../../api/generated/types.gen'
 import { Filled, isValid, type Values } from '../../components/Filled'
@@ -8,6 +7,7 @@ import { Banner, Page } from '../../components/Page'
 import { Portrait } from '../../components/Portrait'
 import { Card } from '../../components/Surface'
 import { Versions } from '../../components/Traits'
+import { useKept } from '../../components/useKept'
 import { lineFor } from '../../lib/lines'
 import { usual } from '../../lib/traits'
 import { Details } from './Details'
@@ -19,9 +19,8 @@ export function Setup() {
   const { templateId } = route.useParams()
   const { data: scenario } = useSuspenseQuery(queries.template(templateId))
   const { parameters, protagonist, counterparts, strategies } = scenario
-  const [values, setValues] = useState<Values>(() =>
-    Object.fromEntries(parameters.map((parameter) => [parameter.name, parameter.default])),
-  )
+  const [entered, setEntered] = useKept<Values>(`details of ${templateId}`, {})
+  const values = Object.fromEntries(parameters.map((p) => [p.name, entered[p.name] ?? p.default]))
   const invalid = parameters.filter((p) => !isValid(p, values[p.name] ?? p.default))
 
   return (
@@ -39,7 +38,7 @@ export function Setup() {
                 parameters={parameters}
                 values={values}
                 onChange={(name: string, value: ParamValue) => {
-                  setValues((current) => ({ ...current, [name]: value }))
+                  setEntered({ ...entered, [name]: value })
                 }}
               />
             </Card>
@@ -108,8 +107,8 @@ function Person({
       <div className="min-w-0">
         <h3 className="font-semibold">
           {person.name}
-          {isYou && ' (you)'}
-          <span className="ml-2 font-normal text-muted">{person.role}</span>
+          {isYou && ' (you)'}{' '}
+          <span className="ml-1 font-normal text-muted">{person.role}</span>
         </h3>
         <p className="mt-1 max-w-[75ch] leading-relaxed">
           <Filled text={person.public_profile} values={values} />

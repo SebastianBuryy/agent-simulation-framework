@@ -259,6 +259,30 @@ test('deleting takes two separate clicks and leaves nothing behind', async ({ pa
   await expect(page.getByText('This scenario does not exist.')).toBeVisible()
 })
 
+test('what you typed waits for you, and a late draft does not pull you away', async ({ page }) => {
+  await page.goto('/')
+  const box = page.getByLabel('Describe your own')
+  await box.fill('My flatmate owes me money.')
+  await page.route('**/api/scenarios', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    // Never a real model, even if one is running.
+    const postData = { description: 'My flatmate owes me money.', provider: 'fake' }
+    await route.continue({ postData })
+  })
+  const drafted = page.waitForResponse((response) => response.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Draft it' }).click()
+  await page.getByRole('main').getByRole('link', { name: /Ask for a raise, with/ }).click()
+  await page.getByLabel('Current salary').fill('81234')
+  await page.goBack()
+  await expect(box).toHaveValue('My flatmate owes me money.')
+  await page.goForward()
+  await expect(page.getByLabel('Current salary')).toHaveValue('81234')
+  await drafted
+  await page.waitForTimeout(500)
+  expect(page.url()).toContain('/rehearse/salary_negotiation')
+})
+
 for (const template of TEMPLATES) {
   test(`the ${template} brief is accessible`, async ({ page }) => {
     await page.goto(`/rehearse/${template}`)
