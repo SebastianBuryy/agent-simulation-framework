@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { SimulationDetail } from '../../api/generated/types.gen'
 import { Card } from '../../components/Surface'
-import { setbacks } from '../results'
+import { cutOff, setbacks } from '../results'
 
 const MOST = 3
 
@@ -15,12 +15,16 @@ export function Setbacks({ simulation }: { simulation: SimulationDetail }) {
       runs: setbacks(simulation.runs.filter((run) => run.strategy === strategy)).slice(0, MOST),
     }))
     .filter(({ runs }) => runs.length > 0)
+  const unsettled = cutOff(simulation)
   if (columns.length === 0) return null
   return (
     <Card
       title="Where it went wrong"
       detail="What decided some of the conversations that missed the goal. Click one to read it."
     >
+      {unsettled && (
+        <p className="mb-6 rounded-xl bg-sunken px-4 py-3 text-sm">{unsettled}</p>
+      )}
       <div className="grid gap-x-10 gap-y-8 md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {columns.map(({ strategy, missed, scored, runs }) => (
           <section key={strategy}>

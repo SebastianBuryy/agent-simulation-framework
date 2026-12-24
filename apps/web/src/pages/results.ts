@@ -73,3 +73,13 @@ export function setbacks(runs: RunSummary[]): Decided[] {
   return [...new Map(missed.toReversed().map((run) => [run.turning_line.reason, run])).values()]
     .toReversed()
 }
+
+/** How many missed goals may only have needed more time, if any did. */
+export function cutOff({ runs, scenario }: SimulationDetail): string | undefined {
+  const missed = runs.filter(({ success }) => success === false)
+  const cut = missed.filter((run) => run.ended_naturally === false).length
+  if (cut === 0) return undefined
+  const all = missed.length === 1 ? 'The one' : cut === 2 ? 'Both' : `All ${cut}`
+  const who = cut === missed.length ? all : `${cut} of the ${missed.length}`
+  return `${who} that missed the goal reached the limit of ${scenario.limits.max_turns} messages before the conversation came to an end.`
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RunSummary, SimulationDetail } from '../api/generated/types.gen'
-import { addition, caveat, headline, setbacks, tally } from './results'
+import { addition, caveat, cutOff, headline, setbacks, tally } from './results'
 
 const simulation = (part: Partial<SimulationDetail>) =>
   ({
@@ -88,4 +88,29 @@ it('lists each reason for a missed goal once', () => {
     run(false, 'Alex gave up'),
   ]
   expect(setbacks(runs).map((r) => r.turning_line.reason)).toEqual(['Budget came up', 'Alex gave up'])
+})
+
+describe('missed goals at the message limit', () => {
+  const missed = (ended_naturally: boolean | null) => ({ success: false, ended_naturally })
+  const limits = { max_turns: 12 }
+  const report = (runs: object[]) =>
+    simulation({
+      runs: runs as RunSummary[],
+      scenario: { limits } as SimulationDetail['scenario'],
+    })
+
+  it('says how many were not settled yet', () => {
+    const met = { success: true, ended_naturally: false }
+    expect(cutOff(report([missed(false), missed(true), missed(null), met]))).toBe(
+      '1 of the 3 that missed the goal reached the limit of 12 messages before the conversation came to an end.',
+    )
+    expect(cutOff(report([missed(false), missed(false)]))).toMatch(/^Both that missed/)
+    expect(cutOff(report([missed(false), missed(false), missed(false)]))).toMatch(/^All 3 that missed/)
+    expect(cutOff(report([missed(false)]))).toMatch(/^The one that missed/)
+  })
+
+  it('says nothing when all of them came to an end', () => {
+    expect(cutOff(report([missed(true)]))).toBeUndefined()
+    expect(cutOff(report([]))).toBeUndefined()
+  })
 })
