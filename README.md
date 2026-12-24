@@ -10,7 +10,7 @@ Results are labelled "in simulation" on purpose. The personas are model-generate
 
 ## Status
 
-The simulation engine, the command line and a web app that runs on your own machine all work. In the web app you pick a scenario or describe your own, edit the details, watch the conversations happen and read or replay the results. The other people turn up with a slightly different character each time, and the report shows which version of them you did better with.
+The simulation engine, the command line and a web app that runs on your own machine all work. In the web app you pick a scenario or describe your own, edit the details, watch the conversations happen and read or replay the results. The other people turn up with a slightly different character each time, and the report shows which version of them you did better with. It opens with a game plan to take into the real conversation: how to open, what they are likely to say, what worked as an answer and how to ask. You can copy or print it.
 
 The original 2025 university project (SwEng Project 22) is kept in the history, at [commit d678ab2](https://github.com/SebastianBuryy/agent-simulation-framework/tree/d678ab2).
 

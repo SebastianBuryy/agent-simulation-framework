@@ -793,25 +793,13 @@
                 "type": "null"
               }
             ]
-          },
-          "tip": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tip"
           }
         },
         "type": "object",
         "required": [
           "concern",
           "run_ids",
-          "exchange",
-          "tip"
+          "exchange"
         ],
         "title": "Answer",
         "description": "A common objection. `exchange` is None when no good reply turned up."
@@ -973,13 +961,18 @@
           },
           "reaction": {
             "$ref": "#/components/schemas/Moment"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
           }
         },
         "type": "object",
         "required": [
           "before",
           "said",
-          "reaction"
+          "reaction",
+          "key"
         ],
         "title": "Exchange",
         "description": "What they said, what you answered and what they said to that."
@@ -1015,7 +1008,7 @@
           "request": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Request"
+                "$ref": "#/components/schemas/Exchange"
               },
               {
                 "type": "null"
@@ -1641,24 +1634,6 @@
           "disclaimer"
         ],
         "title": "Report"
-      },
-      "Request": {
-        "properties": {
-          "exchange": {
-            "$ref": "#/components/schemas/Exchange"
-          },
-          "tip": {
-            "type": "string",
-            "title": "Tip"
-          }
-        },
-        "type": "object",
-        "required": [
-          "exchange",
-          "tip"
-        ],
-        "title": "Request",
-        "description": "You asking for what you want, and getting it."
       },
       "Run": {
         "properties": {

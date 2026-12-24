@@ -21,7 +21,7 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
       title="Your game plan"
       detail={
         hasWords
-          ? 'What to say, and what to be ready for. The messages are from conversations that met the goal. The short advice was written by the model.'
+          ? 'How to open, what they may say and what to answer. Every quote is from a conversation that met the goal.'
           : 'No wording here led to the goal, so there is none to recommend. These are the objections to prepare for.'
       }
       action={<Take simulation={simulation} />}
@@ -38,14 +38,14 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
         className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]"
       >
         <Tabs.List aria-label="Game plan" className="flex flex-col gap-1">
-          {plan.map(({ title, tip }, index) => (
+          {plan.map(({ title, summary }, index) => (
             <Tabs.Trigger
               key={title}
               value={String(index)}
               className="rounded-xl px-4 py-3 text-left transition-colors hover:bg-sunken data-[state=active]:bg-tint forced-colors:data-[state=active]:outline-1"
             >
               <span className="block leading-snug font-semibold">{title}</span>
-              <span className="mt-0.5 block text-sm text-ink/75">{tip}</span>
+              <span className="mt-0.5 block text-sm text-ink/75">{summary}</span>
             </Tabs.Trigger>
           ))}
         </Tabs.List>
@@ -146,10 +146,10 @@ function Sheet({ simulation }: { simulation: SimulationDetail }) {
   return createPortal(
     <div className="sheet hidden text-xs leading-snug">
       <p className="mb-4 text-xl font-bold">{simulation.title}: game plan</p>
-      {steps(simulation).map(({ title, tip, messages }) => (
+      {steps(simulation).map(({ title, summary, messages }) => (
         <div key={title} className="mb-3 break-inside-avoid">
           <p className="mb-1 text-sm">
-            <strong>{title}.</strong> {tip}
+            <strong>{title}.</strong> {summary}
           </p>
           {messages.map(({ run_id: run, turn_index: index, speaker, text }) => (
             <p key={`${run} ${index}`} className="pl-4">

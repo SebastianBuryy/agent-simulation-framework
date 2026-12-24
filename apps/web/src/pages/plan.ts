@@ -1,4 +1,4 @@
-import type { Contrast, Moment, SimulationDetail } from '../api/generated/types.gen'
+import type { Contrast, Exchange, Moment, SimulationDetail } from '../api/generated/types.gen'
 import { isScored } from '../lib/chart'
 import { words } from '../lib/format'
 import { TRAITS } from '../lib/traits'
@@ -6,7 +6,12 @@ import { TRAITS } from '../lib/traits'
 export const ORIGIN = 'From simulated conversations. Practice, not a forecast.'
 
 /** One thing to be ready for, with the messages that show how it went. */
-export type Step = { title: string; tip: string; messages: Moment[]; note?: string }
+export type Step = { title: string; summary: string; messages: Moment[]; note?: string }
+
+const told = ({ before, said, reaction, key }: Exchange) => ({
+  summary: `“${key}”`,
+  messages: [before, said, reaction],
+})
 
 /** The game plan in the order of the real conversation. */
 export function steps(simulation: SimulationDetail): Step[] {
@@ -20,31 +25,22 @@ export function steps(simulation: SimulationDetail): Step[] {
       ? [
           {
             title: 'Open',
-            tip: best.strategy,
+            summary: best.strategy,
             messages: openings,
             note: `This approach met the goal in ${best.successes} of ${best.runs_scored} conversations. No other did better.`,
           },
         ]
       : []),
-    ...answers.map(({ concern, run_ids: ids, exchange, tip }) => {
+    ...answers.map(({ concern, run_ids: ids, exchange }) => {
       const raised = ids.filter((id) => met.has(id))
       const won = raised.filter((id) => met.get(id)).length
       return {
         title: concern,
-        tip: tip ?? 'No good reply turned up',
-        messages: exchange ? [exchange.before, exchange.said, exchange.reaction] : [],
+        ...(exchange ? told(exchange) : { summary: 'No good reply turned up', messages: [] }),
         note: `This came up in ${raised.length} ${raised.length === 1 ? 'conversation' : 'conversations'}. ${won === 0 ? 'None' : `${won} still`} met the goal.`,
       }
     }),
-    ...(request
-      ? [
-          {
-            title: 'Ask for it',
-            tip: request.tip,
-            messages: [request.exchange.before, request.exchange.said, request.exchange.reaction],
-          },
-        ]
-      : []),
+    ...(request ? [{ title: 'Ask for it', ...told(request) }] : []),
   ]
 }
 
@@ -68,9 +64,9 @@ export const speakerName = (speaker: string, { scenario }: SimulationDetail) =>
 
 /** The whole plan as text, to paste into notes or a message. */
 export function asText(simulation: SimulationDetail): string {
-  const blocks = steps(simulation).map(({ title, tip, messages }) =>
+  const blocks = steps(simulation).map(({ title, summary, messages }) =>
     [
-      `${title.toUpperCase()}: ${tip}`,
+      `${title.toUpperCase()}. ${summary}`,
       ...messages.map(({ speaker, text }) => `${speakerName(speaker, simulation)}: ${text}`),
     ].join('\n'),
   )

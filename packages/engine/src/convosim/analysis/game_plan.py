@@ -1,7 +1,7 @@
 """Turns finished conversations into what to say in the real one.
 
-Code cuts the conversations into exchanges and the model only picks among them, so every word
-in a plan was said in a conversation. The short tips are the exception.
+Code cuts the conversations into exchanges and the model only picks among them, so every quote
+in a plan was said in a conversation.
 """
 
 import re
@@ -11,6 +11,7 @@ from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from convosim.analysis.agreement import is_quoted
 from convosim.analysis.stats import NumericSummary, differs_clearly, summarise_numeric
 from convosim.analysis.themes import ObjectionTheme
 from convosim.conversation.cleaning import strip_reasoning
@@ -35,34 +36,32 @@ _REACTION_INSTRUCTIONS = (
     "softer if they give some ground or show interest, same if nothing changes, harder if they "
     "are more annoyed, more guarded or change the subject.\n"
 )
+_KEY_INSTRUCTIONS = (
+    "key: the one sentence of {me}'s message in that exchange that matters most, copied exactly. "
+    "It must be something {me} says, not the others."
+)
 _CONCERN_INSTRUCTIONS = (
     "Below are numbered exchanges from conversations in which {me} got what they wanted. The "
     'others often had this concern: "{concern}". Pick the exchange in which they raise that '
     "concern and {me} answers it best. A good answer gives a fact, an offer or a way out, and "
     "the reaction to it is softer than what came before. An answer that only repeats the "
     "request is a poor one.\n"
-    "exchange: its number.\n"
-    + _REACTION_INSTRUCTIONS
-    + "tip: what {me} does in that answer, as advice in at most 15 words. Start with a verb and "
-    "mention only what is in that answer, for example 'Offer to pay half now and half in March'."
+    "exchange: its number.\n" + _REACTION_INSTRUCTIONS + _KEY_INSTRUCTIONS
 )
 _REQUEST_INSTRUCTIONS = (
     "Below are numbered exchanges from conversations in which {me} got what they wanted: "
     "{goal}\n"
     "Pick the exchange in which {me} asks for it most plainly and gets the clearest yes.\n"
-    "exchange: its number.\n"
-    + _REACTION_INSTRUCTIONS
-    + "tip: how {me} asks, as advice in at most 15 words. Start with a verb and mention only what "
-    "is in that message."
+    "exchange: its number.\n" + _REACTION_INSTRUCTIONS + _KEY_INSTRUCTIONS
 )
 _SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "exchange": {"type": "integer"},
         "reaction": {"type": "string", "enum": list(get_args(Reaction))},
-        "tip": {"type": "string"},
+        "key": {"type": "string"},
     },
-    "required": ["exchange", "reaction", "tip"],
+    "required": ["exchange", "reaction", "key"],
     "additionalProperties": False,
 }
 
@@ -82,6 +81,8 @@ class Exchange(BaseModel):
     before: Moment
     said: Moment
     reaction: Moment
+    key: str
+    """The sentence of `said` that mattered most."""
 
 
 class Answer(BaseModel):
@@ -92,14 +93,6 @@ class Answer(BaseModel):
     concern: str
     run_ids: list[str]
     exchange: Exchange | None = None
-    tip: str | None = None
-
-
-class Request(BaseModel):
-    """You asking for what you want, and getting it."""
-
-    exchange: Exchange
-    tip: str
 
 
 class Advice(BaseModel):
@@ -108,7 +101,8 @@ class Advice(BaseModel):
     model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
     answers: list[Answer] = []
-    request: Request | None = None
+    request: Exchange | None = None
+    """You asking for what you want, and getting it."""
 
 
 class Contrast(BaseModel):
@@ -134,7 +128,7 @@ class GamePlan(Advice):
 class _Pick(BaseModel):
     exchange: int
     reaction: Reaction
-    tip: str = Field(min_length=1)
+    key: str = Field(min_length=1)
 
 
 def max_calls() -> int:
@@ -157,24 +151,25 @@ async def find_advice(
     me = scenario.protagonist.name
     met = [run for run in runs if run.success]
     exchanges = {run.id: _exchanges(run, me) for run in met}
-    used: list[Exchange] = []
+    used: list[Moment] = []
     answers: list[Answer] = []
     # One after the other, so that the same exchange does not answer two objections.
     for theme in themes[:MAX_ANSWERS]:
-        found = [e for run_id in theme.run_ids for e in exchanges.get(run_id, []) if e not in used]
+        found = [
+            e for run_id in theme.run_ids for e in exchanges.get(run_id, []) if e.said not in used
+        ]
         related = _related(found, " ".join([theme.label, *theme.examples]))
         instructions = _CONCERN_INSTRUCTIONS.format(me=me, concern=theme.label)
         answer = Answer(concern=theme.label, run_ids=theme.run_ids)
         if choice := await _choose(related, instructions, provider, model):
-            answer.exchange, answer.tip = choice
-            used.append(choice[0])
+            answer.exchange = choice
+            used.append(choice.said)
         answers.append(answer)
 
     goal = " ".join(outcome.description for outcome in scenario.outcomes[:1])
     instructions = _REQUEST_INSTRUCTIONS.format(me=me, goal=goal)
     agreed = [e for run in sorted(met, key=_as_example) for e in _agreeing(run, exchanges[run.id])]
-    choice = await _choose(agreed, instructions, provider, model)
-    request = Request(exchange=choice[0], tip=choice[1]) if choice else None
+    request = await _choose(agreed, instructions, provider, model)
     return Advice(answers=answers, request=request)
 
 
@@ -268,7 +263,7 @@ def _exchanges(run: Run, me: str) -> list[Exchange]:
     """Every message of yours that came between two messages by others."""
     spoken = _spoken(run)
     return [
-        Exchange(before=_moment(run, a), said=_moment(run, b), reaction=_moment(run, c))
+        Exchange(before=_moment(run, a), said=_moment(run, b), reaction=_moment(run, c), key=b.text)
         for (a, b), (_, c) in pairwise(pairwise(spoken))
         if b.speaker == me and a.speaker != me and c.speaker != me
     ]
@@ -293,8 +288,8 @@ def _related(exchanges: Sequence[Exchange], concern: str) -> list[Exchange]:
 
 async def _choose(
     exchanges: Sequence[Exchange], instructions: str, provider: Provider, model: str | None
-) -> tuple[Exchange, str] | None:
-    """The exchange the model picks and its tip, or None when no reply is usable."""
+) -> Exchange | None:
+    """The exchange the model picks, or None when no reply is usable."""
     blocks: list[str] = []
     words = 0
     for number, exchange in enumerate(exchanges[:_MAX_CHOICES]):
@@ -321,6 +316,11 @@ async def _choose(
                 raise ValueError(f"exchange: there is no #{pick.exchange}")
             if pick.reaction not in ("won_over", "softer"):
                 raise ValueError(f"exchange: #{pick.exchange} did not help, so pick another")
+            chosen = exchanges[pick.exchange]
+            if not is_quoted(pick.key, chosen.said.text):
+                raise ValueError(
+                    f"key: copy a sentence from what {chosen.said.speaker} says in #{pick.exchange}"
+                )
         except ValueError as exc:
             messages = [
                 *first,
@@ -328,7 +328,7 @@ async def _choose(
                 ChatMessage(role="user", content=f"Invalid: {exc}. Return corrected JSON only."),
             ]
             continue
-        return exchanges[pick.exchange], pick.tip.strip()
+        return chosen.model_copy(update={"key": pick.key.strip()})
     return None
 
 

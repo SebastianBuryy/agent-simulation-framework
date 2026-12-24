@@ -99,7 +99,7 @@ def find_agreement(
     protagonist = scenario.protagonist.name
     if (offer.speaker == protagonist) == (answer.speaker == protagonist):
         return None
-    if not _is_quoted(proposal.reply_quote or "", answer.text):
+    if not is_quoted(proposal.reply_quote or "", answer.text):
         raise ValueError(
             f"final_proposal: the reply_quote does not appear in #{answer.index}. "
             "Copy the accepting words exactly, or choose another reply if there are none"
@@ -128,7 +128,7 @@ def confirm_answer(
     said = {t.index: t.text for t in turns if t.speaker not in (SYSTEM_SPEAKER, protagonist)}
     if answer is None or answer.turn not in said:
         raise ValueError(f"last_answer: cite a message by someone other than {protagonist}")
-    if not _is_quoted(answer.quote, said[answer.turn]):
+    if not is_quoted(answer.quote, said[answer.turn]):
         raise ValueError(
             f"last_answer: the quote does not appear in #{answer.turn}. Copy the words exactly"
         )
@@ -159,7 +159,7 @@ def without_agreement(
     }
 
 
-def _is_quoted(quote: str, text: str) -> bool:
+def is_quoted(quote: str, text: str) -> bool:
     words = _words(quote)
     return bool(words) and f" {words} " in f" {_words(text)} "
 

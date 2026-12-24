@@ -42,8 +42,8 @@ def theme(*runs: Run) -> ObjectionTheme:
     return ObjectionTheme(label="No budget", run_ids=[r.id for r in runs], examples=["No budget"])
 
 
-def pick(exchange: int = 0, reaction: str = "softer") -> str:
-    return json.dumps({"exchange": exchange, "reaction": reaction, "tip": "Offer a later start."})
+def pick(exchange: int = 0, reaction: str = "softer", key: str = "start in April") -> str:
+    return json.dumps({"exchange": exchange, "reaction": reaction, "key": key})
 
 
 async def advise(scenario: Scenario, runs: list[Run], *replies: str) -> Advice:
@@ -57,8 +57,8 @@ async def test_a_reply_is_shown_between_the_objection_and_the_reaction(
 ) -> None:
     [answer] = (await advise(minimal_scenario, [make_run()], pick())).answers
 
-    assert (answer.concern, answer.tip) == ("No budget", "Offer a later start.")
-    assert answer.exchange
+    assert answer.concern == "No budget"
+    assert answer.exchange and answer.exchange.key == "start in April"
     shown = (answer.exchange.before, answer.exchange.said, answer.exchange.reaction)
     assert tuple(moment.text for moment in shown) == TEXTS[1:]
     assert (answer.exchange.said.run_id, answer.exchange.said.turn_index) == ("direct-000", 2)
@@ -79,12 +79,20 @@ async def test_a_reply_that_did_not_help_is_not_recommended(
     assert answer.exchange is None
 
 
+async def test_the_key_sentence_must_be_your_own(minimal_scenario: Scenario) -> None:
+    replies = [pick(key="There is no budget."), pick(key="It can start in April.")]
+
+    [answer] = (await advise(minimal_scenario, [make_run()], *replies)).answers
+
+    assert answer.exchange and answer.exchange.key == "It can start in April."
+
+
 async def test_an_objection_without_a_usable_pick_is_still_listed(
     minimal_scenario: Scenario,
 ) -> None:
     advice = await advise(minimal_scenario, [make_run()], pick(7))
 
-    assert [(a.concern, a.exchange, a.tip) for a in advice.answers] == [("No budget", None, None)]
+    assert [(a.concern, a.exchange) for a in advice.answers] == [("No budget", None)]
     assert advice.request is None
 
 
@@ -92,13 +100,13 @@ async def test_the_way_to_ask_comes_from_the_agreement(minimal_scenario: Scenari
     texts = (*TEXTS, "Thank you.", "See you.", "Bye.", "Bye now.")
     advice = await advise(minimal_scenario, [make_run(texts=texts)], pick())
 
-    assert advice.request and advice.request.exchange.reaction.text == "Then yes."
+    assert advice.request and advice.request.reaction.text == "Then yes."
 
 
 async def test_exchanges_about_the_objection_are_offered_first(minimal_scenario: Scenario) -> None:
     texts = ("Hi.", "Lovely weather.", "Indeed.", "There is no budget.", "April?", "Then yes.")
     run = make_run(texts=texts, accepted_at=5)
-    [answer] = (await advise(minimal_scenario, [run], pick(0))).answers
+    [answer] = (await advise(minimal_scenario, [run], pick(0, key="April?"))).answers
 
     assert answer.exchange and answer.exchange.before.text == "There is no budget."
 

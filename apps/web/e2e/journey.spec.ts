@@ -98,7 +98,7 @@ test('the game plan leads to the words behind it and can be taken along', async 
   await expect(plan).toBeVisible({ timeout: 20_000 })
   await expect(plan.getByRole('tab', { name: /^Open/ })).toHaveAttribute('aria-selected', 'true')
 
-  await plan.getByRole('tab', { name: /Say what you can offer/ }).first().click()
+  await plan.getByRole('tab', { name: /“/ }).first().click()
   const said = plan.getByRole('listitem').nth(1)
   const text = await said.getByRole('paragraph').last().innerText()
 

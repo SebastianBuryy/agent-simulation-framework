@@ -12,6 +12,7 @@ const exchange = {
   before: moment('Dana', 'Why now?'),
   said: moment('Alex', 'The review is due.'),
   reaction: moment('Dana', 'Fine.'),
+  key: 'The review is due.',
 }
 
 function simulation(plan: Partial<GamePlan>): SimulationDetail {
@@ -46,15 +47,14 @@ describe('the game plan', () => {
           concern: 'Bad timing',
           run_ids: ['direct-000', 'direct-001', 'direct-002'],
           exchange,
-          tip: 'Name a date.',
         },
       ],
-      request: { exchange, tip: 'Ask plainly.' },
+      request: exchange,
     })
-    expect(steps(plan).map(({ title, tip }) => [title, tip])).toEqual([
+    expect(steps(plan).map(({ title, summary }) => [title, summary])).toEqual([
       ['Open', 'Direct'],
-      ['Bad timing', 'Name a date.'],
-      ['Ask for it', 'Ask plainly.'],
+      ['Bad timing', '“The review is due.”'],
+      ['Ask for it', '“The review is due.”'],
     ])
     expect(steps(plan)[0]?.note).toBe(
       'This approach met the goal in 1 of 2 conversations. No other did better.',
@@ -63,9 +63,9 @@ describe('the game plan', () => {
   })
 
   it('is honest about an objection without a good reply', () => {
-    const answer = { concern: 'Too expensive', run_ids: ['direct-001'], exchange: null, tip: null }
+    const answer = { concern: 'Too expensive', run_ids: ['direct-001'], exchange: null }
     const [, step] = steps(simulation({ answers: [answer] }))
-    expect(step?.tip).toBe('No good reply turned up')
+    expect(step?.summary).toBe('No good reply turned up')
     expect(step?.messages).toEqual([])
     expect(step?.note).toBe('This came up in 1 conversation. None met the goal.')
   })
@@ -99,14 +99,14 @@ describe('the game plan', () => {
   })
 
   it('can be taken along as plain text', () => {
-    expect(asText(simulation({ request: { exchange, tip: 'Ask plainly.' } }))).toBe(
+    expect(asText(simulation({ request: exchange }))).toBe(
       [
         'Ask for a raise: game plan',
         '',
-        'OPEN: Direct',
+        'OPEN. Direct',
         'You: Can we talk?',
         '',
-        'ASK FOR IT: Ask plainly.',
+        'ASK FOR IT. “The review is due.”',
         'Dana: Why now?',
         'You: The review is due.',
         'Dana: Fine.',

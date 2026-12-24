@@ -43,15 +43,15 @@ def render_plan(plan: GamePlan) -> list[str]:
     if plan.strategy and plan.openings:
         lines.append(f"[bold]Open with {escape(plan.strategy)}:[/bold] {_quote(plan.openings[0])}")
     for answer in plan.answers:
-        advice = escape(answer.tip) if answer.tip else "No good reply turned up."
+        missing = "" if answer.exchange else " No good reply turned up."
         count = len(answer.run_ids)
-        lines.append(f"[bold]{escape(answer.concern)}[/bold] (came up in {count}). {advice}")
+        lines.append(f"[bold]{escape(answer.concern)}[/bold] (came up in {count}).{missing}")
         if answer.exchange:
             lines.append(f"  They say: {_quote(answer.exchange.before)}")
             lines.append(f"  You say: {_quote(answer.exchange.said)}")
     if plan.request:
-        lines.append(f"[bold]Ask for it.[/bold] {escape(plan.request.tip)}")
-        lines.append(f"  You say: {_quote(plan.request.exchange.said)}")
+        lines.append("[bold]Ask for it.[/bold]")
+        lines.append(f"  You say: {_quote(plan.request.said)}")
     return lines
 
 

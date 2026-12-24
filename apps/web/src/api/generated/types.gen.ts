@@ -69,10 +69,6 @@ export type Answer = {
      */
     run_ids: Array<string>;
     exchange: Exchange | null;
-    /**
-     * Tip
-     */
-    tip: string | null;
 };
 
 /**
@@ -166,6 +162,10 @@ export type Exchange = {
     before: Moment;
     said: Moment;
     reaction: Moment;
+    /**
+     * Key
+     */
+    key: string;
 };
 
 /**
@@ -189,7 +189,7 @@ export type GamePlan = {
      * Answers
      */
     answers: Array<Answer>;
-    request: Request | null;
+    request: Exchange | null;
     /**
      * Strategy
      */
@@ -535,19 +535,6 @@ export type Report = {
      * Disclaimer
      */
     disclaimer: string;
-};
-
-/**
- * Request
- *
- * You asking for what you want, and getting it.
- */
-export type Request = {
-    exchange: Exchange;
-    /**
-     * Tip
-     */
-    tip: string;
 };
 
 /**
