@@ -65,6 +65,8 @@ export const queries = {
     queryOptions({
       queryKey: ['simulations', id],
       queryFn: () => unwrap(sdk.getSimulation({ path: { simulation_id: id } })),
+      // Its conversations no longer change once a simulation has ended.
+      staleTime: ({ state }) => (state.data?.status === 'running' ? 0 : Infinity),
     }),
   run: (simulationId: string, runId: string) =>
     queryOptions({

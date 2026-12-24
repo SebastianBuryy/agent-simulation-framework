@@ -50,8 +50,14 @@ const editor = createRoute({
 const simulation = createRoute({
   getParentRoute: () => root,
   path: '/simulations/$simulationId',
+  // A report seen before opens at once. It is loaded again behind the scenes, because deleting
+  // its scenario takes away the link to it.
   loader: ({ context, params }) =>
-    context.client.fetchQuery(queries.simulation(params.simulationId)),
+    context.client.ensureQueryData({
+      ...queries.simulation(params.simulationId),
+      staleTime: 0,
+      revalidateIfStale: true,
+    }),
   component: Simulation,
 })
 const replay = createRoute({

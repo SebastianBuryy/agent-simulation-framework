@@ -1,7 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { queries } from './client'
 import type { ActiveRun, GetEventsResponse, SimulationDetail, Turn } from './generated/types.gen'
+
+/** The browser waits this long too before it opens a dropped stream again. */
+const RETRY_MS = 3000
 
 export type StreamEvent = GetEventsResponse
 
@@ -61,26 +64,45 @@ export function applyEvent(
   }
 }
 
-/** Follows a simulation from its current state until it ends. */
+/** Passes on every event until it is told to stop. Returns the function that stops it. */
+function listen(id: string, onEvent: (event: StreamEvent) => void): () => void {
+  let source: EventSource
+  let retry: ReturnType<typeof setTimeout>
+  function open() {
+    source = new EventSource(`/api/simulations/${encodeURIComponent(id)}/events`)
+    source.onmessage = (message: MessageEvent<string>) => {
+      onEvent(JSON.parse(message.data) as StreamEvent)
+    }
+    source.onerror = () => {
+      // The browser gives up for good when a restarting server answers with an error.
+      if (source.readyState === EventSource.CLOSED) retry = setTimeout(open, RETRY_MS)
+    }
+  }
+  open()
+  return () => {
+    clearTimeout(retry)
+    source.close()
+  }
+}
+
+/** Follows a simulation until it ends. One that has ended is shown as the route loaded it. */
 export function useLiveSimulation(id: string): LiveState | undefined {
   const client = useQueryClient()
+  const { data: loaded } = useSuspenseQuery(queries.simulation(id))
+  const isRunning = loaded.status === 'running'
   const [state, setState] = useState<LiveState>()
 
   useEffect(() => {
-    const source = new EventSource(`/api/simulations/${encodeURIComponent(id)}/events`)
-    source.onmessage = (message: MessageEvent<string>) => {
-      const event = JSON.parse(message.data) as StreamEvent
+    if (!isRunning) return
+    return listen(id, (event) => {
       setState((current) => applyEvent(current, event))
       if (event.type === 'finished') {
-        source.close()
         client.setQueryData(queries.simulation(id).queryKey, event.simulation)
         void client.invalidateQueries({ queryKey: queries.simulations.queryKey, exact: true })
       }
-    }
-    return () => {
-      source.close()
-    }
-  }, [client, id])
+    })
+  }, [client, id, isRunning])
 
+  if (!isRunning) return { simulation: loaded, active: {} }
   return state?.simulation.id === id ? state : undefined
 }
