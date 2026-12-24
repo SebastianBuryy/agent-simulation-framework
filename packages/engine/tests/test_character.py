@@ -1,7 +1,7 @@
 import pytest
 from convosim.conversation.character import describe_character, pick_moods, pick_traits
 from convosim.conversation.prompts import build_participant_messages
-from convosim.models import Persona, Scenario, TraitRange
+from convosim.models import TRAITS, Persona, Scenario, TraitRange
 from convosim.providers.fake import FakeProvider
 from convosim.scenario_io import resolve_parameters
 from convosim.simulation import run_simulation
@@ -18,6 +18,12 @@ def scenario(minimal_scenario: Scenario) -> Scenario:
 
 def name(scenario: Scenario) -> str:
     return scenario.counterparts[0].name
+
+
+def edit(scenario: Scenario, index: int, **changes: object) -> Scenario:
+    people = list(scenario.counterparts)
+    people[index] = people[index].model_copy(update=changes)
+    return scenario.model_copy(update={"counterparts": people})
 
 
 def test_a_seed_always_brings_the_same_person(scenario: Scenario) -> None:
@@ -38,6 +44,38 @@ def test_traits_do_not_change_the_moods(scenario: Scenario, minimal_scenario: Sc
     )
     assert [pick_moods(plain, s) for s in range(9)] == [pick_moods(scenario, s) for s in range(9)]
     assert pick_traits(minimal_scenario, 1) == {}
+
+
+@pytest.mark.parametrize("start", range(0, 40, 5))
+def test_five_runs_in_a_row_meet_every_side_of_a_person(scenario: Scenario, start: int) -> None:
+    # Approaches take their seeds in a row, and the web app plays five runs of each.
+    runs = range(start, start + 5)
+    moods = [pick_moods(scenario, seed)[name(scenario)] for seed in runs]
+    warmth = [pick_traits(scenario, seed)[name(scenario)].get("warmth") for seed in runs]
+    assert set(moods) == {"calm", "tired", "rushed"}
+    assert set(warmth) == {1, 2, 3, 4, 5}
+
+
+def test_traits_do_not_move_together(scenario: Scenario) -> None:
+    every_level = {trait: TraitRange(low=1, high=5) for trait in TRAITS}
+    scenario = edit(scenario, 0, traits=every_level)
+    drawn = [pick_traits(scenario, seed)[name(scenario)] for seed in range(500)]
+    assert len({(levels.get("warmth"), levels.get("openness")) for levels in drawn}) == 25
+
+
+def test_an_edit_to_one_person_changes_nobody_else(scenario: Scenario) -> None:
+    second = scenario.counterparts[0].model_copy(update={"name": "Ada"})
+    before = scenario.model_copy(update={"counterparts": [scenario.counterparts[0], second]})
+    after = edit(
+        before,
+        0,
+        name="Dan",
+        moods=["calm", "tired", "rushed", "ill"],
+        traits={"warmth": TraitRange(low=1, high=2), "patience": TraitRange(low=1, high=5)},
+    )
+    for seed in range(50):
+        assert pick_traits(after, seed)["Ada"] == pick_traits(before, seed)["Ada"]
+        assert pick_moods(after, seed)["Ada"] == pick_moods(before, seed)["Ada"]
 
 
 def test_only_what_stands_out_is_described() -> None:

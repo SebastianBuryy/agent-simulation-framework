@@ -37,23 +37,35 @@ _BEHAVIOUR: dict[TraitName, dict[int, str]] = {
 
 def pick_moods(scenario: Scenario, seed: int) -> dict[str, str]:
     """The mood each participant is in. The same seed always gives the same moods."""
-    rng = random.Random(seed)
-    return {p.name: rng.choice(p.moods) for p in scenario.participants() if p.moods}
+    picked: dict[str, str] = {}
+    for position, person in enumerate(scenario.participants()):
+        if moods := person.moods:
+            picked[person.name] = moods[_draw(len(moods), seed, f"mood {position}")]
+    return picked
 
 
 def pick_traits(scenario: Scenario, seed: int) -> dict[str, TraitLevels]:
     """The level of each participant's traits. The same seed always gives the same levels."""
-    # Separate from the moods, so that giving someone a trait does not change their moods.
-    rng = random.Random(f"traits {seed}")
     return {
         person.name: {
-            name: rng.randint(person.traits[name].low, person.traits[name].high)
+            name: trait.low + _draw(trait.high - trait.low + 1, seed, f"{name} {position}")
             for name in TRAITS
-            if name in person.traits
+            if (trait := person.traits.get(name))
         }
-        for person in scenario.participants()
+        for position, person in enumerate(scenario.participants())
         if person.traits
     }
+
+
+def _draw(options: int, seed: int, key: str) -> int:
+    """Picks an index below `options`. Every index comes up once in each round of that many seeds.
+
+    The runs of an approach have consecutive seeds, and there may be only five of them. When every
+    run drew on its own, the first approach met the best mood four times and the next one once.
+    Each `key` has an order of its own, so an edit to one person leaves everyone else as they were.
+    """
+    turn, place = divmod(seed, options)
+    return random.Random(f"{key} {turn}").sample(range(options), options)[place]
 
 
 def describe_character(levels: Mapping[TraitName, int]) -> str:
