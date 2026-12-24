@@ -137,6 +137,7 @@ class OpenAICompatProvider:
             http_client=cast("Any", http_client),
         )
         self._semaphore = asyncio.Semaphore(config.concurrency)
+        self._has_answered = False
 
     async def aclose(self) -> None:
         await self._client.close()
@@ -173,13 +174,23 @@ class OpenAICompatProvider:
                         response_format=response_format,
                         reasoning_effort=reasoning_effort,
                     )
+                    self._has_answered = True
                     return _parse(response)
                 except (openai.OpenAIError, json.JSONDecodeError, _BadReply) as error:
-                    wait = retries.wait_s(error)
+                    wait = None if self._is_not_running(error) else retries.wait_s(error)
                     if wait is None:
                         raise self._describe(error, model_name) from error
                     await _sleep(wait)
         raise AssertionError("unreachable")
+
+    def _is_not_running(self, error: Exception) -> bool:
+        """Whether a local server was never started. One that has answered may be restarting."""
+        return (
+            self.config.kind == "local"
+            and not self._has_answered
+            and isinstance(error, openai.APIConnectionError)
+            and not isinstance(error, openai.APITimeoutError)
+        )
 
     def _describe(self, error: Exception, model: str) -> ProviderError:
         name = self.config.name

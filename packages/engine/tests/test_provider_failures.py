@@ -137,3 +137,32 @@ async def test_a_server_that_cannot_be_reached_is_noticed_before_a_slow_answer_i
     limits = server.requests[0].extensions["timeout"]
     assert limits["read"] == 120
     assert limits["connect"] <= 10
+
+
+LOCAL = CONFIG.model_copy(update={"name": "ollama", "kind": "local"})
+
+
+async def test_a_local_server_that_is_not_running_is_reported_at_once(waits: list[float]) -> None:
+    server = Server(httpx.ConnectError("refused"))
+
+    with pytest.raises(ProviderError, match="is Ollama running"):
+        await server.provider(LOCAL).complete(MESSAGES)
+
+    assert len(server.requests) == 1
+    assert waits == []
+
+
+async def test_a_local_server_that_restarts_is_waited_for() -> None:
+    server = Server(OK, httpx.ConnectError("refused"), httpx.ConnectError("refused"), OK)
+    provider = server.provider(LOCAL)
+    await provider.complete(MESSAGES)
+
+    completion = await provider.complete(MESSAGES)
+
+    assert completion.text == "hi"
+
+
+async def test_a_hosted_server_is_tried_again_even_the_first_time() -> None:
+    completion = await Server(httpx.ConnectError("no network"), OK).provider().complete(MESSAGES)
+
+    assert completion.text == "hi"
