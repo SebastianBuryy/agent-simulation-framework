@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import os
 import socket
 import sys
 from collections.abc import AsyncGenerator
@@ -21,6 +22,9 @@ from convosim_api.store import DatabaseUnusable, Store, migrate
 
 _HOST = "127.0.0.1"
 _SHUTDOWN_S = 5
+
+_CACHE_FOR_EVER = {"Cache-Control": "public, max-age=31536000, immutable"}
+_ASK_EACH_TIME = {"Cache-Control": "no-cache"}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -58,13 +62,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 def _serve_web(app: FastAPI, dist: Path) -> None:
     @app.get("/{path:path}", include_in_schema=False)
-    async def web(path: str) -> FileResponse:  # pyright: ignore[reportUnusedFunction]
+    def web(path: str) -> FileResponse:  # pyright: ignore[reportUnusedFunction]
         """Serves a built file, or the app itself for paths its router handles."""
         if path.startswith("api/"):
             raise HTTPException(404)
-        file = (dist / path).resolve()
-        is_inside = file.is_relative_to(dist)
-        return FileResponse(file if is_inside and file.is_file() else dist / "index.html")
+        # The name alone decides, before anything looks at the file. The name can be a network
+        # path, and Windows logs in to its server as soon as a program looks at one.
+        file = Path(os.path.abspath(dist / path))
+        found = file.is_relative_to(dist) and file.is_file()
+        # Files in this folder have a hash in their name, so their content never changes.
+        if file.is_relative_to(dist / "assets"):
+            if not found:
+                raise HTTPException(404)
+            return FileResponse(file, headers=_CACHE_FOR_EVER)
+        return FileResponse(file if found else dist / "index.html", headers=_ASK_EACH_TIME)
 
 
 def serve() -> None:
