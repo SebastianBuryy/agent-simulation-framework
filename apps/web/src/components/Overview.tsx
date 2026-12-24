@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { CSSProperties, ReactNode } from 'react'
+import { memo, type CSSProperties, type ReactNode } from 'react'
 import type { ActiveRun, RunSummary, SimulationDetail } from '../api/generated/types.gen'
 import { percent, runNumber } from '../lib/format'
 import { Tip } from './Controls'
@@ -89,7 +89,7 @@ function Lane({
         )}
       </div>
       <ul
-        className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(max(3rem,var(--share)),1fr))]"
+        className="isolate grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(max(3rem,var(--share)),1fr))]"
         style={
           {
             '--share': `calc((100% - ${columns - 1} * 0.5rem) / ${columns})`,
@@ -109,21 +109,14 @@ function Lane({
         ))}
         {active.map((run) => (
           <li key={run.id}>
-            <button
-              type="button"
-              aria-label={`Follow ${strategy}, try ${runNumber(run.id)}`}
-              aria-pressed={following?.followed === run.id}
-              onClick={() => following?.onFollow(run.id)}
-              className={`block w-full rounded-xl bg-tint/60 p-2.5 ring-accent transition hover:bg-tint aria-pressed:ring-2 ${height}`}
-            >
-              <Figure
-                isLive
-                turns={run.turns.map((t) => ({ speaker: t.speaker, length: t.text.length }))}
-                protagonist={protagonist}
-                rows={rows}
-                className="size-full"
-              />
-            </button>
+            <Growing
+              run={run}
+              isFollowed={following?.followed === run.id}
+              onFollow={following?.onFollow}
+              protagonist={protagonist}
+              rows={rows}
+              height={height}
+            />
           </li>
         ))}
         {Array.from({ length: waiting }, (_, index) => (
@@ -138,7 +131,43 @@ function Lane({
   )
 }
 
-function Finished({
+/** A conversation that is still going. Drawn again only when it changes itself. */
+const Growing = memo(function Growing({
+  run,
+  isFollowed,
+  onFollow,
+  protagonist,
+  rows,
+  height,
+}: {
+  run: ActiveRun
+  isFollowed: boolean
+  onFollow: Following['onFollow'] | undefined
+  protagonist: string
+  rows: number
+  height: string
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`Follow ${run.strategy}, try ${runNumber(run.id)}`}
+      aria-pressed={isFollowed}
+      onClick={() => onFollow?.(run.id)}
+      className={`block w-full rounded-xl bg-tint/60 p-2.5 ring-accent transition hover:bg-tint aria-pressed:ring-2 ${height}`}
+    >
+      <Figure
+        isLive
+        turns={run.turns.map((t) => ({ speaker: t.speaker, length: t.text.length }))}
+        protagonist={protagonist}
+        rows={rows}
+        className="size-full"
+      />
+    </button>
+  )
+})
+
+/** There can be hundreds of these, so a message in another conversation must not redraw them. */
+const Finished = memo(function Finished({
   run,
   simulationId,
   protagonist,
@@ -179,7 +208,7 @@ function Finished({
       </Link>
     </Tip>
   )
-}
+})
 
 function Odds({
   successes,

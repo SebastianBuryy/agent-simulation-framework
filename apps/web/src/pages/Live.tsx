@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Square } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { cancelSimulation } from '../api/client'
 import type { ActiveRun } from '../api/generated/types.gen'
 import { turnKey, type LiveState } from '../api/live'
@@ -61,7 +61,14 @@ export function Live({ simulation, active }: LiveState) {
   )
 }
 
-function Conversation({ run, protagonist }: { run: ActiveRun; protagonist: string }) {
+/** Messages in other conversations leave this one alone. */
+const Conversation = memo(function Conversation({
+  run,
+  protagonist,
+}: {
+  run: ActiveRun
+  protagonist: string
+}) {
   const list = useRef<HTMLOListElement>(null)
   const count = run.turns.length
   useEffect(() => {
@@ -92,4 +99,4 @@ function Conversation({ run, protagonist }: { run: ActiveRun; protagonist: strin
       </ol>
     </section>
   )
-}
+})
