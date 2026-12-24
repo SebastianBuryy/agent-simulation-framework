@@ -89,3 +89,12 @@ def test_a_folder_that_does_not_exist_is_explained(
     with pytest.raises(SystemExit) as refused:
         serve()
     assert missing in str(refused.value.code)
+
+
+def test_the_help_names_the_command(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["C:/python.exe C:/long/path/convosim-web", "--help"])
+    with pytest.raises(SystemExit):
+        serve()
+    assert capsys.readouterr().out.startswith("usage: convosim-web [")

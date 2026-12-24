@@ -87,7 +87,9 @@ def _serve_web(app: FastAPI, dist: Path) -> None:
 
 
 def serve() -> None:
-    parser = argparse.ArgumentParser(description="Starts the convosim web app.")
+    parser = argparse.ArgumentParser(
+        prog="convosim-web", description="Starts the convosim web app."
+    )
     parser.add_argument(
         "--design",
         type=int,
