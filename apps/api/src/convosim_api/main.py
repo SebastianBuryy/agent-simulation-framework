@@ -10,8 +10,9 @@ from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from convosim_api.routes import router
@@ -53,11 +54,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     # The app has no login, so only pages on this machine may talk to it.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    app.exception_handler(RequestValidationError)(_refuse_input)
     app.include_router(router)
     app.include_router(scenario_router)
     if settings.web_dist.is_dir():
         _serve_web(app, settings.web_dist.resolve())
     return app
+
+
+async def _refuse_input(_: Request, error: RequestValidationError) -> JSONResponse:
+    """Says what is wrong without repeating the input, which can be huge or impossible to send."""
+    problems = [{key: problem[key] for key in ("type", "loc", "msg")} for problem in error.errors()]
+    return JSONResponse({"detail": problems}, status_code=422)
 
 
 def _serve_web(app: FastAPI, dist: Path) -> None:

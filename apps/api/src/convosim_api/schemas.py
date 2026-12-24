@@ -1,5 +1,6 @@
 """Shapes the API sends and receives. The web client's types are generated from these."""
 
+import json
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
@@ -17,7 +18,7 @@ from convosim.models import (
     Turn,
 )
 from convosim.simulation import DEFAULT_RUNS_PER_STRATEGY
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 SimulationStatus = Literal["running", "finished", "cancelled", "interrupted", "failed"]
 
@@ -36,7 +37,20 @@ class TemplateSummary(BaseModel):
     strategies: list[str]
 
 
-class DescribeScenario(BaseModel):
+class _Request(BaseModel):
+    @model_validator(mode="before")
+    @classmethod
+    def _check_characters(cls, data: Any) -> Any:
+        # Half an emoji is a valid string in Python, but it cannot be sent to a model or back.
+        if isinstance(data, dict):
+            try:
+                json.dumps(data, ensure_ascii=False).encode()
+            except UnicodeEncodeError:
+                raise ValueError("the text contains a broken character") from None
+        return data  # pyright: ignore[reportUnknownVariableType]
+
+
+class DescribeScenario(_Request):
     description: str = Field(min_length=1, max_length=MAX_DESCRIPTION)
     provider: str = "ollama"
 
@@ -80,7 +94,7 @@ class Estimate(BaseModel):
     cost_usd: float | None
 
 
-class StartSimulation(BaseModel):
+class StartSimulation(_Request):
     """Names either a template or one of the user's own scenarios."""
 
     template_id: str | None = None

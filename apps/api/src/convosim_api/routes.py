@@ -5,7 +5,7 @@ import uuid
 from collections.abc import AsyncIterator
 
 from convosim.models import Run, Scenario
-from convosim.providers.base import ProviderError
+from convosim.providers.base import ProviderConfig, ProviderError
 from convosim.scenario_io import ScenarioError, resolve_parameters
 from convosim.simulation import RUN_CAPS
 from convosim.templates import list_templates, load_template
@@ -75,6 +75,12 @@ async def get_providers() -> list[ProviderInfo]:
     return await asyncio.gather(*map(providers.describe, provider_configs().values()))
 
 
+def _check_runs(config: ProviderConfig, runs_per_strategy: int) -> None:
+    cap = RUN_CAPS[config.kind]
+    if not 1 <= runs_per_strategy <= cap:
+        raise HTTPException(422, f"{config.name} allows 1 to {cap} runs per strategy.")
+
+
 @router.get("/estimate")
 async def get_estimate(
     request: Request,
@@ -84,6 +90,7 @@ async def get_estimate(
     scenario_id: str | None = None,
 ) -> Estimate:
     config = find_provider(provider)
+    _check_runs(config, runs_per_strategy)
     scenario = await find_scenario(request, template_id, scenario_id)
     return providers.estimate(scenario, config, runs_per_strategy)
 
@@ -92,9 +99,7 @@ async def get_estimate(
 async def start_simulation(body: StartSimulation, request: Request) -> SimulationDetail:
     source = await find_scenario(request, body.template_id, body.scenario_id)
     config = find_provider(body.provider)
-    cap = RUN_CAPS[config.kind]
-    if body.runs_per_strategy > cap:
-        raise HTTPException(422, f"{config.name} allows at most {cap} runs per strategy.")
+    _check_runs(config, body.runs_per_strategy)
     if body.max_cost_usd is not None and config.kind == "hosted" and not config.is_priced:
         raise HTTPException(422, f"Add token prices for {config.name} to use a spending cap.")
     try:
