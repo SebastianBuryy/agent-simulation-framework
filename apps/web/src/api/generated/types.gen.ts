@@ -57,7 +57,7 @@ export type Agreement = {
 /**
  * Answer
  *
- * A common objection. `exchange` is None when no reply to it met the goal.
+ * A common objection. `exchange` is None when no good reply turned up.
  */
 export type Answer = {
     /**

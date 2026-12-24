@@ -7,6 +7,7 @@ import { Portrait } from './Portrait'
 
 /** One message, floating in from the side of whoever said it. */
 export function Bubble({
+  id,
   turn,
   isYou,
   levels,
@@ -15,6 +16,8 @@ export function Bubble({
   isNew = true,
   children,
 }: {
+  /** Makes the message one that a link can lead to. */
+  id?: string
   turn: Turn
   isYou: boolean
   /** The character the speaker has in this conversation. */
@@ -38,6 +41,7 @@ export function Bubble({
     : 'rounded-bl-md bg-tint text-ink'
   return (
     <motion.li
+      id={id}
       layout="position"
       initial={isNew && { opacity: 0, x: isYou ? 28 : -28, y: 10 }}
       animate={{ opacity: 1, x: 0, y: 0 }}

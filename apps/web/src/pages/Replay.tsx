@@ -126,6 +126,7 @@ function Player({ run, protagonist }: { run: Run; protagonist: string }) {
           return (
             <Bubble
               key={turnKey(turn)}
+              id={`message-${turn.index}`}
               turn={turn}
               isYou={turn.speaker === protagonist}
               levels={run.traits[turn.speaker]}

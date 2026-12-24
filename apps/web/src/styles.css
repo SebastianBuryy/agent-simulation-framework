@@ -143,6 +143,16 @@
   }
 }
 
+/* Printing a report prints its game plan. */
+@media print {
+  body:has(> .sheet) > :not(.sheet) {
+    display: none;
+  }
+  body > .sheet {
+    display: block;
+  }
+}
+
 input[type='number'] {
   appearance: textfield;
 }

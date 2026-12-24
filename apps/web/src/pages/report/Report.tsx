@@ -11,6 +11,7 @@ import { Characters } from './Characters'
 import { Conversations } from './Conversations'
 import { Distribution } from './Distribution'
 import { Endings } from './Endings'
+import { GamePlan } from './GamePlan'
 import { Moods } from './Moods'
 import { Objections } from './Objections'
 import { RunMore } from './RunMore'
@@ -62,7 +63,8 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
       )}
       {simulation.runs.length > 0 && (
         <>
-          <div className="mt-6">
+          <div className="mt-6 space-y-6">
+            <GamePlan simulation={simulation} />
             <Overview simulation={simulation} strategies={[...scoredNames, ...rest]} />
           </div>
           <Explore simulation={simulation} />

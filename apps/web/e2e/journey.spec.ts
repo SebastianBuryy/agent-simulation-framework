@@ -90,6 +90,28 @@ test('the report can be filtered down to the conversations behind a number', asy
   await expect(listed(Number(count))).toBeVisible()
 })
 
+test('the game plan leads to the words behind it and can be taken along', async ({ page }) => {
+  await page.goto('/rehearse/salary_negotiation')
+  await chooseDemo(page)
+  await startButton(page).click()
+  const plan = page.getByRole('region', { name: 'Your game plan' })
+  await expect(plan).toBeVisible({ timeout: 20_000 })
+  await expect(plan.getByRole('tab', { name: /^Open/ })).toHaveAttribute('aria-selected', 'true')
+
+  await plan.getByRole('tab', { name: /Say what you can offer/ }).first().click()
+  const said = plan.getByRole('listitem').nth(1)
+  const text = await said.getByRole('paragraph').last().innerText()
+
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.getByText('Ask for a raise: game plan')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
+  await page.emulateMedia({ media: 'screen' })
+
+  await plan.getByRole('link', { name: 'Read the whole conversation' }).click()
+  await expect(page.getByRole('heading', { name: 'How it ended' })).toBeVisible()
+  await expect(page.locator('[id^=message-]').filter({ hasText: text }).first()).toBeInViewport()
+})
+
 test('conversations can be added to a finished simulation', async ({ page }) => {
   await page.goto('/rehearse/salary_negotiation')
   await chooseDemo(page)

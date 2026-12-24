@@ -76,6 +76,7 @@ export function makeRouter(client: QueryClient) {
     routeTree: root.addChildren([home, setup, editor, simulation, replay]),
     context: { client },
     scrollRestoration: true,
+    defaultHashScrollIntoView: { block: 'center' },
     defaultPendingComponent: Loading,
     defaultErrorComponent: ({ error }) => (
       <Notice

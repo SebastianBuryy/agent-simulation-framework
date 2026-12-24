@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 
 /** A titled panel. Every block of content in the app sits on one of these. */
 export function Card({
@@ -14,14 +14,16 @@ export function Card({
   className?: string
   children: ReactNode
 }) {
+  const heading = useId()
   return (
     <section
+      aria-labelledby={title ? heading : undefined}
       className={`min-w-0 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6 ${className}`}
     >
       {title && (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div>
-            <h2 className="text-xl leading-tight font-bold tracking-tight">{title}</h2>
+            <h2 id={heading} className="text-xl leading-tight font-bold tracking-tight">{title}</h2>
             {detail && <p className="mt-1 max-w-[62ch] text-sm text-muted">{detail}</p>}
           </div>
           {action}
