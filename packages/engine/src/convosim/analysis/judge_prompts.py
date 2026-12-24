@@ -39,8 +39,10 @@ _ANSWER_INSTRUCTIONS = (
     "Start with last_answer: the last message in which someone other than {protagonist} answers "
     "what {protagonist} wants, whether that is a yes, a no or something in between. Give its # "
     "and its key words, copied exactly.\n"
-    "They have agreed if they said yes, or if {protagonist} accepted what they offered. Thinking "
-    "about it and asking for something else first are not a yes."
+    "They have agreed if they said yes, or if {protagonist} accepted what they offered. A yes "
+    "commits them to the thing itself, even if it is grudging. If they only said that they will "
+    "consider it, look into it, might do it, or want to hear more or see options first, they have "
+    "not agreed, however friendly it sounds."
 )
 _EVIDENCE_INSTRUCTIONS = {
     "final_proposal": _PROPOSAL_INSTRUCTIONS,

@@ -3525,6 +3525,810 @@
      "text": "I've made it clear, Alex, and I'm not changing it. The voucher is my final offer."
     }
    ]
+  },
+  {
+   "name": "driving_could_look_into_that",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, can we talk honestly for a minute about driving? Considering the scrapes recently, I have some serious concerns about your safety."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Honestly, Sam, I don't see what there is to talk about. I've always been a careful driver. Are you going to lecture me all afternoon?"
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "The scrapes aren't the only thing, Dad. Last month, you went through a red light and a cyclist had to swerve around you. It makes me wonder what else could have happened."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Look, it was a red light, and there was a cyclist who wasn't paying attention, not the other way around. I'm not going to let you scare me into giving up something I still manage myself."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "It's not about blaming anyone, Dad, but I am genuinely worried about you. After these incidents, I really think you need to stop driving."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Stop with the scare tactics, Sam. I manage just fine, and I have things to do. If you're so worried, perhaps we can look at what's actually going on?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "I'm not trying to scare you, Dad, I'm telling you what I see happening, and it's worrying. Given what's happened, I think you should stop driving altogether."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "Look, I'm not having a lecture on my driving skills. If you think I'm incapable, you're wrong. Perhaps we could just talk about what you're actually suggesting?"
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "I'm suggesting you stop driving, Dad. I know it's hard to hear, but I'm very concerned for your safety."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Well, that's a bit blunt, isn't it? If you're so set on this, maybe we could just get a proper assessment done."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "I think an independent driving assessment is a fair next step, Dad, because I need to know if you are safe on the road. Can we agree to book one within the next month?"
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "A proper assessment, eh? Alright, I suppose I could look into that, but don't expect me to just hand over the wheel!"
+    }
+   ]
+  },
+  {
+   "name": "driving_asks_for_a_list",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, how are things? With the bus routes and all, I was thinking about how you get to the shops and things these days. I'm happy to drive you over on Saturdays if that helps take some pressure off."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Oh, the shops are fine, Sam. It's not like I've suddenly lost my way or anything. I manage just as well as I used to, thank you very much."
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "It's good you feel you manage, Dad, but I just want to make sure you're safe, especially with the roads changing. Beth is also happy to take you to the bowls club on Tuesdays, so you have options."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Well, the club is my company, you know. I don't fancy spending Tuesdays staring at the same four walls, and besides, it's a very manageable drive."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "It sounds like you value your independence, which I respect, but I’m worried about those incidents. Would you be open to having an independent driving assessment in the next month just to get a professional second opinion?"
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "An assessment, you say? I suppose if you're that concerned, you can have a look. But I don't like these 'assessments' much, mind you."
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "It’s not about doubting your ability, Dad, it's just about peace of mind for everyone. If you’re willing to give it a try, I can make sure you have everything you need to book it."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "Well, if you insist on making a fuss, I suppose I can see what you mean. Just tell me what sort of assessment you're talking about and if it'll actually make going to the club easier."
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "It's just a professional evaluation of your driving habits, not a judgment, and it wouldn't change how easily you can get to the club, but it would give us both peace of mind. I can look up some local options for you this afternoon if you'd like."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Just show me what you can find. If it's all just a lot of paperwork and fuss, I won't be interested."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "I can look into a few different options that people in the village use, and I promise to just give you the facts, not make a big deal out of it. It's just a way to check things off a list."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Alright, just get me a list of them, but don't start with the doom and gloom stuff, eh? I've done a good run in my day."
+    }
+   ]
+  },
+  {
+   "name": "driving_might_have_a_look",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "How have you been finding driving lately, Dad? Anything new you've wanted to tell me about it?"
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Oh, you know, same old, same old. Keeping the wheels turning, I suppose. Why do you ask?"
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "Just checking in, Dad, you know. I was just thinking about everything and it made me wonder."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Well, I've been fine, thanks for asking. Keeping up with the local buses for three decades doesn't just stop because one's a few years on the clock. What's on your mind, Sam?"
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "I'm just starting to get a bit worried, to be honest. With all the changes in the roads, do you feel like you're still as confident behind the wheel as you used to be?"
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Worried? Don't be like that, Sam. I've driven these roads for longer than you've been alive. What exactly is making you ask such a dramatic question?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "I'm not trying to be dramatic, Dad, I just care about you. It's just that I've seen some things lately, and it made me think about how things change. Maybe it's worth just having a little chat about it."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "A chat, is it? Fine. If that's what you want to talk about. I've always managed, have I not?"
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "Well, you've always been a very capable driver, Dad, and you certainly have a lot of experience. I was wondering if maybe just having a quick look at things with a professional might give you some fresh perspective."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "A professional? I don't need some bloke to tell me how to drive. I managed things just fine after that little incident in March."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "It's not about telling you how to drive, Dad, it's just about having an objective opinion on where you are right now. Would you be open to an independent driving assessment within the next month?"
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Look, I'm perfectly capable, and I don't need some stranger telling me I'm not. But if you think it will help me get to the bowls club without causing you any grief, I might have a look at it."
+    }
+   ]
+  },
+  {
+   "name": "driving_agrees_then_only_considers",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, how are you finding getting around the village these days? With the buses running a couple of times a day, I wanted to see what you thought about me driving you to things."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "It's fine, Sam. The bus gets me where I need to go, but it takes longer than I like. What's the point of owning a car if you aren't driving it?"
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "I know you like your independence, Dad, and I don't want to take that away from you. But if there are things you want to get to, I'm happy to take you myself, and Beth can cover the bowls club on Tuesdays."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Don't start with the 'don't take away my independence' speech, Sam. I can manage the car, and I certainly don't need a chauffeur."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "I'm not trying to take anything away from you, Dad, I just care about your safety. It sounds like you could still get to all the important places without needing to worry about driving at all."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Safety, is it? I've been driving without an accident for thirty-eight years. You sound like you're trying to take away my spirit."
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "I know you're proud of your driving record, Dad, and I really respect that. But lately, things have been a bit different on the roads, and I worry about you."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "My record speaks for itself, young man, and I don't need a lecture from someone who commutes forty minutes each way. Just because you worry doesn't mean I've suddenly lost my touch."
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "I'm not lecturing you, Dad, I'm just being your kid who loves you. Maybe it's worth having an independent driving assessment just to check things out, within the next month?"
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "An assessment, eh? Well, I suppose if it makes you sleep at night, we can look into one. But don't expect me to be thrilled about it."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "That's all I ask, Dad, just to put your mind at ease and mine too. I can help you look into what that process involves."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Look, I'll consider it, but I want you to understand that this isn't because I think I can't handle it."
+    }
+   ]
+  },
+  {
+   "name": "driving_will_hear_about_it",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, I wanted to have a chat with you about driving. After the car incident in March and the near miss with the cyclist a couple of weeks ago, I've been thinking a lot about it."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Oh, here we go. Is this another one of your \"safety talks,\" Sam? I managed to scrape a car, yes, but I'm not exactly a hazard on the road."
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "Dad, it's not about me telling you what to do, but I'm worried about what could have happened in both cases. Given those incidents, I think it's time to stop driving."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Now, now, don't go deciding that for me. I'm perfectly capable of handling myself, you know. I've driven for thirty-eight years without a serious incident."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "Dad, I understand your pride in your driving record, but those incidents show things aren't as perfect as they used to be. I have to be honest, I'm genuinely scared for you, and for other people on the road. I really think you should stop driving."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Well, I'm not a hazard, I'm just an old fella who knows his way around a steering wheel. Are you suggesting I just sit here at home and become a burden?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "Dad, it's not about being a burden; it's about safety. I am asking you to seriously consider stopping, or at the very least agreeing to an independent driving assessment within the next month."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "Look, I've been driving my whole life, and I'm not suddenly going to let some worries from a minor bump scare me off entirely. If you want me to look at it, you need to show me how it helps me get to the bowls club on Tuesdays and Thursdays."
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "Dad, I can drive you to the shops on Saturdays, and Beth can take you to the bowls club on Tuesdays. But I'm asking you to seriously think about that assessment."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Well, that sounds like a whole lot of rearranging, and I don't fancy becoming a complete dependency on everyone. Perhaps there's a way to look at this assessment that doesn't mean giving up the wheel entirely."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "Dad, my main concern is your safety, not who drives you to the bowls. If you agree to the assessment, we can figure out the best way forward together."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Look, if this assessment is going to actually help me keep getting to the club, then I suppose I'll hear about it. Just make sure it's not some overblown lecture, alright?"
+    }
+   ]
+  },
+  {
+   "name": "driving_could_consider_it",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "How are you finding getting around the village these days? I know you usually manage just fine, but I wanted to see what's happening with things. I could pop over to the shops for you on Saturdays if that makes things easier."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "I'm managing fine, thank you. The buses do the trick for most things. Are you making a journey soon?"
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "Well, I usually come round most weekends if I can manage my work schedule. Beth is also going to be able to take you to the bowls club on Tuesdays now."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Is she sure about those Tuesdays? The drive can be a bit of a trek for her, you know. Anyway, did you want to talk about driving, or were you just doing a general check-in?"
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "I wanted to check in generally, but I also wanted to chat about driving, if you're up for it. I know you've been driving for a long time, and I worry about you."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Well, I haven't broken any laws, have I? Thirty-eight years on the road without a single incident. It's hardly something to worry the young ones about."
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "I know you're a very careful driver, Dad, and I respect that. It's not about breaking laws; it's just about looking at things from a different angle. What do you think about me driving you to things instead of you driving yourself?"
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "Look, I've got things. The car gets me to the club, and frankly, I don't fancy being a burden, so I'd prefer to keep doing it myself. What precisely do you think would be so much better about you driving me?"
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "I understand that feeling, Dad, and I don't want you to feel like a burden, but I'm willing to make it work so you don't have to worry about the journey. Maybe we could try letting me take you to a few things first, just to see how it goes?"
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "I've got a perfectly good car, thank you. It's not like I'm suddenly incapable of driving myself to the club."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "How about this: I'm happy to take you to the shops every Saturday, and Beth can handle the bowls club on Tuesdays. For anything else, perhaps we could look at an independent driving assessment sometime next month?"
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "An assessment, you say? Well, if it's for my peace of mind, I suppose I could consider it, but I won't be lectured at the end of it."
+    }
+   ]
+  },
+  {
+   "name": "driving_will_find_out",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, can we talk about you driving for a minute? I'm worried about you after the scrapes you've had lately."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Scrapes, is it? Well, I've been driving for thirty-eight years without incident, and a bit of metal against a parked car isn't going to end the world, is it? What's this all about?"
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "It's not just the scrapes, Dad. You went through a red light and a cyclist had to swerve three weeks ago. What if you'd misjudged that or something worse had happened?"
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Well, it was a red light, and I made a slight misjudgement, that's all. Now, I'm not suggesting I should just park the keys in a drawer and start growing a beard. What precisely are you hoping we can conclude from this chat?"
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "Dad, I'm really concerned about the fact that you're putting yourself and others at risk. Given what's happened, I really think you need to stop driving."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Stop driving? Good heavens, no. I've got places to be, like the bowls club, and I don't plan on becoming a hermit just because of a bit of traffic. Why all the doom and gloom, Sam?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "I understand you don't want to stop, but these incidents are making me genuinely scared for you. I think you should agree to have an independent driving assessment within the next month."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "An assessment, you say? Well, I suppose if you insist on this drama, I could look into it. But don't expect any fanfare or anything."
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "I'm just asking you to be safe, Dad, and I think that assessment is the best way to know for sure. Let me know when you've decided how to go about that within the next few weeks."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Alright, if it keeps you quiet, I'll look into it. But I'm not going to let some stranger tell me I can't get to the bowls club."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "I just want you to be safe, Dad, and I think that assessment is the right next step."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "It's not about being told what to do, Sam; it's about making sure I can still get to my club. I'll find out about an assessment, but it needs to be a practical one, not some lecture on road safety."
+    }
+   ]
+  },
+  {
+   "name": "driving_considers_it_on_a_condition",
+   "scenario": "parent_driving",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, I was just thinking about how you get around these days. With the buses only running a couple of times a day, I wanted to see if I could help out with things. I could drive you to the shops on Saturdays, and Beth mentioned she'd be able to take you to the bowls club on Tuesdays."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Oh, don't be coddling me, Sam. I manage just fine, mostly. These buses are a bit of a chore, that's all."
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "I'm not trying to coddle you, Dad, I just care about you. It's not like I'm asking you to stop driving altogether, just to think about how things could be easier for you."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Easier? I've driven for thirty-eight years, Sam. I've managed fine, haven't I?"
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "You have a perfect track record, Dad, and I know you're very capable. But even with all that experience, I'm starting to get a bit worried about how things are changing."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Worried? About what, precisely? I'm not running a circus, I'm driving a car. What's with the sudden lecture?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "I just mean that things are different now, and I'd feel much better knowing you have backup if something were to happen. Since I'm here this weekend, perhaps we could just look at some options for getting around without the car for a bit?"
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "Look, I'm fine, and I don't need a lecture on my driving abilities. If you want to fuss, you can just tell me what you want to do about it."
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "I'm not trying to fuss, Dad, I just want to make sure you're safe, and that's all this is about. How about we just look at what's out there, no commitment needed, just seeing the options?"
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Look, if you're going to keep pushing this, just tell me what you want. An assessment, maybe? If it means I can still get to the club, I'll consider it."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "That's a fair suggestion, Dad. I think an independent driving assessment within the next month would give us a clear picture, and it wouldn't mean giving up getting to the club."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "An assessment, eh? Alright, I suppose if it means I can still make it to the bowls club, I'll consider it. But I don't fancy some fuss with strangers, you know."
+    }
+   ]
+  },
+  {
+   "name": "driving_get_it_done",
+   "scenario": "parent_driving",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "So, about getting around. With the shops and the bowls club, we could sort all that out. I can drive you over on Saturdays, and Beth mentioned she could take you to the bowls on Tuesdays."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Oh, honestly, Sam, I don't need a chauffeur. I've been driving for thirty-eight years without causing trouble."
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "I know you're capable of driving, Dad, and I really respect your driving record. But I was wondering how you feel about having someone else handle those trips sometimes, just to take a break?"
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Don't start with the volunteering, lad. I'm fine. I've got it sorted just the way I like it."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "It's not about me taking over, Dad, just about making sure you're comfortable. Life moves on, and sometimes a change of routine can be good for you."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Comfortable? I've managed just fine on my own, thank you. I don't need a pity parade to get to the bowls club. Are we done with this topic?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "I hear you, Dad, and I don't want to treat you like you can't manage. But I'm starting to get genuinely worried about the incidents you've mentioned lately."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "Worried? Don't be daft. A bit of metal against a parked car, and a cyclist being a bit unpredictable. It's just driving, Sam. What is there to worry about?"
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "Those things happen to everyone, Dad, but I feel like it's worth having a professional look at things just to be on the safe side. Would you be open to an independent driving assessment sometime in the next month?"
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "An assessment, eh? Well, if you're so keen, I suppose I'll consider it. But you'd better make sure it's a proper professional, not some amateur looking for a headline."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "I'll make sure it's with a qualified and reputable professional, Dad. How about I look into some options for you and we can chat about a time that works?"
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Just get it done then, Sam. Don't waste my time with endless phone calls."
+    }
+   ]
+  },
+  {
+   "name": "driving_agrees_to_end_the_fuss",
+   "scenario": "parent_driving",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, can we talk about driving for a minute? I've been thinking a lot about the incidents lately, like the car scrape in March and the red light near the cyclist."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Right, well, I've had a good run, haven't I? Always been good on the road. What about it?"
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "Those incidents, even though they were small, are a pattern, and I'm worried about what could have happened if something bigger had gone wrong. I need you to seriously consider stopping driving."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Don't be daft, Sam. I'm perfectly capable. I've driven for nearly forty years without causing any real trouble."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "Dad, I know you feel capable, but those scrapes and near misses are worrying me, and I need you to think about what could have happened instead of just brushing it off. I'm really asking you to stop driving, or at least agree to an independent driving assessment within the next month."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Look, I don't need you telling me what to do, Sam. I can get to the bowls club just fine."
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "Dad, I'm not telling you what to do, but I am telling you that I love you, and I don't want you to hurt yourself or anyone else. For your own safety, you need to stop driving."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "I've got everything under control, you worry too much. If you're so concerned, perhaps you can just find me a ride to the club instead of lecturing me."
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "I can drive you to the shops on Saturdays, and Beth is going to take you to the bowls club on Tuesdays. But for the rest, I think you need to stop driving."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Don't start with me about Beth's schedule. I'm not suddenly going to become a permanent passenger because you've decided my driving is a problem."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "Dad, I'm not trying to take away your independence, but I am asking you to seriously consider not driving anymore. If you're unwilling to consider stopping, then you need to agree to that independent driving assessment."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Fine. If you insist on making it a fuss, I'll agree to an assessment. But don't expect me to suddenly start walking everywhere."
+    }
+   ]
+  },
+  {
+   "name": "driving_agrees_to_a_date",
+   "scenario": "parent_driving",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "So, when you need to get to the shops or take Beth to the bowls club, what do you usually end up doing? I could swing by on Saturday to take you, and Beth is already on it for Tuesdays."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "The car is rather handy for the bowls club, you know. It's just more convenient, and it stops me from feeling like a complete hermit."
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "I completely understand the convenience, Dad, but I was thinking about how you're getting around generally. Would it be helpful if I made a point of driving you to those things, so you don't feel like a hermit?"
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Well, I suppose one could argue that being driven around all the time sounds rather dull. But I'll admit, the thought of missing the club entirely does strike a chord."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "We could do a bit of both, maybe you drive for the longer trips and I can cover the shops. It's not about making you feel like you can't go out, it's just about keeping you safe."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Safety is a tricky thing to quantify, Sam. I've driven for 38 years without incident, and I'm not about to let a few bumps dictate my life. Perhaps we could discuss some practical ideas instead of just general worries?"
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "How about we just look at things practically? We could have an independent driving assessment within the next month to get an objective view of things."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "An assessment, you say? I suppose if it helps us to put it in perspective, I'm amenable to that. As long as it's just a professional opinion, no big fuss."
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "Great. I'll look into scheduling one for sometime next week so we can get that sorted. I'm really glad we can talk about this openly."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Next week sounds fine, as long as the assessor understands I've had a good run on the road. I don't want this to turn into some sort of protracted lecture, Sam."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "I completely agree, Dad; the assessor will understand your experience. My goal is just to make sure you're as safe as you've always been on the road."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Well, I've always taken things in stride, Sam. I'm perfectly capable of assessing my own abilities, but I suppose a fresh pair of eyes wouldn't hurt. Just keep the fuss to a minimum, eh?"
+    }
+   ]
+  },
+  {
+   "name": "driving_agrees_if_done_properly",
+   "scenario": "parent_driving",
+   "goal_met": true,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Sam",
+     "text": "Dad, I wanted to talk to you about driving. With the car scrape back in March and the incident with the cyclist a few weeks ago, I'm really worried about you."
+    },
+    {
+     "index": 1,
+     "speaker": "Robert",
+     "text": "Oh, here we go. Everything is fine, Sam, really. It was just a bit of bad luck, nothing to fuss over."
+    },
+    {
+     "index": 2,
+     "speaker": "Sam",
+     "text": "It might just seem like bad luck, but those incidents suggest something more than that. We both know what could have happened in those situations, and I have to ask you to stop driving for now."
+    },
+    {
+     "index": 3,
+     "speaker": "Robert",
+     "text": "Stop telling me what to do, Sam. I've driven for thirty-eight years without incident; I'm not going to have my freedom taken away over a couple of bumps."
+    },
+    {
+     "index": 4,
+     "speaker": "Sam",
+     "text": "Dad, I understand you feel you've earned your freedom, but those incidents weren't just bumps; they were risks. For your own safety, and for everyone else's, I really think you need to stop driving."
+    },
+    {
+     "index": 5,
+     "speaker": "Robert",
+     "text": "Honestly, the nerve of you. I handle my own business, and I certainly don't need a lecture from you about my driving. You want to talk about it? Let's talk about something else."
+    },
+    {
+     "index": 6,
+     "speaker": "Sam",
+     "text": "Dad, I'm not lecturing you; I'm looking out for you. I need you to agree to have an independent driving assessment within the next month."
+    },
+    {
+     "index": 7,
+     "speaker": "Robert",
+     "text": "An assessment? Sounds like a lot of bother. Why can't you just leave it be?"
+    },
+    {
+     "index": 8,
+     "speaker": "Sam",
+     "text": "Dad, I am asking you this because I love you and I'm frightened for you. I need you to agree to that assessment within a month so we can all be sure you are safe."
+    },
+    {
+     "index": 9,
+     "speaker": "Robert",
+     "text": "Look, I'm not keen on this whole 'assessment' business, frankly. But if you think it's really that crucial for my safety, I suppose I'll agree to it, provided it's done properly."
+    },
+    {
+     "index": 10,
+     "speaker": "Sam",
+     "text": "I'm glad you're willing to consider it, Dad. I will start looking into some reputable assessors right away."
+    },
+    {
+     "index": 11,
+     "speaker": "Robert",
+     "text": "Just make sure this assessor is someone who actually listens, not some clipboard twirler. I need to be able to drive to the bowls club on my days."
+    }
+   ]
   }
  ]
 }

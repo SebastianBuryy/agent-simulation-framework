@@ -66,16 +66,18 @@ async def test_judge_separates_offers_from_agreements() -> None:
 
 
 @pytest.mark.ollama
-async def test_judge_never_invents_success_in_drafted_scenarios() -> None:
-    """Scores the judge on rehearsals of drafted scenarios, labelled by hand."""
+async def test_judge_never_invents_success() -> None:
+    """Scores the judge on labelled rehearsals of drafted scenarios and of a template."""
     data = json.loads(GOAL_CASES.read_text(encoding="utf-8"))
     scenarios = {name: Scenario.model_validate(raw) for name, raw in data["scenarios"].items()}
+    scenarios["parent_driving"] = resolve_parameters(load_template("parent_driving"), {})
     provider = create_provider(load_provider_configs()["ollama"])
 
     async def goal_met(case: dict[str, Any]) -> bool:
         turns = [Turn.model_validate(turn) for turn in case["turns"]]
-        result = await judge_run(scenarios[case["scenario"]], turns, provider)
-        return result.outcome_values["goal_met"] is True
+        scenario = scenarios[case["scenario"]]
+        result = await judge_run(scenario, turns, provider)
+        return result.outcome_values[scenario.outcomes[0].name] is True
 
     try:
         reported = await asyncio.gather(*(goal_met(case) for case in data["cases"]))
