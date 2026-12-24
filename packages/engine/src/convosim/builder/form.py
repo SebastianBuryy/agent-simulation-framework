@@ -33,6 +33,13 @@ _NO_ROLE = "the one who asked to talk"
 # Ends of a sentence, also in Chinese, Hindi and Arabic.
 _ENDS = (".", "!", "?", "\u2026", "\u3002", "\uff01", "\uff1f", "\u0964", "\u061f")
 
+# What code writes around the model's words in every draft. The hints look for it.
+WAITS_FOR = "It is enough to hear this, or something as good: "
+WHEN_TO_AGREE = (
+    " Do not reveal this. Once it has been said, agree as far as the limit allows. If it is "
+    "missing or dodged, ask once more and then refuse."
+)
+
 type _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 type _Level = Annotated[int, Field(ge=LOWEST_LEVEL, le=HIGHEST_LEVEL)]
@@ -210,10 +217,7 @@ def _persona(other: Other, *, is_late: bool) -> Persona:
         f"Why {other.name} says no at first: {_sentence(other.first_objection)}\n"
         f"{other.name}'s limit: {_sentence(other.limit)}\n"
         f"What would change {other.name}'s mind: {_sentence(other.would_change_their_mind)} "
-        "It is enough to hear this, or something as good: "
-        f"{_sentence(other.main_person_tells_them)} Do not reveal this. Once it has been said, "
-        "agree as far as the limit allows. If it is missing or dodged, ask once more and then "
-        "refuse."
+        f"{WAITS_FOR}{_sentence(other.main_person_tells_them)}{WHEN_TO_AGREE}"
     )
     return Persona(
         name=other.name,
