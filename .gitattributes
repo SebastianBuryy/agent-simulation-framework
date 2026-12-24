@@ -1,0 +1,2 @@
+# LF on every system, so that tools which write files on Windows do not mark them as changed.
+* text=auto eol=lf
