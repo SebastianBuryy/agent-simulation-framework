@@ -2,8 +2,10 @@
 
 import argparse
 import asyncio
+import socket
+import sys
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 import uvicorn
@@ -15,9 +17,10 @@ from convosim_api.routes import router
 from convosim_api.runner import Runner
 from convosim_api.scenario_routes import router as scenario_router
 from convosim_api.settings import LATEST_DESIGN, Settings
-from convosim_api.store import Store, migrate
+from convosim_api.store import DatabaseUnusable, Store, migrate
 
 _HOST = "127.0.0.1"
+_SHUTDOWN_S = 5
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -77,4 +80,40 @@ def serve() -> None:
     if not settings.web_dist.is_dir():
         script = "build" if design in (None, LATEST_DESIGN) else "build:designs"
         print(f"This web app is not built. Run `npm install` and `npm run {script}` in apps/web.")
-    uvicorn.run(create_app(settings), host=_HOST, port=settings.port)
+    # The port comes first. A second start must not touch the database that the first one uses.
+    listener = _listen(settings.port)
+    try:
+        migrate(settings.database_url)
+    except DatabaseUnusable as error:
+        sys.exit(str(error))
+    # The server raises Ctrl+C again once it has shut down.
+    with suppress(KeyboardInterrupt):
+        build_server(settings).run(sockets=[listener])
+
+
+def _listen(port: int) -> socket.socket:
+    try:
+        return socket.create_server((_HOST, port))
+    except OSError:
+        sys.exit(
+            f"Port {port} is not free. If the app is already running, open http://{_HOST}:{port}. "
+            "To start it on another port, set CONVOSIM_PORT."
+        )
+
+
+class _Server(uvicorn.Server):
+    """Ends the simulation first when it stops, because pages stay connected until it has ended."""
+
+    def __init__(self, app: FastAPI, port: int) -> None:
+        # The limit is for requests that wait for a model, such as a draft.
+        limit = _SHUTDOWN_S
+        super().__init__(uvicorn.Config(app, _HOST, port, timeout_graceful_shutdown=limit))
+        self._app = app
+
+    async def shutdown(self, sockets: list[socket.socket] | None = None) -> None:
+        await self._app.state.runner.close()
+        await super().shutdown(sockets)
+
+
+def build_server(settings: Settings) -> uvicorn.Server:
+    return _Server(create_app(settings), settings.port)

@@ -8,11 +8,13 @@ from typing import Any
 
 from alembic import command
 from alembic.config import Config
+from alembic.util import CommandError
 from convosim.analysis.report import build_report
 from convosim.analysis.themes import ObjectionTheme
 from convosim.builder import find_hints
 from convosim.models import Run, Scenario
-from sqlalchemy import delete, event, select, update
+from sqlalchemy import delete, event, make_url, select, update
+from sqlalchemy.exc import DatabaseError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from convosim_api.schemas import (
@@ -30,12 +32,28 @@ _MIGRATIONS = Path(__file__).parent / "migrations"
 _HISTORY_LIMIT = 50
 
 
+class DatabaseUnusable(RuntimeError):
+    """The app cannot use this database. The message tells the user why."""
+
+
 def migrate(database_url: str) -> None:
-    """Brings the database up to the latest schema."""
+    """Brings the database up to the latest schema, or raises `DatabaseUnusable`."""
     config = Config()
     config.set_main_option("script_location", str(_MIGRATIONS))
     config.attributes["database_url"] = database_url.replace("+aiosqlite", "")
-    command.upgrade(config, "head")
+    name = make_url(database_url).database
+    try:
+        command.upgrade(config, "head")
+    except CommandError as error:
+        raise DatabaseUnusable(
+            f"The database {name} was last used by a newer version of the app. Update the app, "
+            "or set CONVOSIM_DATABASE_URL to use another file."
+        ) from error
+    except DatabaseError as error:
+        raise DatabaseUnusable(
+            f"The database {name} cannot be used: {error.orig}. To use another file, set "
+            "CONVOSIM_DATABASE_URL."
+        ) from error
 
 
 def now_utc() -> datetime:
