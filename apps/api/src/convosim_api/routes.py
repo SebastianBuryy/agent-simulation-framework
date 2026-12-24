@@ -2,7 +2,8 @@
 
 import asyncio
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
+from functools import lru_cache
 
 from convosim.models import Run, Scenario
 from convosim.providers.base import ProviderConfig, ProviderError
@@ -47,6 +48,12 @@ def _runner(request: Request) -> Runner:
 
 @router.get("/templates")
 async def get_templates() -> list[TemplateSummary]:
+    return _summarise_templates()
+
+
+@lru_cache
+def _summarise_templates() -> list[TemplateSummary]:
+    """Kept, because templates never change while the app runs and reading them takes 70 ms."""
     summaries: list[TemplateSummary] = []
     for info in list_templates():
         scenario = resolve_parameters(load_template(info.id), {})
@@ -185,7 +192,7 @@ async def get_events(simulation_id: str, request: Request) -> StreamingResponse:
     )
 
 
-async def _server_sent(events: AsyncIterator[StreamEvent]) -> AsyncIterator[str]:
+async def _server_sent(events: AsyncGenerator[StreamEvent]) -> AsyncIterator[str]:
     """Formats events, with comments in quiet spells so that proxies keep the stream open."""
     upcoming = asyncio.ensure_future(anext(events, None))
     try:
@@ -200,7 +207,9 @@ async def _server_sent(events: AsyncIterator[StreamEvent]) -> AsyncIterator[str]
             yield f"data: {event.model_dump_json()}\n\n"
             upcoming = asyncio.ensure_future(anext(events, None))
     finally:
-        upcoming.cancel()
+        # Cancelling ends `events`, unless an event has just arrived. Then it has to be closed.
+        if not upcoming.cancel():
+            await events.aclose()
 
 
 async def _simulation(request: Request, simulation_id: str) -> SimulationDetail:

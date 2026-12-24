@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from functools import partial
 
@@ -115,7 +115,7 @@ class Runner:
         for simulation_id in list(self._live):
             await self.cancel(simulation_id)
 
-    async def events(self, simulation_id: str) -> AsyncIterator[StreamEvent]:
+    async def events(self, simulation_id: str) -> AsyncGenerator[StreamEvent]:
         """Yields a snapshot, then every change until the simulation ends."""
         live = self._live.get(simulation_id)
         queue: asyncio.Queue[StreamEvent | None] = asyncio.Queue()
