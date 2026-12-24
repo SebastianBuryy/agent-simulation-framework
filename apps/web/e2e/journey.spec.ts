@@ -43,8 +43,10 @@ test('rehearse a conversation from the home page to a replay', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expectSoundPage(page)
 
+  await expect(page).toHaveTitle('Which conversation are you dreading? | convosim')
   await page.getByRole('main').getByRole('link', { name: /Ask for a raise, with/ }).click()
   await chooseDemo(page)
+  await expect(page).toHaveTitle(/my salary/)
   await expect(page.getByRole('form', { name: 'Run' })).toContainText('Conversations20')
   await page.getByRole('button', { name: 'Start simulation' }).click()
 
@@ -55,6 +57,7 @@ test('rehearse a conversation from the home page to a replay', async ({ page }) 
     timeout: 20_000,
   })
   await expect(page.getByRole('link', { name: /, try \d+, goal/ })).toHaveCount(20)
+  await expect(page).toHaveTitle(/^It (worked|didn’t work)/)
   for (const tab of await page.getByRole('tab').all()) {
     await tab.click()
     await expectSoundPage(page)

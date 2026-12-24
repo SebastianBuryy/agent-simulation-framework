@@ -1,11 +1,17 @@
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { buttonClass } from './Controls'
 
-/** The main column. All pages share its width and margins. */
+/** The main column. All pages share its width and margins, and are titled after their heading. */
 export function Page({ scene, children }: { scene?: string; children: ReactNode }) {
+  const main = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const heading = main.current?.querySelector('h1')?.textContent
+    if (heading) document.title = `${heading} | convosim`
+  })
   return (
     <main
+      ref={main}
       data-scene={scene}
       className="mx-auto w-full max-w-[96rem] px-5 pt-2 pb-16 sm:px-8 lg:px-12"
     >
