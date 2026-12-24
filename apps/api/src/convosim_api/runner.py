@@ -4,6 +4,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from functools import partial
 
 from convosim import simulation as engine
 from convosim.analysis.report import build_report
@@ -36,12 +37,13 @@ class _Live:
     """What a running simulation keeps in memory for the people watching it."""
 
     scenario: Scenario
-    started: asyncio.Event = field(default_factory=asyncio.Event)
     active: dict[str, ActiveRun] = field(default_factory=dict[str, ActiveRun])
     finished: list[Run] = field(default_factory=list[Run])
     listeners: set[asyncio.Queue[StreamEvent | None]] = field(
         default_factory=set[asyncio.Queue[StreamEvent | None]]
     )
+    # Stopping cancels the conversations. The task that saves how they ended always completes.
+    conversations: asyncio.Task[engine.SimulationResult] | None = None
     task: asyncio.Task[None] | None = None
 
     def publish(self, event: StreamEvent | None) -> None:
@@ -77,18 +79,25 @@ class Runner:
         budget = engine.default_budget(
             scenario, runs_per_strategy * len(scenario.strategies), max_cost_usd=max_cost_usd
         )
+        live.conversations = asyncio.create_task(
+            engine.run_simulation(
+                scenario,
+                provider,
+                runs_per_strategy=runs_per_strategy,
+                budget=budget,
+                on_event=partial(self._record, simulation_id, live),
+            )
+        )
         live.task = asyncio.create_task(
-            self._run(simulation_id, live, provider, runs_per_strategy, budget)
+            self._save_end(simulation_id, live, live.conversations, provider)
         )
 
     async def cancel(self, simulation_id: str) -> bool:
         """Stops a simulation and waits for it to be saved. Returns False if it was not running."""
         live = self._live.get(simulation_id)
-        if live is None or live.task is None:
+        if live is None or live.conversations is None or live.task is None:
             return False
-        # A task cancelled before its first step would never reach its own clean-up.
-        await live.started.wait()
-        live.task.cancel()
+        live.conversations.cancel()
         await asyncio.wait([live.task])
         return True
 
@@ -119,41 +128,31 @@ class Runner:
             if live is not None:
                 live.listeners.discard(queue)
 
-    async def _run(
+    async def _save_end(
         self,
         simulation_id: str,
         live: _Live,
+        conversations: asyncio.Task[engine.SimulationResult],
         provider: Provider,
-        runs_per_strategy: int,
-        budget: engine.Budget,
     ) -> None:
-        live.started.set()
         status: SimulationStatus = "finished"
         error: str | None = None
         themes: list[ObjectionTheme] = []
-
-        async def on_event(event: engine.SimulationEvent) -> None:
-            await self._record(simulation_id, live, event)
-
         try:
-            result = await engine.run_simulation(
-                live.scenario,
-                provider,
-                runs_per_strategy=runs_per_strategy,
-                budget=budget,
-                on_event=on_event,
-            )
-            themes = result.report.objection_themes
+            themes = (await conversations).report.objection_themes
         except asyncio.CancelledError:
             status = "interrupted" if self._closing else "cancelled"
         except Exception as exc:
             _logger.exception("simulation %s failed", simulation_id)
             status, error = "failed", str(exc) or type(exc).__name__
-        finally:
-            await provider.aclose()
+        try:
             await self._store.finish(simulation_id, status, error, themes)
-            del self._live[simulation_id]
-            live.publish(None)
+        except Exception:
+            # The next start of the app marks it as interrupted. Until then others can still run.
+            _logger.exception("could not save how simulation %s ended", simulation_id)
+        del self._live[simulation_id]
+        live.publish(None)
+        await provider.aclose()
 
     async def _record(self, simulation_id: str, live: _Live, event: engine.SimulationEvent) -> None:
         match event:
