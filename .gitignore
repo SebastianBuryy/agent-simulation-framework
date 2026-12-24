@@ -1,15 +1,12 @@
 node_modules
-.venv
 .DS_Store
 # Python environments and caches
 venv/
-plswork/
 __pycache__/
 *.pyc
 
-# Local secrets and archives
+# Local secrets and tools
 .env
-multi-agent-simulation-main.zip
 .superpowers/
 
 # Tooling caches and local output
