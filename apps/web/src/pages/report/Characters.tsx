@@ -8,7 +8,7 @@ import { LEVELS, TRAITS, type TraitName } from '../../lib/traits'
 
 const FEW = 5
 
-/** How often the goal was met with each version of the other side. */
+/** How often the goal was met with each version of you and of the other side. */
 export function Characters({
   simulation,
   runs,
@@ -16,7 +16,8 @@ export function Characters({
   simulation: SimulationDetail
   runs: RunSummary[]
 }) {
-  const people = simulation.scenario.counterparts
+  const { protagonist, counterparts } = simulation.scenario
+  const people = [protagonist, ...counterparts]
     .map((person) => ({ person, traits: varying(person) }))
     .filter(({ traits }) => traits.length > 0)
   if (people.length === 0) return null
@@ -25,8 +26,8 @@ export function Characters({
       {people.map(({ person, traits }) => (
         <Card
           key={person.name}
-          title={`Which ${person.name} you met`}
-          detail={`Every conversation had a slightly different ${person.name}. The bars show how often the goal was met with each. Small groups swing by chance, and faded ones rest on fewer than ${FEW} conversations.`}
+          title={person === protagonist ? 'How you came across' : `Which ${person.name} you met`}
+          detail={`Every conversation had a slightly different ${person === protagonist ? 'version of you' : person.name}. The bars show how often the goal was met with each. Small groups swing by chance, and faded ones rest on fewer than ${FEW} conversations.`}
         >
           <div className="grid gap-x-14 gap-y-10 lg:grid-cols-2">
             {traits.map(({ name, low, high }) => (

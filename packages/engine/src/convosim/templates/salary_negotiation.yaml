@@ -47,6 +47,9 @@ protagonist:
     it. You will not accept a token increase. You have never negotiated pay before and feel nervous about it.
     You do not reveal your walk-away point, and you never invent facts that
     are not in this brief.
+  traits:
+    warmth: {low: 2, high: 4}
+    directness: {low: 2, high: 4}
 counterparts:
   - name: Dana
     role: Engineering Manager

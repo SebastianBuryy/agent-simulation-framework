@@ -96,6 +96,11 @@ async def test_your_side_is_given_what_would_change_each_mind(form: dict[str, An
     ]
 
 
+async def test_your_side_varies_in_how_it_comes_across(form: dict[str, Any]) -> None:
+    traits = (await draft(form)).protagonist.traits
+    assert {name for name, trait in traits.items() if trait.varies} == {"warmth", "directness"}
+
+
 async def test_your_side_asks_only_when_the_goal_is_a_yes(form: dict[str, Any]) -> None:
     form["goal"]["needs_agreement"] = False
     assert "Ask for it" not in (await draft(form)).protagonist.private_brief

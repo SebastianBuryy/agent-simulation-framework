@@ -63,7 +63,7 @@ Levels 1, 2, 4 and 5 add a sentence to that person's prompt. Level 3 adds nothin
 
 In the web app a face shows the levels: the mouth is warmth, the brows patience, the eyes openness, the gaze directness. The editor sets the ranges with two-ended sliders and shows six versions of the person you may meet. The report shows how often the goal was met at each level, and fades levels with fewer than five conversations.
 
-The editor and the templates give traits only to the other side. Your own side changes with the approach, and a second source of variation there would blur the comparison between approaches.
+Your own side has traits as well (since 2026-12-24). They were left out at first, because a second source of variation there would have blurred the comparison between approaches. Every approach now meets the same people and is tried by the same versions of you, so it no longer does. Templates and drafts vary your warmth and directness, which are the easiest to change on the day.
 
 ## Order of work
 

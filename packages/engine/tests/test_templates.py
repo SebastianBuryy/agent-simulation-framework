@@ -28,6 +28,12 @@ def test_every_parameter_is_used(template_id: str) -> None:
 
 
 @pytest.mark.parametrize("template_id", TEMPLATE_IDS)
+def test_everyone_varies_between_conversations(template_id: str) -> None:
+    for person in load_template(template_id).participants():
+        assert any(trait.varies for trait in person.traits.values()), person.name
+
+
+@pytest.mark.parametrize("template_id", TEMPLATE_IDS)
 async def test_every_template_runs_with_fake(template_id: str) -> None:
     scenario = resolve_parameters(load_template(template_id), {})
     result = await run_simulation(scenario, FakeProvider(), runs_per_strategy=1)

@@ -69,30 +69,35 @@ export function PersonCard({
             onChange({ ...person, private_brief })
           }}
         />
-      </div>
-      {isYou ? (
-        <p className="text-sm leading-relaxed text-muted lg:pt-1">
-          This is you. Your words change with the approach being tried. You can only bring up what is
-          written here. A draft makes up facts you did not give, so replace those with real ones.
-        </p>
-      ) : (
-        <div className="min-w-0 rounded-xl bg-sunken p-5">
-          <h2 className="font-bold tracking-tight">Character</h2>
-          <p className="mt-1 mb-4 text-sm text-muted">
-            Set how far each trait can go. Every conversation picks a point in between.
+        {isYou && (
+          <p className="text-sm leading-relaxed text-muted">
+            Your words change with the approach being tried. You can only bring up what is written
+            here. A draft makes up facts you did not give, so replace those with real ones.
           </p>
-          <TraitRanges
-            person={name}
-            ranges={person.traits}
-            onChange={(traits) => {
-              onChange({ ...person, traits })
-            }}
-          />
-          <p className="mt-4 mb-2 text-sm text-muted">Some versions of {name} you may meet:</p>
-          <Versions person={person.name} ranges={person.traits} />
-          <Hints hints={about('traits')} />
-        </div>
-      )}
+        )}
+      </div>
+      <div className="min-w-0 rounded-xl bg-sunken p-5">
+        <h2 className="font-bold tracking-tight">
+          {isYou ? 'How you come across' : 'Character'}
+        </h2>
+        <p className="mt-1 mb-4 text-sm text-muted">
+          {isYou
+            ? 'Set how far you could go each way. The report shows what worked better. Every approach is tried with the same versions of you.'
+            : 'Set how far each trait can go. Every conversation picks a point in between.'}
+        </p>
+        <TraitRanges
+          person={name}
+          ranges={person.traits}
+          onChange={(traits) => {
+            onChange({ ...person, traits })
+          }}
+        />
+        <p className="mt-4 mb-2 text-sm text-muted">
+          {isYou ? 'Some versions of you:' : `Some versions of ${name} you may meet:`}
+        </p>
+        <Versions person={person.name} ranges={person.traits} />
+        <Hints hints={about('traits')} />
+      </div>
     </section>
   )
 }

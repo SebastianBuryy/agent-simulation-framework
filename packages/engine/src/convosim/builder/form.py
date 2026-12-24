@@ -21,7 +21,7 @@ from convosim.models import (
     SuccessRule,
     TraitRange,
 )
-from convosim.models.traits import HIGHEST_LEVEL, LOWEST_LEVEL
+from convosim.models.traits import HIGHEST_LEVEL, LOWEST_LEVEL, TraitName
 
 GOAL = "goal_met"
 _JOINS_LATER_AT = 4
@@ -169,6 +169,7 @@ def to_scenario(form: DraftForm) -> Scenario:
             role=me.role if me.role != me.name else _NO_ROLE,
             public_profile=me.background,
             private_brief=_own_brief(form),
+            traits=dict(OWN_TRAITS),
         ),
         counterparts=[
             _persona(other, is_late=other.joins_later and not (everyone_is_late and index == 0))
@@ -182,6 +183,13 @@ def to_scenario(form: DraftForm) -> Scenario:
         limits=Limits(max_turns=_MAX_TURNS),
         success_rule=SuccessRule(all_of=[Condition(outcome=GOAL, op="==", value=True)]),
     )
+
+
+# How you come across is what you can most easily change on the day.
+OWN_TRAITS: dict[TraitName, TraitRange] = {
+    "warmth": TraitRange.around(3),
+    "directness": TraitRange.around(3),
+}
 
 
 def _with_name(value: JsonValue, name: str) -> JsonValue:

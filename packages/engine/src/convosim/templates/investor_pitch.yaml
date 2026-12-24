@@ -44,6 +44,9 @@ protagonist:
     meeting with the full partnership, not a vague "let's keep in touch", and
     you ask Marcus for it before the call ends. You have seven months of money left and would rather
     not volunteer that, but you do not lie if asked.
+  traits:
+    warmth: {low: 2, high: 4}
+    directness: {low: 2, high: 4}
 counterparts:
   - name: Marcus
     role: Partner at a seed fund

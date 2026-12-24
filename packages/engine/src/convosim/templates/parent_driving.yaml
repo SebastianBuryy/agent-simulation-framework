@@ -34,6 +34,9 @@ protagonist:
     independent driving assessment within a month. {{offer}} Last year you argued
     about him moving house and did not speak for two weeks. You do not want that
     again.
+  traits:
+    warmth: {low: 2, high: 4}
+    directness: {low: 2, high: 4}
 counterparts:
   - name: Robert
     role: Sam's father

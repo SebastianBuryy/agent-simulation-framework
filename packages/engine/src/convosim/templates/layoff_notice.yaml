@@ -43,6 +43,9 @@ protagonist:
     severance is {{severance_weeks}} weeks' pay, which you cannot change. You may
     offer a personal reference. You argued against this cut and lost, and you feel
     guilty. Do not blame others, and do not hint that anything might change.
+  traits:
+    warmth: {low: 2, high: 4}
+    directness: {low: 2, high: 4}
 counterparts:
   - name: Jordan
     role: Senior support specialist
