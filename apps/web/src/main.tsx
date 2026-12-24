@@ -6,7 +6,11 @@ import { createRoot } from 'react-dom/client'
 import { makeRouter } from './router'
 import './styles.css'
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
+// The app runs on this computer, so it can be reached when the browser says it is offline.
+const networkMode = 'always'
+const client = new QueryClient({
+  defaultOptions: { queries: { retry: 1, networkMode }, mutations: { networkMode } },
+})
 const router = makeRouter(client)
 const container = document.getElementById('root')
 if (!container) throw new Error('index.html has no #root element')
