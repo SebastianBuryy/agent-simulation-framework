@@ -57,6 +57,8 @@ Without `--design` you get the latest, which is the only one still being develop
 
 To work on the web app, keep `convosim-web` running, run `npm run dev` in `apps/web` and open http://localhost:5173. `npm run api` regenerates the API client after a change to the API.
 
+When the approaches are too close to call, choose "Run more" in the report. The new conversations join the ones you have. Every approach meets the same people, and the report only calls one better when the difference is larger than chance would explain.
+
 ### Command line
 
 Run a template with the built-in fake provider. It needs no model and is useful for seeing the output:
@@ -137,7 +139,7 @@ Options for `convosim run`:
 | Option | Description |
 | --- | --- |
 | `--template ID` | Bundled template to run. Omit it when you pass a scenario file. |
-| `--runs N` | Conversations to simulate per strategy. Default 10, at most 25 with a local provider and 100 with a hosted one. |
+| `--runs N` | Conversations to simulate per strategy. Default 10, at most 100. |
 | `--provider NAME` | Provider to use. Default `ollama`. |
 | `--model NAME` | Override the provider's model. |
 | `--judge-model NAME` | Model used to judge finished conversations. |

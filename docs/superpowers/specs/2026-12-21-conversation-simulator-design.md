@@ -242,7 +242,10 @@ For each strategy:
 - For category outcomes: frequency of each category.
 - **Top objections:** one summarisation call clusters all per-run objection lists into a ranked list with frequencies.
 - **Where it goes wrong:** turning-point reasons from the failed runs, summarised the same way.
-- A **comparison view** ranks the strategies. When the intervals overlap heavily it must say so plainly ("not clearly different at this sample size").
+- A **comparison view** ranks the strategies. When the best is not clearly different from the next, it must say so plainly ("not clearly different at this sample size").
+  - The test is Newcombe's interval for the difference, not whether two intervals overlap. It is stricter with more strategies, and strict enough to look again after adding runs.
+  - Run 1 of every strategy meets the same moods and traits, and so does run 2.
+- **Run more:** an ended simulation can be brought up to a higher number of runs per strategy, with its own snapshot and model. Runs that failed or were aborted are played again. Runs that the judge could not score are kept, because repeating them would favour the easy ones.
 
 The aggregation is pure code and deterministic. Only the clustering and summaries use the LLM.
 
@@ -299,6 +302,7 @@ FastAPI, async. The API holds no LLM logic of its own; it calls the engine.
 | GET | `/simulations/{id}/events` | **SSE stream**: `run_started`, `turn`, `run_completed`, `run_failed`, `report_updated`, `finished` |
 | GET | `/simulations/{id}/runs/{run_id}` | Full transcript + analysis |
 | POST | `/simulations/{id}/cancel` | Cancel the remaining runs |
+| GET, POST | `/simulations/{id}/more` | Estimate or start adding runs to an ended simulation |
 | GET | `/providers` | Configured providers and their health |
 
 ### Job execution (v1)
@@ -409,7 +413,7 @@ The persona names are placeholders; the builder may change them.
 
 ### Run volumes and providers
 - Default **10 runs per strategy**, `max_turns` 12.
-- Caps: **25 per strategy on local providers, 100 on hosted ones**. Enforced by the API and the CLI from each provider's `kind: local | hosted`.
+- Cap: **100 per strategy**, enforced by the engine and the API. Local providers were capped at 25 until 2026-12-24, which was too few to tell approaches apart.
 - Development and everyday runs use **local Ollama**.
 - The flagship demo and large trial runs use a **free hosted tier** (e.g. Groq or OpenRouter) with the owner's key.
 - Cost must stay trivial. The estimated cost is shown before every run, the per-simulation budget cap is on by default, and the docs recommend setting a spend limit in the provider dashboard.
