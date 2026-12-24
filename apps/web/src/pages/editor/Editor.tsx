@@ -1,9 +1,10 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { deleteScenario, queries, saveScenario } from '../../api/client'
-import type { Hint, Persona, SavedScenario, Scenario } from '../../api/generated/types.gen'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { deleteScenario, queries } from '../../api/client'
+import type { Hint, Persona, Scenario } from '../../api/generated/types.gen'
 import { Button } from '../../components/Controls'
 import { Page } from '../../components/Page'
 import { Card } from '../../components/Surface'
@@ -11,43 +12,19 @@ import { RunPanel } from '../setup/RunPanel'
 import { Hints, TextField } from './fields'
 import { More } from './More'
 import { PersonCard } from './PersonCard'
+import { nextName } from './problems'
+import { useDraft } from './useDraft'
 
 const route = getRouteApi('/scenarios/$scenarioId')
-const SAVE_AFTER_MS = 700
 const MOST_APPROACHES = 4
 
 export function Editor() {
   const { scenarioId } = route.useParams()
-  const { data: saved } = useSuspenseQuery(queries.scenario(scenarioId))
-  return <Form key={scenarioId} saved={saved} />
+  return <Form key={scenarioId} id={scenarioId} />
 }
 
-function Form({ saved }: { saved: SavedScenario }) {
-  const [draft, setDraft] = useState(saved.scenario)
-  const client = useQueryClient()
-  const save = useMutation({
-    mutationFn: (scenario: Scenario) => saveScenario(saved.id, scenario),
-    onSuccess: (next) => {
-      client.setQueryData(queries.scenario(saved.id).queryKey, next)
-      void client.invalidateQueries({ queryKey: queries.scenarios.queryKey, exact: true })
-      void client.invalidateQueries({ queryKey: ['estimate'] })
-    },
-  })
-  const { mutate } = save
-  const isChanged = draft !== saved.scenario && draft !== save.variables
-  useEffect(() => {
-    if (!isChanged) return
-    const timer = setTimeout(() => {
-      mutate(draft)
-    }, SAVE_AFTER_MS)
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [draft, isChanged, mutate])
-
-  const change = (part: Partial<Scenario>) => {
-    setDraft((current) => ({ ...current, ...part }))
-  }
+function Form({ id }: { id: string }) {
+  const { scenario: draft, hints, problem, isSaved, save, change } = useDraft(id)
   const changePerson = (index: number, person: Persona) => {
     change({ counterparts: draft.counterparts.map((p, i) => (i === index ? person : p)) })
   }
@@ -60,6 +37,7 @@ function Form({ saved }: { saved: SavedScenario }) {
           label="Title"
           isLabelHidden
           value={draft.title}
+          hints={hints.filter((hint) => hint.field === 'title')}
           className="voice -mx-3 w-[calc(100%+1.5rem)] border-transparent bg-transparent py-1 text-[clamp(2.25rem,4.4vw,4.25rem)] hover:bg-white/40 focus:bg-white/70"
           onChange={(title) => {
             change({ title: title.replace(/\n/g, '') })
@@ -75,10 +53,8 @@ function Form({ saved }: { saved: SavedScenario }) {
           }}
         />
         <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
-          <p role="status">
-            {save.error?.message ?? (isChanged || save.isPending ? 'Saving' : 'Saved')}
-          </p>
-          <Delete id={saved.id} />
+          <p role="status">{problem ?? (isSaved ? 'Saved' : 'Saving')}</p>
+          <Delete id={id} />
         </div>
       </header>
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_22rem]">
@@ -86,7 +62,7 @@ function Form({ saved }: { saved: SavedScenario }) {
           <PersonCard
             person={draft.protagonist}
             path="protagonist"
-            hints={saved.hints}
+            hints={hints}
             isYou
             onChange={(protagonist) => {
               change({ protagonist })
@@ -97,13 +73,13 @@ function Form({ saved }: { saved: SavedScenario }) {
               key={index}
               person={person}
               path={`counterparts.${index}`}
-              hints={saved.hints}
+              hints={hints}
               onChange={(next) => {
                 changePerson(index, next)
               }}
             />
           ))}
-          <Approaches scenario={draft} hints={saved.hints} onChange={change} />
+          <Approaches scenario={draft} hints={hints} onChange={change} />
           {goal && (
             <Card title="Your goal" detail="Every conversation is judged against this sentence.">
               <TextField
@@ -120,12 +96,10 @@ function Form({ saved }: { saved: SavedScenario }) {
           <More scenario={draft} onChange={change} onPersonChange={changePerson} />
         </div>
         <RunPanel
-          source={{ scenario_id: saved.id }}
+          source={{ scenario_id: id }}
           strategies={draft.strategies.length}
-          problem={save.error?.message}
-          beforeStart={async () => {
-            if (isChanged) await save.mutateAsync(draft)
-          }}
+          problem={problem}
+          beforeStart={save}
         />
       </div>
     </Page>
@@ -141,9 +115,24 @@ function Approaches({
   hints: Hint[]
   onChange: (part: Partial<Scenario>) => void
 }) {
+  const list = useRef<HTMLUListElement>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
+  const add = () => {
+    flushSync(() => {
+      const added = { name: nextName(strategies), instructions: 'Open with ' }
+      onChange({ strategies: [...strategies, added] })
+    })
+    list.current?.lastElementChild?.querySelector('textarea')?.select()
+  }
+  const remove = (index: number) => {
+    flushSync(() => {
+      onChange({ strategies: strategies.filter((_, i) => i !== index) })
+    })
+    addButton.current?.focus()
+  }
   return (
     <Card title="Approaches" detail="Each one is played out separately, so you can compare them.">
-      <ul className="grid gap-4 md:grid-cols-2">
+      <ul ref={list} className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {strategies.map((strategy, index) => {
           const set = (part: Partial<typeof strategy>) => {
             onChange({ strategies: strategies.map((s, i) => (i === index ? { ...s, ...part } : s)) })
@@ -155,6 +144,7 @@ function Approaches({
                 isLabelHidden
                 value={strategy.name}
                 className="font-bold"
+                hints={hints.filter((h) => h.field === `strategies.${index}.name`)}
                 onChange={(name) => {
                   set({ name: name.replace(/\n/g, '') })
                 }}
@@ -172,8 +162,9 @@ function Approaches({
               />
               {strategies.length > 1 && (
                 <Button
+                  aria-label={`Remove ${strategy.name || `approach ${index + 1}`}`}
                   onClick={() => {
-                    onChange({ strategies: strategies.filter((_, i) => i !== index) })
+                    remove(index)
                   }}
                 >
                   Remove
@@ -185,13 +176,7 @@ function Approaches({
       </ul>
       <Hints hints={hints.filter((hint) => hint.field === 'strategies')} />
       {strategies.length < MOST_APPROACHES && (
-        <Button
-          className="mt-4"
-          onClick={() => {
-            const name = `Approach ${strategies.length + 1}`
-            onChange({ strategies: [...strategies, { name, instructions: 'Open with ' }] })
-          }}
-        >
+        <Button ref={addButton} className="mt-4" onClick={add}>
           <Plus className="size-4" aria-hidden="true" />
           Add an approach
         </Button>
@@ -208,14 +193,20 @@ function Delete({ id }: { id: string }) {
   const remove = useMutation({
     mutationFn: () => deleteScenario(id),
     onSuccess: async () => {
-      await navigate({ to: '/' })
-      void client.invalidateQueries({ queryKey: queries.scenarios.queryKey })
+      // Changes that were not saved yet have nowhere to go.
+      await navigate({ to: '/', ignoreBlocker: true })
+      client.removeQueries({ queryKey: queries.scenario(id).queryKey })
     },
   })
   return (
     <Button
       disabled={remove.isPending}
-      onClick={() => {
+      onBlur={() => {
+        setIsSure(false)
+      }}
+      onClick={(event) => {
+        // The second half of a double click is not an answer.
+        if (event.detail > 1) return
         if (isSure) remove.mutate()
         else setIsSure(true)
       }}

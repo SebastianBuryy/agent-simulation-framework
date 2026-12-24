@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import type { SavedScenario, Scenario, SimulationDetail } from '../src/api/generated/types.gen'
 
 const TEMPLATES = ['salary_negotiation', 'layoff_notice', 'investor_pitch', 'parent_driving']
 
@@ -16,6 +17,25 @@ async function expectSoundPage(page: Page, { except }: { except?: string } = {})
 async function chooseDemo(page: Page) {
   await page.getByRole('combobox', { name: 'Model' }).click()
   await page.getByRole('option', { name: /Demo/ }).click()
+}
+
+const goalOf = (page: Page) => page.getByLabel('Goal', { exact: true })
+const saveStatus = (page: Page) => page.getByRole('status').first()
+const startButton = (page: Page) => page.getByRole('button', { name: 'Start simulation' })
+
+/** A scenario of one's own. Drafted through the API, so that a local model is never used here. */
+async function own(request: APIRequestContext, change?: (scenario: Scenario) => Scenario) {
+  const data = { description: 'My flatmate owes me money', provider: 'fake' }
+  const { id, scenario } = (await (
+    await request.post('/api/scenarios', { data })
+  ).json()) as SavedScenario
+  if (change) await request.put(`/api/scenarios/${id}`, { data: { scenario: change(scenario) } })
+  return id
+}
+
+async function storedGoal(request: APIRequestContext, id: string) {
+  const { scenario } = (await (await request.get(`/api/scenarios/${id}`)).json()) as SavedScenario
+  return scenario.outcomes[0]?.description
 }
 
 test('rehearse a conversation from the home page to a replay', async ({ page }) => {
@@ -84,9 +104,7 @@ test('an impossible number blocks the start and says why', async ({ page }) => {
 })
 
 test('edit a scenario of your own, run it and see who turned up', async ({ page, request }) => {
-  // Drafted through the API, so that a local model is never used here.
-  const data = { description: 'My flatmate owes me money', provider: 'fake' }
-  const { id } = (await (await request.post('/api/scenarios', { data })).json()) as { id: string }
+  const id = await own(request)
   await page.goto('/')
   await expect(page.getByRole('form', { name: 'Describe your conversation' })).toBeVisible()
   await page.locator(`a[href="/scenarios/${id}"]`).click()
@@ -109,6 +127,136 @@ test('edit a scenario of your own, run it and see who turned up', async ({ page,
   await expectSoundPage(page)
   await page.getByRole('link', { name: 'Edit and run again' }).click()
   await expect(page.getByLabel('Name of approach 1')).toHaveValue('Show the bills')
+})
+
+test('an edit is kept however fast you leave', async ({ page, request }) => {
+  const id = await own(request)
+  await page.goto(`/scenarios/${id}`)
+  await goalOf(page).fill('Typed before a reload')
+  await page.reload()
+  await expect(goalOf(page)).toHaveValue('Typed before a reload')
+
+  await goalOf(page).fill('Typed before following a link')
+  await page.getByRole('link', { name: 'New simulation' }).click()
+  await expect(page.getByRole('heading', { name: /dreading/ })).toBeVisible()
+  await page.goBack()
+  await expect(goalOf(page)).toHaveValue('Typed before following a link')
+
+  await goalOf(page).fill('Typed before closing the tab')
+  await page.close()
+  await expect.poll(() => storedGoal(request, id)).toBe('Typed before closing the tab')
+})
+
+test('a simulation runs with what was typed last', async ({ page, request }) => {
+  await page.goto(`/scenarios/${await own(request)}`)
+  await chooseDemo(page)
+  await page.route('**/api/scenarios/*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  const sent = page.waitForRequest((sending) => sending.method() === 'PUT')
+  await goalOf(page).fill('Typed just before the start')
+  await sent
+  await startButton(page).click()
+  await page.waitForURL(/simulations/)
+  const { scenario } = (await (
+    await request.get(`/api${new URL(page.url()).pathname}`)
+  ).json()) as SimulationDetail
+  expect(scenario.outcomes[0]?.description).toBe('Typed just before the start')
+})
+
+test('a second tab follows the first instead of undoing it', async ({ page, request }) => {
+  const id = await own(request)
+  const second = await page.context().newPage()
+  for (const tab of [page, second]) {
+    await tab.goto(`/scenarios/${id}`)
+    await expect(goalOf(tab)).toBeVisible()
+  }
+  await goalOf(page).fill('Written in the first tab')
+  await expect(saveStatus(page)).toHaveText('Saved')
+
+  // What the browser tells a tab when the user switches to it. Repeated, because what was
+  // loaded within the last second counts as fresh.
+  await expect(async () => {
+    await second.evaluate(() =>
+      document.dispatchEvent(new Event('visibilitychange', { bubbles: true })),
+    )
+    await expect(goalOf(second)).toHaveValue('Written in the first tab', { timeout: 500 })
+  }).toPass({ timeout: 5000 })
+  await second.getByLabel('Title').fill('Written in the second tab')
+  await expect(second.getByRole('heading', { level: 1 })).toHaveText(/second tab/)
+  await expect(saveStatus(second)).toHaveText('Saved')
+  expect(await storedGoal(request, id)).toBe('Written in the first tab')
+})
+
+test('an edit is saved once the app answers again', async ({ page, request }) => {
+  const id = await own(request)
+  await page.goto(`/scenarios/${id}`)
+  await page.route('**/api/scenarios/*', (route) => route.abort())
+  await goalOf(page).fill('Typed while the app was away')
+  await expect(page.getByRole('alert')).toContainText('not answering')
+
+  const questions: string[] = []
+  page.on('dialog', async (dialog) => {
+    questions.push(dialog.message())
+    await dialog.dismiss()
+  })
+  await page.getByRole('link', { name: 'New simulation' }).click()
+  await expect.poll(() => questions.join()).toContain('Leave without saving')
+  await expect(goalOf(page)).toHaveValue('Typed while the app was away')
+
+  await page.unroute('**/api/scenarios/*')
+  await expect(saveStatus(page)).toHaveText('Saved', { timeout: 10_000 })
+  await expect(startButton(page)).toBeEnabled()
+  expect(await storedGoal(request, id)).toBe('Typed while the app was away')
+})
+
+test('a name that is missing or taken is explained where it is typed', async ({ page, request }) => {
+  await page.goto(`/scenarios/${await own(request)}`)
+  const name = page.getByRole('region', { name: 'Tom', exact: true }).getByLabel('Name')
+  await name.fill('')
+  await expect(page.getByRole('alert')).toContainText('needs a name')
+  await page.getByRole('region', { name: 'this person' }).getByLabel('Name').fill('alex')
+  const second = page.getByRole('region', { name: 'alex', exact: true })
+  await expect(second.getByText('two people are called Alex')).toBeVisible()
+  await expect(startButton(page)).toBeDisabled()
+  await second.getByLabel('Name').fill('Tomas')
+  await expect(saveStatus(page)).toHaveText('Saved')
+
+  // The new approach must not get the name of one that is still there.
+  await page.getByRole('button', { name: 'Add an approach' }).click()
+  await page.getByRole('button', { name: 'Remove Figures first' }).click()
+  await page.getByRole('button', { name: 'Add an approach' }).click()
+  await expect(page.getByLabel('Name of approach 3')).toHaveValue('Approach 4')
+  await expect(saveStatus(page)).toHaveText('Saved')
+})
+
+test('approaches can be added and removed without losing your place', async ({ page, request }) => {
+  await page.goto(`/scenarios/${await own(request)}`)
+  const add = page.getByRole('button', { name: 'Add an approach' })
+  for (const position of [3, 4]) {
+    await add.press('Enter')
+    await expect(page.getByLabel(`Name of approach ${position}`)).toBeFocused()
+  }
+  await expect(add).toBeHidden()
+  await page.getByRole('button', { name: 'Remove Approach 4' }).press('Enter')
+  await expect(add).toBeFocused()
+})
+
+test('deleting takes two separate clicks and leaves nothing behind', async ({ page, request }) => {
+  const id = await own(request)
+  await page.goto('/')
+  await page.locator(`a[href="/scenarios/${id}"]`).click()
+  await page.getByRole('button', { name: 'Delete' }).dblclick()
+  await expect(page.getByRole('button', { name: 'Delete for good' })).toBeVisible()
+  await goalOf(page).click()
+  await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('button', { name: 'Delete for good' }).click()
+  await expect(page.getByRole('heading', { name: /dreading/ })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByText('This scenario does not exist.')).toBeVisible()
 })
 
 for (const template of TEMPLATES) {

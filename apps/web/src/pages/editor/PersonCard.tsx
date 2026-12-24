@@ -24,7 +24,7 @@ export function PersonCard({
   return (
     <section
       aria-label={isYou ? `${name}, you` : name}
-      className="grid gap-x-8 gap-y-6 rounded-card border border-line bg-surface p-6 shadow-card lg:grid-cols-[1fr_19rem]"
+      className="grid grid-cols-1 gap-x-8 gap-y-6 rounded-card border border-line bg-surface p-6 shadow-card lg:grid-cols-[1fr_19rem]"
     >
       <div className="min-w-0 space-y-4">
         <div className="flex items-start gap-5">
@@ -34,10 +34,11 @@ export function PersonCard({
             isYou={isYou}
             className="size-24"
           />
-          <div className="grid min-w-0 grow gap-3 sm:grid-cols-2">
+          <div className="grid min-w-0 grow grid-cols-1 gap-3 sm:grid-cols-2">
             <TextField
               label={isYou ? 'Name (you)' : 'Name'}
               value={person.name}
+              hints={about('name')}
               onChange={(value) => {
                 onChange({ ...person, name: value.replace(/\n/g, '') })
               }}
