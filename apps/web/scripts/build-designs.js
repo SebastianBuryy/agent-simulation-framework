@@ -3,10 +3,27 @@ import { execSync } from 'node:child_process'
 import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import process from 'node:process'
 
 const TAGS = { 1: 'design-1-poster.1', 2: 'design-2-dashboard' }
 const web = join(import.meta.dirname, '..')
 const root = join(web, '..', '..')
+
+function hasTag(tag) {
+  try {
+    execSync(`git rev-parse --verify --quiet refs/tags/${tag}`, { cwd: root, stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+const missing = Object.values(TAGS).filter((tag) => !hasTag(tag))
+if (missing.length > 0) {
+  console.error(`This copy lacks the git tags the designs are built from: ${missing.join(', ')}.`)
+  console.error('Use a full git clone, not a ZIP download or a shallow clone.')
+  process.exit(1)
+}
 
 for (const [number, tag] of Object.entries(TAGS)) {
   const work = mkdtempSync(join(tmpdir(), 'convosim-design-'))
