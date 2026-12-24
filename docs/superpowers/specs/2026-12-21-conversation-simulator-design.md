@@ -251,6 +251,8 @@ The aggregation is pure code and deterministic. Only the clustering and summarie
 - A `Provider` config has: `name`, `kind` (`local | hosted`), `base_url`, `api_key_env`, default `model`, `max_concurrency`, optional per-token prices.
 - Every provider has an `asyncio.Semaphore` capping its concurrency. Defaults: Ollama 2, or `OLLAMA_NUM_PARALLEL` if that is set, and hosted providers 8.
 - On 429 or 5xx: exponential backoff with jitter, at most 4 attempts, then the run fails with a clear error. **No unbounded loops anywhere.**
+- If a busy server names a wait (`Retry-After`), that wait is used instead: at most 10 times per request and 60 seconds each. A timeout is tried twice. A local server that was never started fails at once.
+- A simulation gives up when the model stops working: after 2 failures in a row with no reply for 30 seconds, or 10 in a row without a result for 60 seconds. The conversations that finished are kept, the rest are aborted, and the reason is saved and shown.
 - Token usage is recorded for every call. The estimated cost appears in the report and in the CLI output.
 - A `FakeProvider` with scripted responses is used by all unit tests.
 - A per-simulation **budget cap** (max calls, or estimated cost) aborts the remaining runs once exceeded.

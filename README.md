@@ -147,7 +147,7 @@ Options for `convosim run`:
 | `--out PATH` | Write the report and every run as JSON. |
 | `--config PATH` | Provider config file (TOML). |
 
-`convosim run` exits with 0 on success, 1 when no run could be scored (the report still prints, with the most common error per strategy), and 2 for invalid input or an unreachable provider. The usage line shows an estimated cost when the provider has token prices, `free (local)` for unpriced local providers and `cost unknown` for unpriced hosted ones.
+`convosim run` exits with 0 on success, 1 when no run could be scored (the report still prints, with the most common error per strategy), 2 for invalid input or an unreachable provider, and 130 when you stop it with Ctrl+C (what finished is still reported and saved). The usage line shows an estimated cost when the provider has token prices, `free (local)` for unpriced local providers and `cost unknown` for unpriced hosted ones.
 
 To write your own scenario, save a template, edit it, and pass the file to `convosim run`:
 
