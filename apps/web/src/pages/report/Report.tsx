@@ -92,7 +92,7 @@ function Explore({ simulation }: { simulation: SimulationDetail }) {
           <Tabs.Trigger
             key={value}
             value={value}
-            className="-mb-px border-b-[3px] border-transparent px-2 pt-2 pb-3 text-lg font-semibold tracking-tight whitespace-nowrap text-muted transition-colors hover:text-ink focus-visible:rounded-t-lg focus-visible:bg-line/70 focus-visible:outline-none data-[state=active]:border-ink data-[state=active]:text-ink"
+            className="-mb-px border-b-[3px] border-transparent px-2 pt-2 pb-3 text-lg font-semibold tracking-tight whitespace-nowrap text-muted transition-colors hover:text-ink focus-visible:rounded-t-lg focus-visible:bg-line/70 focus-visible:outline-hidden data-[state=active]:border-ink data-[state=active]:text-ink forced-colors:border-[Canvas] forced-colors:data-[state=active]:border-[Highlight]"
           >
             {label}
           </Tabs.Trigger>

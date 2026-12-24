@@ -3,7 +3,8 @@ import { describe, TRAITS, versions, type Ranges, type TraitName } from '../lib/
 import { Tip } from './Controls'
 import { Portrait } from './Portrait'
 
-const EVERY_LEVEL = { low: 1, high: 5 }
+/** Someone without a range for a trait never varies in it. */
+const AS_USUAL = { low: 3, high: 3 }
 
 /** A range per trait. Every conversation draws a level from inside it. */
 export function TraitRanges({
@@ -22,7 +23,7 @@ export function TraitRanges({
           key={name}
           label={`${person}, ${low.toLowerCase()} to ${high.toLowerCase()}`}
           ends={[low, high]}
-          range={ranges[name] ?? EVERY_LEVEL}
+          range={ranges[name] ?? AS_USUAL}
           onChange={(range) => {
             onChange({ ...ranges, [name satisfies TraitName]: range })
           }}
@@ -44,7 +45,7 @@ function Range({
   onChange: (range: { low: number; high: number }) => void
 }) {
   const thumb =
-    'block size-5 cursor-grab rounded-full border-[3px] border-ink bg-white shadow-card transition-shadow hover:shadow-[0_0_0_6px_rgb(27_29_51/0.14)] focus-visible:shadow-[0_0_0_6px_rgb(27_29_51/0.22)] focus-visible:outline-none active:cursor-grabbing'
+    'block size-5 cursor-grab rounded-full border-[3px] border-ink bg-white shadow-card transition-shadow hover:shadow-[0_0_0_6px_rgb(27_29_51/0.14)] focus-visible:shadow-[0_0_0_6px_rgb(27_29_51/0.22)] focus-visible:outline-hidden active:cursor-grabbing'
   return (
     <div>
       <p className="flex justify-between text-sm" aria-hidden="true">
@@ -61,7 +62,7 @@ function Range({
         }}
         className="relative flex h-7 touch-none items-center select-none"
       >
-        <Slider.Track className="relative h-1.5 grow rounded-full bg-line">
+        <Slider.Track className="relative h-1.5 grow rounded-full bg-line forced-color-adjust-none">
           <Slider.Range className="absolute h-full rounded-full bg-accent" />
         </Slider.Track>
         <Slider.Thumb aria-label={`${label}, lowest`} className={thumb} />

@@ -67,15 +67,25 @@
     background: var(--color-page);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    overflow-wrap: break-word;
   }
   h1,
   h2,
   h3 {
+    overflow-wrap: anywhere;
     text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+  .navy :focus-visible {
+    outline-color: white;
   }
   button:not(:disabled),
   summary {
@@ -90,6 +100,15 @@
 @utility navy {
   background-image: linear-gradient(140deg, #33375f, #1b1d33 70%);
   color: white;
+}
+/* A mark drawn with a background. High contrast mode would paint over it and leave nothing. */
+@utility drawn {
+  forced-color-adjust: none;
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+    }
+  }
 }
 @utility scene {
   background-image: linear-gradient(120deg, var(--tint), var(--tint-deep));

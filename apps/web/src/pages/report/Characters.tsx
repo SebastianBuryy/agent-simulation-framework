@@ -98,7 +98,7 @@ function Level({
           role="img"
           tabIndex={0}
           aria-label={text}
-          className="flex h-24 w-full max-w-14 items-end overflow-hidden rounded-lg bg-sunken"
+          className="drawn flex h-24 w-full max-w-14 items-end overflow-hidden rounded-lg bg-sunken"
         >
           <div
             className={`w-full rounded-t-[4px] bg-ink transition-[height] duration-500 ease-out-soft ${runs.length < FEW ? 'opacity-45' : ''}`}

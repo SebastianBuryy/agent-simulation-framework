@@ -135,7 +135,7 @@ export function RunPanel({
 /** Every conversation that will be played, one row per approach. */
 function Plan({ strategies, runs }: { strategies: number; runs: number }) {
   return (
-    <div className="mt-3 space-y-1.5" aria-hidden="true">
+    <div className="mt-3 space-y-1.5 forced-color-adjust-none" aria-hidden="true">
       {Array.from({ length: strategies }, (_, row) => (
         <div key={row} className="flex h-5 gap-1">
           {Array.from({ length: runs }, (_, index) => (

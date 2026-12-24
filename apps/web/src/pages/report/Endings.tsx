@@ -61,7 +61,7 @@ function Row({
               {Array.from({ length: count }, (_, index) => (
                 <span
                   key={index}
-                  className={`grow basis-0 rounded-md transition group-hover:-translate-y-0.5 ${fill}`}
+                  className={`drawn grow basis-0 rounded-md transition group-hover:-translate-y-0.5 ${fill}`}
                 />
               ))}
             </span>
@@ -71,7 +71,7 @@ function Row({
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {seen.map(({ label, count, fill }) => (
           <span key={label} className="flex items-center gap-2">
-            <span className={`size-3 rounded-[4px] ${fill}`} aria-hidden="true" />
+            <span className={`drawn size-3 rounded-[4px] ${fill}`} aria-hidden="true" />
             {count} {label.toLowerCase()}
           </span>
         ))}

@@ -72,8 +72,8 @@ export function Objections({
                     className="flex h-full gap-0.5 overflow-hidden rounded-full transition-[width] duration-500 ease-out-soft"
                     style={{ width: percent(row.count / most) }}
                   >
-                    {row.met > 0 && <span className="bg-ink" style={{ flexGrow: row.met }} />}
-                    <span className="bg-unmet" style={{ flexGrow: row.count - row.met }} />
+                    {row.met > 0 && <span className="drawn bg-ink" style={{ flexGrow: row.met }} />}
+                    <span className="drawn bg-unmet" style={{ flexGrow: row.count - row.met }} />
                   </span>
                 </span>
               </button>

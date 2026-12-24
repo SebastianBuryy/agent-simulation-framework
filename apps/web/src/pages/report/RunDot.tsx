@@ -34,7 +34,7 @@ export function RunDot({
         to="/simulations/$simulationId/$runId"
         params={{ simulationId, runId: run.id }}
         aria-label={`${run.strategy}, try ${runNumber(run.id)}: ${fact}, ${result}`}
-        className={`absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface transition hover:z-10 hover:scale-150 focus-visible:z-10 ${run.success ? 'bg-ink' : 'bg-unmet'}`}
+        className={`drawn absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface transition hover:z-10 hover:scale-150 focus-visible:z-10 ${run.success ? 'bg-ink' : 'bg-unmet'}`}
         style={style}
       />
     </Tip>
@@ -45,11 +45,11 @@ export function ResultLegend() {
   return (
     <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
       <span className="flex items-center gap-2">
-        <span className="size-3 rounded-full bg-ink" aria-hidden="true" />
+        <span className="drawn size-3 rounded-full bg-ink" aria-hidden="true" />
         Goal met
       </span>
       <span className="flex items-center gap-2">
-        <span className="size-3 rounded-full bg-unmet" aria-hidden="true" />
+        <span className="drawn size-3 rounded-full bg-unmet" aria-hidden="true" />
         Not met
       </span>
     </p>

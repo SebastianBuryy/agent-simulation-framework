@@ -44,12 +44,12 @@ export function Slider({
       }}
       className="relative flex h-6 w-full touch-none items-center select-none"
     >
-      <RadixSlider.Track className="relative h-1.5 grow rounded-full bg-line">
+      <RadixSlider.Track className="relative h-1.5 grow rounded-full bg-line forced-color-adjust-none">
         <RadixSlider.Range className="absolute h-full rounded-full bg-ink" />
       </RadixSlider.Track>
       <RadixSlider.Thumb
         aria-label={label}
-        className="block size-5 cursor-grab rounded-full border-[3px] border-ink bg-white shadow-card transition-shadow hover:shadow-[0_0_0_6px_rgb(27_29_51/0.14)] focus-visible:shadow-[0_0_0_6px_rgb(27_29_51/0.22)] focus-visible:outline-none active:cursor-grabbing"
+        className="block size-5 cursor-grab rounded-full border-[3px] border-ink bg-white shadow-card transition-shadow hover:shadow-[0_0_0_6px_rgb(27_29_51/0.14)] focus-visible:shadow-[0_0_0_6px_rgb(27_29_51/0.22)] focus-visible:outline-hidden active:cursor-grabbing"
       />
     </RadixSlider.Root>
   )

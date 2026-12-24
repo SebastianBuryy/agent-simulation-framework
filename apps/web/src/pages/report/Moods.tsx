@@ -55,7 +55,7 @@ function Mood({ mood, runs }: { mood: string; runs: RunSummary[] }) {
           role="img"
           tabIndex={0}
           aria-label={`${mood}: ${text}`}
-          className="mt-2 h-2.5 rounded-full bg-line"
+          className="drawn mt-2 h-2.5 rounded-full bg-line"
         >
           <div
             className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out-soft"

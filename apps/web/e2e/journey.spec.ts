@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import type { SavedScenario, Scenario, SimulationDetail } from '../src/api/generated/types.gen'
 
 const TEMPLATES = ['salary_negotiation', 'layoff_notice', 'investor_pitch', 'parent_driving']
@@ -284,6 +284,40 @@ test('what you typed waits for you, and a late draft does not pull you away', as
   await drafted
   await page.waitForTimeout(500)
   expect(page.url()).toContain('/rehearse/salary_negotiation')
+})
+
+test('long words and many people fit on a small phone', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  const word = 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerk'
+  const id = await own(request, (scenario) => ({
+    ...scenario,
+    title: word,
+    strategies: scenario.strategies.map((s, i) => ({ ...s, name: `${word}${i}` })),
+    counterparts: [word, 'Grandmother', 'Christopher'].flatMap((name) =>
+      scenario.counterparts.map((person) => ({ ...person, name })),
+    ),
+  }))
+  for (const path of ['/', `/scenarios/${id}`]) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached()
+    await expectSoundPage(page)
+  }
+})
+
+test('high contrast mode still shows the focus and the chosen tab', async ({ page, request }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto(`/scenarios/${await own(request)}`)
+  await chooseDemo(page)
+  for (const name of ['Tom, cold to warm, lowest', 'Tries per approach']) {
+    const thumb = page.getByRole('slider', { name })
+    await thumb.press('Shift')
+    await expect(thumb).toHaveCSS('outline-style', 'solid')
+  }
+  await startButton(page).click()
+  const chosen = page.getByRole('tab', { name: 'How they ended' })
+  await expect(chosen).toBeVisible({ timeout: 20_000 })
+  const border = (tab: Locator) => tab.evaluate((e) => getComputedStyle(e).borderBottomColor)
+  expect(await border(chosen)).not.toBe(await border(page.getByRole('tab').last()))
 })
 
 for (const template of TEMPLATES) {
