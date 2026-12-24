@@ -17,7 +17,7 @@ _UNSCORED_STATUSES = ("failed", "extraction_failed", "aborted")
 def render_report(report: Report) -> Table:
     """One row per strategy, with a median column for every numeric outcome."""
     outcomes = _numeric_outcomes(report.strategies)
-    table = Table(title=report.scenario_title, title_justify="left")
+    table = Table(title=escape(report.scenario_title), title_justify="left")
     table.add_column("Strategy", style="bold", no_wrap=True)
     table.add_column("Success rate", justify="right", no_wrap=True)
     table.add_column("Scored", justify="right")
@@ -27,11 +27,11 @@ def render_report(report: Report) -> Table:
     for strategy in report.strategies:
         medians = [_median(strategy, name) for name in outcomes]
         table.add_row(
-            strategy.strategy,
+            escape(strategy.strategy),
             _success_rate(strategy),
             f"{strategy.runs_scored}/{strategy.runs_total}",
             *medians,
-            strategy.top_objections[0][0] if strategy.top_objections else "-",
+            escape(strategy.top_objections[0][0]) if strategy.top_objections else "-",
         )
     return table
 

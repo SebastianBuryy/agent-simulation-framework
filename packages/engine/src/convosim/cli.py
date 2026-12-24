@@ -1,7 +1,6 @@
 """Command line interface: `convosim run`, `new`, `templates` and `providers`."""
 
 import asyncio
-import json
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,9 +11,11 @@ from rich.console import Console
 from rich.markup import escape
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
+from convosim.analysis.report import build_report
 from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
-from convosim.cli_render import render_failures, render_providers, render_report, render_usage
-from convosim.models import ParamValue, Scenario
+from convosim.cli_output import accept_any_text, check_writable, save_result, show_result
+from convosim.cli_render import render_providers
+from convosim.models import ParamValue, Run, Scenario
 from convosim.providers.base import Provider, ProviderConfig, ProviderError
 from convosim.providers.registry import create_provider, load_provider_configs
 from convosim.scenario_io import (
@@ -37,6 +38,7 @@ from convosim.templates import list_templates, load_template
 
 EXIT_USAGE = 2
 EXIT_NO_RESULTS = 1
+EXIT_INTERRUPTED = 130
 CHECK_PROMPT = "Reply with OK."
 
 app = typer.Typer(
@@ -54,6 +56,11 @@ _out = Console()
 _err = Console(stderr=True)
 
 ConfigOption = Annotated[Path | None, typer.Option("--config", help="Provider config file (TOML).")]
+
+
+@app.callback()
+def main() -> None:
+    accept_any_text()
 
 
 @contextmanager
@@ -92,6 +99,8 @@ def run(
 ) -> None:
     """Simulates every strategy of a scenario and reports the odds."""
     with _reported_errors():
+        if out is not None:
+            check_writable(out)
         scenario = _load_source(scenario_path, template)
         scenario = resolve_parameters(scenario, _parse_params(scenario, param or []))
         selected = _select_config(provider, model, config)
@@ -103,20 +112,16 @@ def run(
         active = create_provider(selected)
         budget = default_budget(scenario, runs * len(scenario.strategies), max_cost_usd=max_cost)
         result = asyncio.run(_check_and_simulate(scenario, active, runs, judge_model, seed, budget))
-    _out.print(render_report(result.report))
-    if result.report.comparison_note:
-        _out.print(f"\n{result.report.comparison_note}")
-    for line in render_failures(result.runs):
-        _out.print(f"[dim]{line}[/dim]", highlight=False)
-    _out.print(f"[dim]{result.report.disclaimer}[/dim]")
-    _out.print(f"[dim]{escape(render_usage(result.report.usage, selected))}[/dim]")
-    if out is not None:
-        payload = {
-            "report": result.report.model_dump(mode="json"),
-            "runs": [r.model_dump(mode="json") for r in result.runs],
-        }
-        out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        _out.print(f"Wrote {escape(str(out))}")
+    try:
+        show_result(_out, result, selected)
+    finally:
+        if out is not None:
+            save_result(result, out)
+            _out.print(f"Wrote {escape(str(out))}")
+    planned = runs * len(scenario.strategies)
+    if len(result.runs) < planned:
+        _out.print(f"Stopped early, after {len(result.runs)} of {planned} conversations.")
+        raise typer.Exit(EXIT_INTERRUPTED)
     if all(strategy.runs_scored == 0 for strategy in result.report.strategies):
         raise typer.Exit(EXIT_NO_RESULTS)
 
@@ -135,6 +140,7 @@ def new(
     with _reported_errors():
         if out.exists():
             raise ValueError(f"{out} already exists, choose another file with --out")
+        check_writable(out)
         configs = load_provider_configs(config)
         if provider not in configs:
             raise ValueError(f"unknown provider '{provider}'")
@@ -274,20 +280,31 @@ async def _simulate(
     )
     with Progress(*columns, console=_out, transient=True) as progress:
         tasks = {
-            strategy.name: progress.add_task(strategy.name, total=runs)
+            strategy.name: progress.add_task(escape(strategy.name), total=runs)
             for strategy in scenario.strategies
         }
+        finished: list[Run] = []
 
         async def on_event(event: SimulationEvent) -> None:
             if isinstance(event, RunFinished):
+                finished.append(event.run)
                 progress.advance(tasks[event.run.strategy])
 
-        return await run_simulation(
-            scenario,
-            provider,
-            runs_per_strategy=runs,
-            judge_model=judge_model,
-            base_seed=seed,
-            budget=budget,
-            on_event=on_event,
-        )
+        try:
+            return await run_simulation(
+                scenario,
+                provider,
+                runs_per_strategy=runs,
+                judge_model=judge_model,
+                base_seed=seed,
+                budget=budget,
+                on_event=on_event,
+            )
+        except asyncio.CancelledError:
+            # Ctrl+C cancels this task. The conversations that finished are still worth a report.
+            task = asyncio.current_task()
+            if not finished or task is None:
+                raise
+            task.uncancel()
+    finished.sort(key=lambda run: run.id)
+    return SimulationResult(finished, build_report(scenario, finished))
