@@ -23,7 +23,7 @@ export function Moods({ simulation, runs }: { simulation: SimulationDetail; runs
               {person.name}
             </h3>
             <ul className="grid gap-x-10 gap-y-4 md:grid-cols-3">
-              {person.moods.map((mood) => (
+              {person.moods.filter((mood) => mood.trim()).map((mood) => (
                 <Mood
                   key={mood}
                   mood={mood}

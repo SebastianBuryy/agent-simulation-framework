@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Persona, Scenario } from '../../api/generated/types.gen'
 import { Slider } from '../../components/Controls'
 import { words } from '../../lib/format'
@@ -20,18 +21,16 @@ export function More({
   return (
     <details className="group rounded-card border border-line bg-surface p-6 shadow-card">
       <summary className="w-fit cursor-pointer rounded text-xl font-bold tracking-tight">
-        More
-        <span className="ml-3 text-sm font-normal text-muted">Moods, length and what is noted</span>
+        More{' '}
+        <span className="ml-2 text-sm font-normal text-muted">Moods, length and what is noted</span>
       </summary>
       <div className="mt-6 space-y-6">
         {counterparts.map((person, index) => (
-          <TextField
+          <Moods
             key={index}
-            label={`Moods ${person.name} could be in, one per line`}
-            rows={3}
-            value={person.moods.join('\n')}
-            onChange={(text) => {
-              onPersonChange(index, { ...person, moods: text === '' ? [] : text.split('\n') })
+            person={person}
+            onChange={(moods) => {
+              onPersonChange(index, { ...person, moods })
             }}
           />
         ))}
@@ -65,4 +64,28 @@ export function More({
       </div>
     </details>
   )
+}
+
+/** One mood per line. Blank lines may be typed, but they are not moods. */
+function Moods({ person, onChange }: { person: Persona; onChange: (moods: string[]) => void }) {
+  const saved = person.moods.join('\n')
+  const [typed, setTyped] = useState(saved)
+  return (
+    <TextField
+      label={`Moods ${person.name} could be in, one per line`}
+      rows={3}
+      value={toMoods(typed).join('\n') === saved ? typed : saved}
+      onChange={(text) => {
+        setTyped(text)
+        onChange(toMoods(text))
+      }}
+    />
+  )
+}
+
+function toMoods(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
 }
