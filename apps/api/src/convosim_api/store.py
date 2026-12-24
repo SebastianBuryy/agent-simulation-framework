@@ -15,7 +15,7 @@ from convosim.builder import find_hints
 from convosim.models import Run, Scenario
 from sqlalchemy import delete, event, make_url, select, update
 from sqlalchemy.exc import DatabaseError
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from convosim_api.schemas import (
     PersonSummary,
@@ -30,6 +30,9 @@ from convosim_api.tables import RunRow, ScenarioRow, SimulationRow
 
 _MIGRATIONS = Path(__file__).parent / "migrations"
 _HISTORY_LIMIT = 50
+
+# How long a write waits while another program has the database locked.
+BUSY_TIMEOUT_MS = 30_000
 
 
 class DatabaseUnusable(RuntimeError):
@@ -74,11 +77,10 @@ class Store:
         async with self._session.begin() as session:
             session.add(row)
 
-    async def add_run(self, simulation_id: str, run: Run) -> None:
+    async def add_runs(self, simulation_id: str, runs: Sequence[Run]) -> None:
+        """Saves finished runs. Saving one again is harmless."""
         async with self._session.begin() as session:
-            session.add(
-                RunRow(simulation_id=simulation_id, id=run.id, data=run.model_dump(mode="json"))
-            )
+            await _merge_runs(session, simulation_id, runs)
 
     async def finish(
         self,
@@ -86,8 +88,11 @@ class Store:
         status: SimulationStatus,
         error: str | None = None,
         themes: Sequence[ObjectionTheme] = (),
+        unsaved: Sequence[Run] = (),
     ) -> None:
+        """Saves how a simulation ended, together with any runs that are not stored yet."""
         async with self._session.begin() as session:
+            await _merge_runs(session, simulation_id, unsaved)
             await session.execute(
                 update(SimulationRow)
                 .where(SimulationRow.id == simulation_id)
@@ -190,6 +195,12 @@ class Store:
             await session.execute(delete(ScenarioRow).where(ScenarioRow.id == scenario_id))
 
 
+async def _merge_runs(session: AsyncSession, simulation_id: str, runs: Sequence[Run]) -> None:
+    for run in runs:
+        data = run.model_dump(mode="json")
+        await session.merge(RunRow(simulation_id=simulation_id, id=run.id, data=data))
+
+
 def _saved(row: ScenarioRow) -> SavedScenario:
     scenario = Scenario.model_validate(row.scenario)
     return SavedScenario(
@@ -229,6 +240,7 @@ def _summary(row: SimulationRow, successes: Sequence[bool]) -> dict[str, Any]:
 
 def _configure_sqlite(connection: Any, _record: Any) -> None:
     cursor = connection.cursor()
+    cursor.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}")
     cursor.execute("PRAGMA foreign_keys = ON")
     cursor.execute("PRAGMA journal_mode = WAL")
     cursor.close()

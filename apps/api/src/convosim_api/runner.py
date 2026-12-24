@@ -11,6 +11,7 @@ from convosim.analysis.report import build_report
 from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario
 from convosim.providers.base import Provider
+from sqlalchemy.exc import DBAPIError
 
 from convosim_api.schemas import (
     ActiveRun,
@@ -27,6 +28,10 @@ from convosim_api.store import Store
 
 _logger = logging.getLogger(__name__)
 
+# The database already waits for a lock to go. These are for what fails in spite of that.
+SAVE_ATTEMPTS = 3
+SAVE_PAUSE_S = 1.0
+
 
 class AlreadyRunning(RuntimeError):
     """Raised when a simulation is started while another one is still running."""
@@ -39,6 +44,10 @@ class _Live:
     scenario: Scenario
     active: dict[str, ActiveRun] = field(default_factory=dict[str, ActiveRun])
     finished: list[Run] = field(default_factory=list[Run])
+    # Finished runs that are not in the database yet.
+    unsaved: list[Run] = field(default_factory=list[Run])
+    # Why the end could not be saved, for the people watching.
+    problem: str | None = None
     listeners: set[asyncio.Queue[StreamEvent | None]] = field(
         default_factory=set[asyncio.Queue[StreamEvent | None]]
     )
@@ -122,8 +131,11 @@ class Runner:
             while live is not None and (event := await queue.get()) is not None:
                 yield event
             final = await self._store.get(simulation_id)
-            if final is not None:
-                yield FinishedEvent(simulation=final)
+            if final is None:
+                return
+            if live is not None and live.problem is not None:
+                final = final.model_copy(update={"status": "failed", "error": live.problem})
+            yield FinishedEvent(simulation=final)
         finally:
             if live is not None:
                 live.listeners.discard(queue)
@@ -145,14 +157,35 @@ class Runner:
         except Exception as exc:
             _logger.exception("simulation %s failed", simulation_id)
             status, error = "failed", str(exc) or type(exc).__name__
-        try:
-            await self._store.finish(simulation_id, status, error, themes)
-        except Exception:
-            # The next start of the app marks it as interrupted. Until then others can still run.
-            _logger.exception("could not save how simulation %s ended", simulation_id)
+        for attempt in range(SAVE_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(SAVE_PAUSE_S)
+            try:
+                await self._store.finish(simulation_id, status, error, themes, live.unsaved)
+                live.problem = None
+                break
+            except Exception as exc:
+                _logger.exception("could not save how simulation %s ended", simulation_id)
+                lost = f"Conversations that could not be saved: {len(live.unsaved)}. "
+                live.problem = f"{lost if live.unsaved else ''}The database said: {_cause(exc)}"
+        # If nothing helped, the next start of the app marks it as interrupted.
         del self._live[simulation_id]
         live.publish(None)
         await provider.aclose()
+
+    async def _save_runs(self, simulation_id: str, live: _Live) -> None:
+        """Saves what is waiting. What fails stays there for the next run or the end."""
+        # Taken out first, because another run can finish in the meantime.
+        runs, live.unsaved = live.unsaved, []
+        saved = False
+        try:
+            await self._store.add_runs(simulation_id, runs)
+            saved = True
+        except Exception as exc:
+            _logger.warning("could not save %s yet: %s", [run.id for run in runs], _cause(exc))
+        finally:
+            if not saved:
+                live.unsaved = runs + live.unsaved
 
     async def _record(self, simulation_id: str, live: _Live, event: engine.SimulationEvent) -> None:
         match event:
@@ -170,10 +203,16 @@ class Runner:
                 live.active[event.run_id].turns.append(event.turn)
                 live.publish(TurnEvent(run_id=event.run_id, turn=event.turn))
             case engine.RunFinished():
-                await self._store.add_run(simulation_id, event.run)
+                live.unsaved.append(event.run)
+                await self._save_runs(simulation_id, live)
                 live.active.pop(event.run.id, None)
                 live.finished.append(event.run)
                 report = build_report(live.scenario, live.finished)
                 live.publish(RunFinishedEvent(run=summarise_run(event.run), report=report))
             case engine.SimulationFinished():
                 pass
+
+
+def _cause(error: Exception) -> str:
+    """The database's own words, without the SQL that SQLAlchemy adds."""
+    return str(error.orig if isinstance(error, DBAPIError) else error)

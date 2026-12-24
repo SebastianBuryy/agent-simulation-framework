@@ -5,6 +5,7 @@ from typing import Any
 
 import httpx
 import pytest
+from convosim_api import runner
 from convosim_api.runner import Runner
 from convosim_api.store import Store
 from fastapi import FastAPI
@@ -34,15 +35,15 @@ async def test_stopping_again_while_the_end_is_being_saved(
         await finish(*args)
 
     monkeypatch.setattr(Store, "finish", finish_slowly)
-    runner: Runner = app.state.runner
+    simulations: Runner = app.state.runner
     simulation_id = await start(http)
-    first = asyncio.create_task(runner.cancel(simulation_id))
+    first = asyncio.create_task(simulations.cancel(simulation_id))
     await saving.wait()
-    await runner.cancel(simulation_id)
+    await simulations.cancel(simulation_id)
     await first
 
     assert await status(http, simulation_id) == "cancelled"
-    assert not runner.is_busy
+    assert not simulations.is_busy
 
 
 async def test_a_failure_to_save_the_end_does_not_block_the_next_simulation(
@@ -55,6 +56,7 @@ async def test_a_failure_to_save_the_end_does_not_block_the_next_simulation(
     following = asyncio.create_task(http.get(f"/api/simulations/{simulation_id}/events"))
     await asyncio.sleep(0.05)
     with monkeypatch.context() as patch:
+        patch.setattr(runner, "SAVE_PAUSE_S", 0)
         patch.setattr(Store, "finish", fail)
         await http.post(f"/api/simulations/{simulation_id}/cancel")
 
