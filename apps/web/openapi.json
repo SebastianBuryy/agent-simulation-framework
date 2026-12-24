@@ -353,6 +353,103 @@
         }
       }
     },
+    "/api/simulations/{simulation_id}/more": {
+      "get": {
+        "summary": "Get More Estimate",
+        "description": "What it takes to bring an ended simulation up to `runs_per_strategy`.",
+        "operationId": "get_more_estimate",
+        "parameters": [
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          },
+          {
+            "name": "runs_per_strategy",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Runs Per Strategy"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estimate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Run More",
+        "description": "Brings an ended simulation up to `runs_per_strategy`, with the scenario it had.",
+        "operationId": "run_more",
+        "parameters": [
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunMore"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/simulations/{simulation_id}/events": {
       "get": {
         "summary": "Get Events",
@@ -1534,6 +1631,32 @@
           "report"
         ],
         "title": "RunFinishedEvent"
+      },
+      "RunMore": {
+        "properties": {
+          "runs_per_strategy": {
+            "type": "integer",
+            "title": "Runs Per Strategy"
+          },
+          "max_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cost Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs_per_strategy"
+        ],
+        "title": "RunMore",
+        "description": "`runs_per_strategy` is the new total. The cost cap is for the added runs alone."
       },
       "RunStartedEvent": {
         "properties": {

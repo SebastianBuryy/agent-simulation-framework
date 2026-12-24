@@ -15,7 +15,7 @@ from convosim.providers.base import (
 )
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider
 from convosim.providers.registry import create_provider
-from convosim.simulation import RUN_CAPS
+from convosim.stopping import MAX_RUNS_PER_STRATEGY
 
 from convosim_api.schemas import Estimate, ProviderInfo
 
@@ -65,7 +65,7 @@ async def describe(config: ProviderConfig) -> ProviderInfo:
         kind=config.kind,
         ready=problem is None,
         problem=problem,
-        max_runs_per_strategy=RUN_CAPS[config.kind],
+        max_runs_per_strategy=MAX_RUNS_PER_STRATEGY,
         is_priced=config.is_priced,
     )
 
@@ -93,9 +93,8 @@ async def _find_problem(config: ProviderConfig) -> str | None:
     return None
 
 
-def estimate(scenario: Scenario, config: ProviderConfig, runs_per_strategy: int) -> Estimate:
+def estimate(scenario: Scenario, config: ProviderConfig, runs: int) -> Estimate:
     """A rough upper estimate that assumes every conversation runs to its turn limit."""
-    runs = runs_per_strategy * len(scenario.strategies)
     calls = runs * (scenario.limits.max_turns + 1)
     if is_fake(config):
         seconds = 0.0

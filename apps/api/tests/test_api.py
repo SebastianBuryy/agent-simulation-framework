@@ -134,7 +134,7 @@ async def test_parameters_are_applied_and_checked(client: httpx.AsyncClient) -> 
     [
         ({"template_id": "nope"}, 404),
         ({"provider": "nope"}, 422),
-        ({"runs_per_strategy": 26}, 422),
+        ({"runs_per_strategy": 101}, 422),
         ({"runs_per_strategy": 0}, 422),
         ({"max_cost_usd": -1}, 422),
     ],

@@ -65,8 +65,20 @@ export const queries = {
     queryOptions({
       queryKey: ['simulations', id],
       queryFn: () => unwrap(sdk.getSimulation({ path: { simulation_id: id } })),
-      // Its conversations no longer change once a simulation has ended.
+      // An ended simulation only changes when conversations are added, which updates this too.
       staleTime: ({ state }) => (state.data?.status === 'running' ? 0 : Infinity),
+    }),
+  moreEstimate: (id: string, runs: number) =>
+    queryOptions({
+      queryKey: ['simulations', id, 'more', runs],
+      queryFn: () =>
+        unwrap(
+          sdk.getMoreEstimate({
+            path: { simulation_id: id },
+            query: { runs_per_strategy: runs },
+          }),
+        ),
+      retry: false,
     }),
   run: (simulationId: string, runId: string) =>
     queryOptions({
@@ -90,6 +102,9 @@ export async function deleteScenario(id: string): Promise<void> {
 
 export const startSimulation = (body: Parameters<typeof sdk.startSimulation>[0]['body']) =>
   unwrap(sdk.startSimulation({ body }))
+
+export const runMore = (id: string, body: Parameters<typeof sdk.runMore>[0]['body']) =>
+  unwrap(sdk.runMore({ path: { simulation_id: id }, body }))
 
 export const cancelSimulation = (id: string) =>
   unwrap(sdk.cancelSimulation({ path: { simulation_id: id } }))

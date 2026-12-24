@@ -6,9 +6,10 @@ from collections.abc import AsyncGenerator, AsyncIterator
 from functools import lru_cache
 
 from convosim.models import Run, Scenario
-from convosim.providers.base import ProviderConfig, ProviderError
+from convosim.providers.base import Provider, ProviderConfig, ProviderError
 from convosim.scenario_io import ScenarioError, resolve_parameters
-from convosim.simulation import RUN_CAPS
+from convosim.simulation import keep_played
+from convosim.stopping import MAX_RUNS_PER_STRATEGY
 from convosim.templates import list_templates, load_template
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -26,6 +27,7 @@ from convosim_api.schemas import (
     Estimate,
     PersonSummary,
     ProviderInfo,
+    RunMore,
     SimulationDetail,
     SimulationSummary,
     StartSimulation,
@@ -82,10 +84,28 @@ async def get_providers() -> list[ProviderInfo]:
     return await asyncio.gather(*map(providers.describe, provider_configs().values()))
 
 
-def _check_runs(config: ProviderConfig, runs_per_strategy: int) -> None:
-    cap = RUN_CAPS[config.kind]
-    if not 1 <= runs_per_strategy <= cap:
-        raise HTTPException(422, f"{config.name} allows 1 to {cap} runs per strategy.")
+def _check_runs(runs_per_strategy: int) -> None:
+    if not 1 <= runs_per_strategy <= MAX_RUNS_PER_STRATEGY:
+        raise HTTPException(422, f"Choose 1 to {MAX_RUNS_PER_STRATEGY} runs per strategy.")
+
+
+def _check_cost_cap(config: ProviderConfig, max_cost_usd: float | None) -> None:
+    if max_cost_usd is not None and config.kind == "hosted" and not config.is_priced:
+        raise HTTPException(422, f"Add token prices for {config.name} to use a spending cap.")
+
+
+async def _check_ready(config: ProviderConfig) -> None:
+    info = await providers.describe(config)
+    if info.problem:
+        raise HTTPException(409, info.problem)
+
+
+def _open_provider(request: Request, config: ProviderConfig) -> Provider:
+    settings: Settings = request.app.state.settings
+    try:
+        return providers.open_provider(config, fake_delay_s=settings.fake_delay_s)
+    except ProviderError as error:
+        raise HTTPException(409, str(error)) from error
 
 
 @router.get("/estimate")
@@ -97,30 +117,25 @@ async def get_estimate(
     scenario_id: str | None = None,
 ) -> Estimate:
     config = find_provider(provider)
-    _check_runs(config, runs_per_strategy)
+    _check_runs(runs_per_strategy)
     scenario = await find_scenario(request, template_id, scenario_id)
-    return providers.estimate(scenario, config, runs_per_strategy)
+    return providers.estimate(scenario, config, runs_per_strategy * len(scenario.strategies))
 
 
 @router.post("/simulations", status_code=201)
 async def start_simulation(body: StartSimulation, request: Request) -> SimulationDetail:
     source = await find_scenario(request, body.template_id, body.scenario_id)
     config = find_provider(body.provider)
-    _check_runs(config, body.runs_per_strategy)
-    if body.max_cost_usd is not None and config.kind == "hosted" and not config.is_priced:
-        raise HTTPException(422, f"Add token prices for {config.name} to use a spending cap.")
+    _check_runs(body.runs_per_strategy)
+    _check_cost_cap(config, body.max_cost_usd)
     try:
         scenario = resolve_parameters(source, body.parameters)
     except ScenarioError as error:
         raise HTTPException(422, str(error)) from error
-    info = await providers.describe(config)
-    if info.problem:
-        raise HTTPException(409, info.problem)
-
+    await _check_ready(config)
     runner = _runner(request)
     if runner.is_busy:
         raise HTTPException(409, _BUSY)
-    settings: Settings = request.app.state.settings
     row = SimulationRow(
         id=uuid.uuid4().hex[:12],
         template_id=body.template_id or f"own:{source.id}",
@@ -137,10 +152,7 @@ async def start_simulation(body: StartSimulation, request: Request) -> Simulatio
     async with request.app.state.start_lock:
         if runner.is_busy:
             raise HTTPException(409, _BUSY)
-        try:
-            provider = providers.open_provider(config, fake_delay_s=settings.fake_delay_s)
-        except ProviderError as error:
-            raise HTTPException(409, str(error)) from error
+        provider = _open_provider(request, config)
         await get_store(request).add(row)
         runner.start(
             row.id,
@@ -175,6 +187,69 @@ async def cancel_simulation(simulation_id: str, request: Request) -> SimulationD
     await _simulation(request, simulation_id)
     if not await _runner(request).cancel(simulation_id):
         raise HTTPException(409, "This simulation has already ended.")
+    return await _simulation(request, simulation_id)
+
+
+async def _find_addition(
+    request: Request, simulation_id: str, runs_per_strategy: int
+) -> tuple[SimulationDetail, ProviderConfig, list[Run], int]:
+    """The simulation, its provider, the runs it keeps and how many are missing."""
+    simulation = await _simulation(request, simulation_id)
+    _check_runs(runs_per_strategy)
+    config = find_provider(simulation.provider)
+    if config.model != simulation.model:
+        raise HTTPException(
+            409,
+            f"This simulation used {simulation.model}, but {config.name} is now set to "
+            f"{config.model}. Start a new simulation, so that the results are not mixed.",
+        )
+    kept = keep_played(await get_store(request).get_runs(simulation_id))
+    missing = runs_per_strategy * len(simulation.scenario.strategies) - len(kept)
+    if runs_per_strategy < simulation.runs_per_strategy or missing <= 0:
+        raise HTTPException(
+            422,
+            f"This simulation already has {simulation.runs_per_strategy} runs per strategy. "
+            "Choose a higher number.",
+        )
+    return simulation, config, kept, missing
+
+
+@router.get("/simulations/{simulation_id}/more")
+async def get_more_estimate(
+    simulation_id: str, runs_per_strategy: int, request: Request
+) -> Estimate:
+    """What it takes to bring an ended simulation up to `runs_per_strategy`."""
+    simulation, config, _, missing = await _find_addition(request, simulation_id, runs_per_strategy)
+    return providers.estimate(simulation.scenario, config, missing)
+
+
+@router.post("/simulations/{simulation_id}/more")
+async def run_more(simulation_id: str, body: RunMore, request: Request) -> SimulationDetail:
+    """Brings an ended simulation up to `runs_per_strategy`, with the scenario it had."""
+    runner = _runner(request)
+    async with request.app.state.start_lock:
+        simulation, config, kept, _ = await _find_addition(
+            request, simulation_id, body.runs_per_strategy
+        )
+        if runner.is_busy:
+            raise HTTPException(409, _BUSY)
+        _check_cost_cap(config, body.max_cost_usd)
+        await _check_ready(config)
+        provider = _open_provider(request, config)
+        await get_store(request).resume(
+            simulation_id,
+            kept,
+            runs_per_strategy=body.runs_per_strategy,
+            max_cost_usd=body.max_cost_usd,
+        )
+        runner.start(
+            simulation_id,
+            simulation.scenario,
+            provider,
+            runs_per_strategy=body.runs_per_strategy,
+            max_cost_usd=body.max_cost_usd,
+            earlier=kept,
+        )
     return await _simulation(request, simulation_id)
 
 

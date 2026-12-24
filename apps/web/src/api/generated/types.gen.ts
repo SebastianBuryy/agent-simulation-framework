@@ -504,6 +504,22 @@ export type RunFinishedEvent = {
 };
 
 /**
+ * RunMore
+ *
+ * `runs_per_strategy` is the new total. The cost cap is for the added runs alone.
+ */
+export type RunMore = {
+    /**
+     * Runs Per Strategy
+     */
+    runs_per_strategy: number;
+    /**
+     * Max Cost Usd
+     */
+    max_cost_usd?: number | null;
+};
+
+/**
  * RunStartedEvent
  */
 export type RunStartedEvent = {
@@ -1398,6 +1414,71 @@ export type CancelSimulationResponses = {
 };
 
 export type CancelSimulationResponse = CancelSimulationResponses[keyof CancelSimulationResponses];
+
+export type GetMoreEstimateData = {
+    body?: never;
+    path: {
+        /**
+         * Simulation Id
+         */
+        simulation_id: string;
+    };
+    query: {
+        /**
+         * Runs Per Strategy
+         */
+        runs_per_strategy: number;
+    };
+    url: '/api/simulations/{simulation_id}/more';
+};
+
+export type GetMoreEstimateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetMoreEstimateError = GetMoreEstimateErrors[keyof GetMoreEstimateErrors];
+
+export type GetMoreEstimateResponses = {
+    /**
+     * Successful Response
+     */
+    200: Estimate;
+};
+
+export type GetMoreEstimateResponse = GetMoreEstimateResponses[keyof GetMoreEstimateResponses];
+
+export type RunMoreData = {
+    body: RunMore;
+    path: {
+        /**
+         * Simulation Id
+         */
+        simulation_id: string;
+    };
+    query?: never;
+    url: '/api/simulations/{simulation_id}/more';
+};
+
+export type RunMoreErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RunMoreError = RunMoreErrors[keyof RunMoreErrors];
+
+export type RunMoreResponses = {
+    /**
+     * Successful Response
+     */
+    200: SimulationDetail;
+};
+
+export type RunMoreResponse = RunMoreResponses[keyof RunMoreResponses];
 
 export type GetEventsData = {
     body?: never;

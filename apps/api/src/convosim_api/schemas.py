@@ -105,6 +105,13 @@ class StartSimulation(_Request):
     max_cost_usd: float | None = Field(default=None, gt=0)
 
 
+class RunMore(BaseModel):
+    """`runs_per_strategy` is the new total. The cost cap is for the added runs alone."""
+
+    runs_per_strategy: int
+    max_cost_usd: float | None = Field(default=None, gt=0)
+
+
 class TurnMark(BaseModel):
     """Who spoke and for how long, enough to draw a conversation without its text."""
 

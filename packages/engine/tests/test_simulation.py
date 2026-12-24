@@ -20,6 +20,7 @@ from convosim.simulation import (
     TurnEvent,
     _plan_runs,
     default_budget,
+    keep_played,
     run_simulation,
 )
 
@@ -61,19 +62,55 @@ async def test_runs_all_strategies(resolved: Scenario) -> None:
     assert result.runs[3].id == "soft-000"
 
 
-@pytest.mark.parametrize("count", [0, 26])
-async def test_cap_enforced_local(resolved: Scenario, count: int) -> None:
-    with pytest.raises(ValueError, match="between 1 and 25 for local provider 'fake'"):
-        await run_simulation(resolved, FakeProvider(), runs_per_strategy=count)
+@pytest.mark.parametrize("config", [FAKE_CONFIG, HOSTED_CONFIG])
+@pytest.mark.parametrize("count", [0, 101])
+async def test_cap_enforced(resolved: Scenario, config: ProviderConfig, count: int) -> None:
+    with pytest.raises(ValueError, match="between 1 and 100"):
+        await run_simulation(resolved, FakeProvider(config=config), runs_per_strategy=count)
 
 
-async def test_cap_hosted_allows_100(resolved: Scenario) -> None:
-    provider = FakeProvider(config=HOSTED_CONFIG)
-    result = await run_simulation(single_strategy(resolved), provider, runs_per_strategy=100)
+async def test_cap_allows_100(resolved: Scenario) -> None:
+    result = await run_simulation(single_strategy(resolved), FakeProvider(), runs_per_strategy=100)
 
     assert len(result.runs) == 100
-    with pytest.raises(ValueError, match="between 1 and 100 for hosted provider"):
-        await run_simulation(resolved, provider, runs_per_strategy=101)
+
+
+async def test_only_missing_runs_are_played(resolved: Scenario) -> None:
+    first = await run_simulation(resolved, FakeProvider(), runs_per_strategy=2)
+    started: list[str] = []
+
+    async def on_event(event: SimulationEvent) -> None:
+        if isinstance(event, RunStarted):
+            started.append(event.run_id)
+
+    more = await run_simulation(
+        resolved, FakeProvider(), runs_per_strategy=3, earlier=first.runs, on_event=on_event
+    )
+
+    assert sorted(started) == ["direct-002", "soft-002"]
+    assert [run for run in more.runs if run.id not in started] == first.runs
+    assert [strategy.runs_scored for strategy in more.report.strategies] == [3, 3]
+    assert [run.seed for run in more.runs] == [0, 1, 2, 0, 1, 2]
+
+
+async def test_a_gap_in_the_earlier_runs_is_filled(resolved: Scenario) -> None:
+    first = await run_simulation(resolved, FakeProvider(), runs_per_strategy=2)
+
+    more = await run_simulation(
+        resolved, FakeProvider(), runs_per_strategy=2, earlier=first.runs[1:]
+    )
+
+    assert [run.id for run in more.runs] == [run.id for run in first.runs]
+
+
+async def test_only_runs_without_a_technical_failure_are_kept(resolved: Scenario) -> None:
+    runs = (await run_simulation(resolved, FakeProvider(), runs_per_strategy=2)).runs
+    runs[0].status = "failed"
+    runs[1].status = "aborted"
+    # The judge's failure is a result of the conversation. Repeating it would pick the easy ones.
+    runs[2].status = "extraction_failed"
+
+    assert keep_played(runs) == runs[2:]
 
 
 async def test_budget_aborts_remaining(resolved: Scenario) -> None:
@@ -244,7 +281,7 @@ def test_budget_limits() -> None:
 
 
 def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
-    budget = default_budget(resolved, total_runs=4)
+    budget = default_budget(resolved, new_runs=4)
     for _ in range(4 * (resolved.limits.max_turns + 3) + 3):
         budget.charge_call()
     with pytest.raises(BudgetExceeded):
@@ -252,7 +289,7 @@ def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
 
 
 def test_default_budget_accepts_a_cost_cap(resolved: Scenario) -> None:
-    budget = default_budget(resolved, total_runs=1, max_cost_usd=0.5)
+    budget = default_budget(resolved, new_runs=1, max_cost_usd=0.5)
     budget.add_cost(0.5)
     with pytest.raises(BudgetExceeded, match="cost budget"):
         budget.charge_call()

@@ -21,9 +21,15 @@ from convosim.models import Run, Scenario, Strategy, TraitLevels, Turn
 from convosim.providers.base import Provider, ProviderError
 from convosim.rules import evaluate_rule
 from convosim.scenario_io import is_resolved
-from convosim.stopping import Budget, BudgetExceeded, FailureWatch, GaveUp, MeteredProvider
+from convosim.stopping import (
+    MAX_RUNS_PER_STRATEGY,
+    Budget,
+    BudgetExceeded,
+    FailureWatch,
+    GaveUp,
+    MeteredProvider,
+)
 
-RUN_CAPS: dict[str, int] = {"local": 25, "hosted": 100}
 DEFAULT_RUNS_PER_STRATEGY = 10
 
 _JUDGE_CALLS_PER_RUN = 3
@@ -32,12 +38,19 @@ _NON_SLUG = re.compile(r"[^a-z0-9]+")
 
 
 def default_budget(
-    scenario: Scenario, total_runs: int, *, max_cost_usd: float | None = None
+    scenario: Scenario,
+    new_runs: int,
+    *,
+    earlier_runs: int = 0,
+    max_cost_usd: float | None = None,
 ) -> Budget:
-    """A call allowance for every run's longest conversation, its judge and the final grouping."""
+    """A call allowance for every new run's longest conversation, its judge and the final grouping.
+
+    Earlier runs are not played again, but their objections are grouped with the new ones.
+    """
     calls_per_run = scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN
     return Budget(
-        max_calls=total_runs * calls_per_run + max_grouping_calls(total_runs),
+        max_calls=new_runs * calls_per_run + max_grouping_calls(new_runs + earlier_runs),
         max_cost_usd=max_cost_usd,
     )
 
@@ -77,6 +90,11 @@ class SimulationResult:
     """Why runs were left out, when the model stopped working. None in the normal case."""
 
 
+def keep_played(runs: Sequence[Run]) -> list[Run]:
+    """Leaves out the runs that broke off for a technical reason, so that they can be repeated."""
+    return [run for run in runs if run.status not in ("failed", "aborted")]
+
+
 @dataclass(frozen=True)
 class _RunPlan:
     id: str
@@ -90,6 +108,7 @@ async def run_simulation(
     provider: Provider,
     *,
     runs_per_strategy: int = DEFAULT_RUNS_PER_STRATEGY,
+    earlier: Sequence[Run] = (),
     judge_model: str | None = None,
     base_seed: int = 0,
     budget: Budget | None = None,
@@ -97,45 +116,45 @@ async def run_simulation(
 ) -> SimulationResult:
     """Simulates `runs_per_strategy` conversations for each strategy, concurrently.
 
+    `earlier` holds runs of the same scenario that are already done. They count towards
+    `runs_per_strategy` and the report, and only the missing ones are played.
     A run that fails, runs out of budget or cannot be judged is recorded with the
     matching status and does not stop the others. When the model stops working, the
     remaining runs are aborted and `stopped_because` says why.
     Events are awaited in order within a run, and an exception raised by `on_event` is
     logged and otherwise ignored.
     Raises `ValueError` when the scenario has not been resolved with
-    `resolve_parameters` or `runs_per_strategy` is outside the provider's cap.
+    `resolve_parameters` or `runs_per_strategy` is outside the cap.
     """
     if not is_resolved(scenario):
         raise ValueError("scenario must be resolved with resolve_parameters before simulating")
-    _validate_run_count(provider, runs_per_strategy)
+    _validate_run_count(runs_per_strategy)
     plans = _plan_runs(scenario, runs_per_strategy, base_seed)
+    done = {run.id: run for run in earlier}
+    missing = [plan for plan in plans if plan.id not in done]
     simulation = _Simulation(
         scenario,
         provider,
         judge_model,
-        budget or default_budget(scenario, len(plans)),
+        budget or default_budget(scenario, len(missing), earlier_runs=len(done)),
         on_event,
     )
     async with asyncio.TaskGroup() as group:
         # Taking one run per strategy at a time lets every strategy's odds fill in evenly.
         tasks = {
             plan.id: group.create_task(simulation.execute(plan))
-            for plan in sorted(plans, key=lambda plan: plan.position)
+            for plan in sorted(missing, key=lambda plan: plan.position)
         }
-    runs = [tasks[plan.id].result() for plan in plans]
+    done |= {run_id: task.result() for run_id, task in tasks.items()}
+    runs = [done[plan.id] for plan in plans]
     report = build_report(scenario, runs, await simulation.group(runs))
     await simulation.emit(SimulationFinished(report=report))
     return SimulationResult(runs, report, simulation.watch.reason)
 
 
-def _validate_run_count(provider: Provider, runs_per_strategy: int) -> None:
-    config = provider.config
-    cap = RUN_CAPS[config.kind]
-    if not 1 <= runs_per_strategy <= cap:
-        raise ValueError(
-            f"runs_per_strategy must be between 1 and {cap} "
-            f"for {config.kind} provider '{config.name}'"
-        )
+def _validate_run_count(runs_per_strategy: int) -> None:
+    if not 1 <= runs_per_strategy <= MAX_RUNS_PER_STRATEGY:
+        raise ValueError(f"runs_per_strategy must be between 1 and {MAX_RUNS_PER_STRATEGY}")
 
 
 def _plan_runs(scenario: Scenario, runs_per_strategy: int, base_seed: int) -> list[_RunPlan]:

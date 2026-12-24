@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 from dataclasses import dataclass, field
 from functools import partial
 
@@ -80,19 +80,27 @@ class Runner:
         *,
         runs_per_strategy: int,
         max_cost_usd: float | None,
+        earlier: Sequence[Run] = (),
     ) -> None:
-        """Starts a stored simulation. Raises `AlreadyRunning` if another one is going."""
+        """Starts a stored simulation, or goes on with one that has `earlier` runs.
+
+        Raises `AlreadyRunning` if another one is going.
+        """
         if self.is_busy:
             raise AlreadyRunning
-        live = self._live[simulation_id] = _Live(scenario)
+        live = self._live[simulation_id] = _Live(scenario, finished=list(earlier))
         budget = engine.default_budget(
-            scenario, runs_per_strategy * len(scenario.strategies), max_cost_usd=max_cost_usd
+            scenario,
+            runs_per_strategy * len(scenario.strategies) - len(earlier),
+            earlier_runs=len(earlier),
+            max_cost_usd=max_cost_usd,
         )
         live.conversations = asyncio.create_task(
             engine.run_simulation(
                 scenario,
                 provider,
                 runs_per_strategy=runs_per_strategy,
+                earlier=earlier,
                 budget=budget,
                 on_event=partial(self._record, simulation_id, live),
             )

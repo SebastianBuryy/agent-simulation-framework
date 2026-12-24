@@ -82,6 +82,32 @@ class Store:
         async with self._session.begin() as session:
             await _merge_runs(session, simulation_id, runs)
 
+    async def resume(
+        self,
+        simulation_id: str,
+        kept: Sequence[Run],
+        *,
+        runs_per_strategy: int,
+        max_cost_usd: float | None,
+    ) -> None:
+        """Opens an ended simulation for more runs. Stored runs that are not in `kept` go."""
+        dropped = RunRow.id.not_in([run.id for run in kept])
+        async with self._session.begin() as session:
+            await session.execute(
+                delete(RunRow).where(RunRow.simulation_id == simulation_id, dropped)
+            )
+            await session.execute(
+                update(SimulationRow)
+                .where(SimulationRow.id == simulation_id)
+                .values(
+                    status="running",
+                    error=None,
+                    finished_at=None,
+                    runs_per_strategy=runs_per_strategy,
+                    max_cost_usd=max_cost_usd,
+                )
+            )
+
     async def finish(
         self,
         simulation_id: str,
@@ -153,6 +179,11 @@ class Store:
         async with self._session() as session:
             row = await session.get(RunRow, (simulation_id, run_id))
         return Run.model_validate(row.data) if row else None
+
+    async def get_runs(self, simulation_id: str) -> list[Run]:
+        query = select(RunRow.data).where(RunRow.simulation_id == simulation_id)
+        async with self._session() as session:
+            return [Run.model_validate(data) for data in await session.scalars(query)]
 
     async def add_scenario(self, description: str, scenario: Scenario) -> SavedScenario:
         row = ScenarioRow(

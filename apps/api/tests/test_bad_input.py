@@ -43,9 +43,9 @@ async def test_text_without_a_json_type_is_refused(http: httpx.AsyncClient) -> N
         assert response.status_code == 422
 
 
-@pytest.mark.parametrize("runs", ["0", "-5", "26", "9" * 400])
+@pytest.mark.parametrize("runs", ["0", "-5", "101", "9" * 400])
 async def test_estimates_have_the_same_limits_as_starts(http: httpx.AsyncClient, runs: str) -> None:
     query = {"template_id": "salary_negotiation", "provider": "fake", "runs_per_strategy": runs}
     response = await http.get("/api/estimate", params=query)
     assert response.status_code == 422
-    assert "1 to 25 runs" in response.json()["detail"]
+    assert "1 to 100 runs" in response.json()["detail"]

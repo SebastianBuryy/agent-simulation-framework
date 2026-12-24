@@ -96,9 +96,9 @@ def test_malformed_param_exit_2() -> None:
 
 
 def test_runs_over_cap_exit_2() -> None:
-    result = runner.invoke(cli.app, [*FAKE_RUN, "--runs", "26"])
+    result = runner.invoke(cli.app, [*FAKE_RUN, "--runs", "101"])
     assert result.exit_code == 2
-    assert "25" in result.output
+    assert "100" in result.output
     assert "Traceback" not in result.output
 
 
