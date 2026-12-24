@@ -7,7 +7,7 @@ from itertools import combinations
 
 from pydantic import BaseModel
 
-from convosim.builder.form import WAITS_FOR, WHEN_TO_AGREE
+from convosim.builder.form import GOAL, HOLDS, WAITS_FOR, WHEN_TO_AGREE
 from convosim.models import Persona, Scenario
 
 _SHORTEST_BRIEF = 60
@@ -29,6 +29,9 @@ def find_hints(scenario: Scenario) -> list[Hint]:
         *_people(scenario),
         *_approaches(scenario),
         *_outcomes(scenario),
+        *_old_names(scenario),
+        *_old_words(scenario),
+        *_old_goal(scenario),
     ]
 
 
@@ -74,6 +77,59 @@ def _outcomes(scenario: Scenario) -> Iterator[Hint]:
                 field=f"outcomes.{index}.name",
                 message=f"“{outcome.name}” could mean anything. Name what is being decided.",
             )
+
+
+# A draft has every name, the goal and the words that persuade someone in more than one place. The
+# next three find a brief that an edit elsewhere has left behind.
+
+
+def _old_names(scenario: Scenario) -> Iterator[Hint]:
+    others = [(f"counterparts.{i}", p, "wants") for i, p in enumerate(scenario.counterparts)]
+    for path, person, heading in [("protagonist", scenario.protagonist, "can bring up"), *others]:
+        name, brief = person.name.strip(), person.private_brief
+        drafted = re.search(rf"^What (.+?) {heading}:", brief, re.MULTILINE)
+        if not name or not drafted or f"What {name} {heading}:" in brief:
+            continue
+        old, new = set(drafted[1].split()), set(name.split())
+        # Tom and Tom Baker are plainly the same person.
+        if not (old <= new or new <= old):
+            yield Hint(
+                field=f"{path}.private_brief",
+                message=f"This is still about {drafted[1]}. Write {name} here and wherever else "
+                f"{drafted[1]} is named.",
+            )
+
+
+def _old_words(scenario: Scenario) -> Iterator[Hint]:
+    me = scenario.protagonist
+    for index, person in enumerate(scenario.counterparts):
+        before, is_drafted, _ = person.private_brief.rpartition(WHEN_TO_AGREE)
+        words = before.rpartition(WAITS_FOR)[2]
+        if is_drafted and not _has(me.private_brief, words):
+            yield Hint(
+                field=f"counterparts.{index}.private_brief",
+                message=f"What {person.name} is waiting to hear is not in {me.name}'s brief, so "
+                f"{person.name} will probably refuse. Use the same words in both.",
+            )
+
+
+def _old_goal(scenario: Scenario) -> Iterator[Hint]:
+    brief = scenario.protagonist.private_brief
+    _, is_drafted, line = brief.rpartition("'s goal: ")
+    pursued = line.partition("\n")[0].partition(" Ask for it ")[0]
+    judged = [o.description.removeprefix(HOLDS) for o in scenario.outcomes if o.name == GOAL]
+    for goal in judged:
+        if is_drafted and not _has(goal, pursued) and not _has(brief, goal):
+            yield Hint(
+                field="protagonist.private_brief",
+                message="The goal in here is not the one that conversations are judged by. Use "
+                "the same words in both.",
+            )
+
+
+def _has(text: str, part: str) -> bool:
+    """Whether `part` is still in `text`. How its last sentence ends does not matter."""
+    return part.rstrip(" .") in text
 
 
 def _own_part(person: Persona) -> str:

@@ -1,11 +1,11 @@
-"""Hints that compare texts to find near copies."""
+"""Hints that compare texts: near copies, and edits that a draft's other half missed."""
 
 import json
 from pathlib import Path
 
 import pytest
 from convosim.builder import draft_scenario, find_hints
-from convosim.models import Persona, Scenario
+from convosim.models import OutcomeSpec, Persona, Scenario
 from convosim.providers.fake import FakeProvider
 
 _DATA = Path(__file__).parent / "data" / "judge_goal_cases.json"
@@ -90,3 +90,61 @@ async def test_approaches_that_nearly_match_are_noticed(
 async def test_blank_moods_do_not_make_a_person_vary(draft: Scenario) -> None:
     tom = draft.counterparts[0].model_copy(update={"moods": [" "], "traits": {}})
     assert fields(people(draft, tom)) == ["counterparts.0.traits"]
+
+
+async def test_a_new_name_that_the_brief_has_missed_is_pointed_out(draft: Scenario) -> None:
+    tom, alex = draft.counterparts[0], draft.protagonist
+    renamed = people(draft, tom.model_copy(update={"name": "Thomas"}))
+    (hint,) = find_hints(renamed)
+    assert hint.field == "counterparts.0.private_brief"
+    assert "Tom" in hint.message and "Thomas" in hint.message
+
+    renamed = draft.model_copy(update={"protagonist": alex.model_copy(update={"name": "Sam"})})
+    assert fields(renamed) == ["protagonist.private_brief"]
+    assert fields(people(draft, tom.model_copy(update={"name": "Tom Baker"}))) == []
+
+
+async def test_new_words_that_the_other_side_does_not_wait_for_are_pointed_out(
+    draft: Scenario,
+) -> None:
+    alex = draft.protagonist
+    brief = alex.private_brief.replace("170 now and 170 next month", "100 now and the rest in May")
+    assert brief != alex.private_brief
+    edited = draft.model_copy(
+        update={"protagonist": alex.model_copy(update={"private_brief": brief})}
+    )
+    assert fields(edited) == ["counterparts.0.private_brief"]
+
+
+@pytest.mark.parametrize(
+    ("judged", "pursued", "fits"),
+    [
+        ("True if this holds by the end: Tom paid all 340 euro.", None, False),
+        ("Tom paid all 340 euro", None, False),
+        ("Tom paid all 340 euro", "Tom paid all 340 euro. Ask for it today.", True),
+        ("True if Tom agreed to a date for paying Alex back. Maybe is not enough.", None, True),
+    ],
+)
+async def test_a_goal_that_your_side_does_not_pursue_is_pointed_out(
+    draft: Scenario, judged: str, pursued: str | None, fits: bool
+) -> None:
+    goal, *others = draft.outcomes
+    alex, drafted = draft.protagonist, "Tom agreed to a date for paying Alex back."
+    assert drafted in goal.description and drafted in alex.private_brief
+    brief = alex.private_brief.replace(drafted, pursued or drafted)
+    edited = draft.model_copy(
+        update={
+            "outcomes": [goal.model_copy(update={"description": judged}), *others],
+            "protagonist": alex.model_copy(update={"private_brief": brief}),
+        }
+    )
+    assert fields(edited) == ([] if fits else ["protagonist.private_brief"])
+
+
+async def test_a_scenario_written_by_hand_is_not_compared_with_a_draft(draft: Scenario) -> None:
+    by_hand = "You owe Alex money. You will pay if you may split it, and only if they ask nicely."
+    tom = draft.counterparts[0].model_copy(update={"private_brief": by_hand})
+    alex = draft.protagonist.model_copy(update={"private_brief": "You want your money back."})
+    goal = OutcomeSpec(name="paid", description="True if Tom agreed to pay.", type="boolean")
+    scenario = people(draft, tom).model_copy(update={"protagonist": alex, "outcomes": [goal]})
+    assert find_hints(scenario) == []

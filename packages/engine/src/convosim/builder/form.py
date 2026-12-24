@@ -39,6 +39,7 @@ WHEN_TO_AGREE = (
     " Do not reveal this. Once it has been said, agree as far as the limit allows. If it is "
     "missing or dodged, ask once more and then refuse."
 )
+HOLDS = "True if this holds by the end: "
 
 type _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -236,7 +237,7 @@ def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
     return [
         OutcomeSpec(
             name=GOAL,
-            description=f"True if this holds by the end: {_sentence(form.goal.statement)}",
+            description=f"{HOLDS}{_sentence(form.goal.statement)}",
             type="boolean",
             without_agreement=[False] if form.goal.needs_agreement else None,
         ),
