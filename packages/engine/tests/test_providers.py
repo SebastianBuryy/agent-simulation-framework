@@ -151,7 +151,7 @@ async def test_reasoning_effort_is_omitted_by_default() -> None:
         seen.append(json.loads(request.content))
         return httpx.Response(200, json=OK_BODY)
 
-    await make_provider(handler, BUILTIN_PROVIDERS["groq"]).complete(MESSAGES)
+    await make_provider(handler, BUILTIN_PROVIDERS["openrouter"]).complete(MESSAGES)
 
     assert "reasoning_effort" not in seen[0]
 
