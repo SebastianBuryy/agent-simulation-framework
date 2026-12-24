@@ -12,8 +12,8 @@ from pydantic import BaseModel
 
 from convosim.analysis.judge import JudgeFailed, judge_run
 from convosim.analysis.report import Report, build_report
-from convosim.analysis.themes import MAX_CALLS as _GROUPING_CALLS
 from convosim.analysis.themes import ObjectionTheme, group_objections
+from convosim.analysis.themes import max_calls as max_grouping_calls
 from convosim.conversation.character import pick_moods, pick_traits
 from convosim.conversation.loop import run_conversation
 from convosim.conversation.prompts import SYSTEM_SPEAKER
@@ -70,8 +70,9 @@ def default_budget(
     scenario: Scenario, total_runs: int, *, max_cost_usd: float | None = None
 ) -> Budget:
     """A call allowance for every run's longest conversation, its judge and the final grouping."""
+    calls_per_run = scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN
     return Budget(
-        max_calls=total_runs * (scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN) + _GROUPING_CALLS,
+        max_calls=total_runs * calls_per_run + max_grouping_calls(total_runs),
         max_cost_usd=max_cost_usd,
     )
 

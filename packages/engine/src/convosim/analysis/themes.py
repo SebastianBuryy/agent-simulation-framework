@@ -3,18 +3,20 @@
 The model only decides which objections mean the same thing. The counting happens here.
 """
 
-from collections.abc import Sequence
+import math
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from convosim.analysis.judge import MAX_OBJECTIONS
 from convosim.conversation.cleaning import strip_reasoning
 from convosim.models import Run
 from convosim.providers.base import ChatMessage, Provider
 
 MAX_THEMES = 8
-MAX_CALLS = 3
-_MAX_OBJECTIONS = 150
+_MAX_ATTEMPTS = 3
+_BATCH_SIZE = 150
 
 _INSTRUCTIONS = (
     "You are sorting objections that people raised in different runs of the same conversation. "
@@ -63,10 +65,16 @@ class _Reply(BaseModel):
     themes: list[_Group]
 
 
+def max_calls(runs: int) -> int:
+    """The most calls that grouping the objections of this many conversations can take."""
+    batches = math.ceil(runs * MAX_OBJECTIONS / _BATCH_SIZE)
+    return _MAX_ATTEMPTS * (batches + 1 if batches > 1 else 1)
+
+
 async def group_objections(
     runs: Sequence[Run], provider: Provider, *, model: str | None = None
 ) -> list[ObjectionTheme]:
-    """Returns the most common themes first, making at most `MAX_CALLS` calls.
+    """Returns the most common themes first, making at most `max_calls(len(runs))` calls.
 
     Falls back to the objections as worded when no reply is usable.
     Lets provider and budget errors through.
@@ -75,14 +83,15 @@ async def group_objections(
     for run in runs:
         for objection in run.analysis.objections if run.analysis else ():
             raised.setdefault(objection, []).append(run.id)
-    texts = list(raised)[:_MAX_OBJECTIONS]
-    groups = await _ask(texts, provider, model) if len(texts) > 1 else []
+    texts = list(raised)
+    groups = await _sort(texts, provider, model)
+    placed = {item for group in groups for item in group.items}
+    left_out = [_Group(label=text, items=[i]) for i, text in enumerate(texts) if i not in placed]
 
     themes: list[ObjectionTheme] = []
     taken: set[int] = set()
-    singles = [_Group(label=text, items=[index]) for index, text in enumerate(texts)]
-    for group in [*groups, *singles]:
-        items = [i for i in dict.fromkeys(group.items) if 0 <= i < len(texts) and i not in taken]
+    for group in _unite([*groups, *left_out]):
+        items = [i for i in dict.fromkeys(group.items) if i not in taken]
         if not items:
             continue
         taken.update(items)
@@ -93,22 +102,63 @@ async def group_objections(
     return themes[:MAX_THEMES]
 
 
+def _unite(groups: Iterable[_Group]) -> list[_Group]:
+    """Joins the groups that have the same label."""
+    united: dict[str, _Group] = {}
+    for group in groups:
+        key = group.label.strip().casefold()
+        united.setdefault(key, _Group(label=group.label, items=[])).items.extend(group.items)
+    return list(united.values())
+
+
+async def _sort(texts: Sequence[str], provider: Provider, model: str | None) -> list[_Group]:
+    """Sorts `texts` into groups, in batches when there are too many for one prompt."""
+    batches = math.ceil(len(texts) / _BATCH_SIZE)
+    found: list[_Group] = []
+    for first in range(batches):
+        # Taking every n-th text gives each batch a share of every approach.
+        for group in await _ask(texts[first::batches], provider, model):
+            items = [first + i * batches for i in group.items]
+            found.append(_Group(label=group.label, items=items))
+    if batches < 2:
+        return found
+    # Every batch named its own themes, so those are sorted once more by their labels.
+    found = _unite(found)
+    merged = await _ask([group.label for group in found], provider, model)
+    placed = {n for theme in merged for n in theme.items}
+    return [
+        *(
+            _Group(label=theme.label, items=[i for n in theme.items for i in found[n].items])
+            for theme in merged
+        ),
+        *(group for n, group in enumerate(found) if n not in placed),
+    ]
+
+
 async def _ask(texts: Sequence[str], provider: Provider, model: str | None) -> list[_Group]:
+    """The groups one prompt gives, without numbers that stand for nothing."""
+    if len(texts) < 2:
+        return []
     listing = "\n".join(f"{index}. {text}" for index, text in enumerate(texts))
     messages: list[ChatMessage] = [
         {"role": "system", "content": _INSTRUCTIONS},
         {"role": "user", "content": listing},
     ]
-    for _ in range(MAX_CALLS):
+    for _ in range(_MAX_ATTEMPTS):
         completion = await provider.complete(
             messages, model=model, temperature=0.0, json_schema=_SCHEMA
         )
         try:
-            return _Reply.model_validate_json(strip_reasoning(completion.text).strip()).themes
+            groups = _Reply.model_validate_json(strip_reasoning(completion.text).strip()).themes
         except ValueError as exc:
             messages = [
                 *messages,
                 {"role": "assistant", "content": completion.text},
                 {"role": "user", "content": f"Invalid: {exc}. Return corrected JSON only."},
             ]
+            continue
+        return [
+            _Group(label=group.label, items=[i for i in group.items if 0 <= i < len(texts)])
+            for group in groups
+        ]
     return []
