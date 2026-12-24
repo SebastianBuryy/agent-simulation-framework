@@ -125,3 +125,19 @@ def test_clean_removes_multiline_think_block_case_insensitively() -> None:
 def test_clean_drops_unterminated_think_block() -> None:
     raw = "<think>Still reasoning and never finished"
     assert clean_reply(raw, speaker="Dana", participants=PARTICIPANTS).text == ""
+
+
+def test_a_name_that_is_also_a_word_is_not_heard_in_the_word() -> None:
+    counterparts = ("Dana", "Will")
+    assert _next(SpeakerState(), "Dana", "I will check.", counterparts) == "Alex"
+    assert _next(SpeakerState(), "Dana", "Will, can you check?", counterparts) == "Will"
+
+
+def test_a_name_written_in_lower_case_matches_any_case() -> None:
+    assert _next(SpeakerState(), "Dana", "Mum, what do you say?", ("Dana", "mum")) == "mum"
+
+
+def test_clean_drops_reasoning_whose_opening_tag_was_left_out() -> None:
+    # Some servers put the opening tag in the prompt, so only the closing one comes back.
+    reply = clean_reply("My limit is 8%.</think>\nSure.", speaker="Dana", participants=PARTICIPANTS)
+    assert reply.text == "Sure."

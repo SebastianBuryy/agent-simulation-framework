@@ -46,7 +46,9 @@ def _earliest_addressed(counterparts: Sequence[str], last_speaker: str, text: st
     for name in counterparts:
         if name == last_speaker:
             continue
-        match = re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE)
+        # "I will check" does not address someone called Will.
+        flags = re.IGNORECASE if name.islower() else 0
+        match = re.search(rf"\b{re.escape(name)}\b", text, flags)
         if match and (earliest is None or match.start() < earliest[0]):
             earliest = (match.start(), name)
     return earliest[1] if earliest else None

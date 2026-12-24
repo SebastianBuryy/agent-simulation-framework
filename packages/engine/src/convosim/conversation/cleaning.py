@@ -9,6 +9,7 @@ END_MARKER = "[CONVERSATION OVER]"
 _QUOTE_PAIRS = frozenset({'""', "''", "\u201c\u201d", "\u2018\u2019"})
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
 _UNTERMINATED_THINK = re.compile(r"\A\s*<think>.*", re.IGNORECASE | re.DOTALL)
+_UNOPENED_THINK = re.compile(r"\A.*</think>", re.IGNORECASE | re.DOTALL)
 _EXCESS_NEWLINES = re.compile(r"\n{3,}")
 
 
@@ -50,8 +51,9 @@ def clean_reply(
 
 
 def strip_reasoning(text: str) -> str:
-    """Removes `<think>` blocks, including an unterminated one that runs to the end."""
-    return _UNTERMINATED_THINK.sub("", _THINK_BLOCK.sub("", text))
+    """Removes `<think>` blocks, including one that never ends or lost its opening tag."""
+    text = _UNTERMINATED_THINK.sub("", _THINK_BLOCK.sub("", text))
+    return _UNOPENED_THINK.sub("", text)
 
 
 def _strip_quotes(text: str) -> str:
