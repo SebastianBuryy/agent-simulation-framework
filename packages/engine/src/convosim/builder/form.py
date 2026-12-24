@@ -26,8 +26,6 @@ GOAL = "goal_met"
 _JOINS_LATER_AT = 4
 # Room to ask, object, answer and decide. With 12, drafts ran out of turns before a decision.
 _MAX_TURNS = 16
-# Small models number the approaches even when told not to.
-_NUMBERING = re.compile(r"^(approach|option|strategy)?\s*\d+\s*[:.)-]\s*", re.IGNORECASE)
 # Small models write the form's own key into the text, as in "The main_person has been studying".
 _OWN_KEY = re.compile(r"\b(?:the )?main_person\b", re.IGNORECASE)
 _NO_ROLE = "the one who asked to talk"
@@ -168,8 +166,8 @@ def to_scenario(form: DraftForm) -> Scenario:
             for index, other in enumerate(form.others)
         ],
         strategies=[
-            Strategy(name=_NUMBERING.sub("", a.name) or a.name, instructions=a.instructions)
-            for a in form.approaches
+            Strategy(name=_without_number(a.name, position), instructions=a.instructions)
+            for position, a in enumerate(form.approaches, start=1)
         ],
         outcomes=_outcomes(form),
         limits=Limits(max_turns=_MAX_TURNS),
@@ -259,6 +257,12 @@ def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
 def _sentence(text: str) -> str:
     ends = text.rstrip("\"'\u201d\u2019").endswith(_ENDS)
     return text if ends else f"{text}."
+
+
+def _without_number(name: str, position: int) -> str:
+    """Takes off the number small models give an approach, but keeps that of "90-day trial"."""
+    number = rf"(?:(?:approach|option|strategy)\s*)?{position}\s*(?:[:.)](?!\d)|-\s)\s*"
+    return re.sub(rf"^{number}", "", name, flags=re.IGNORECASE) or name
 
 
 def _identifier(text: str, fallback: str) -> str:

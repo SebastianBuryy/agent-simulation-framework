@@ -151,6 +151,23 @@ async def test_the_forms_own_name_for_you_never_reaches_the_scenario(form: dict[
     assert scenario.protagonist.role not in ("", "Alex")
 
 
+@pytest.mark.parametrize(
+    "name",
+    ["1. Facts first", "1) Facts first", "1 - Facts first", "Option 1 - Facts first"],
+)
+async def test_numbering_is_taken_off_an_approach(form: dict[str, Any], name: str) -> None:
+    form["approaches"][0]["name"] = name
+    assert (await draft(form)).strategies[0].name == "Facts first"
+
+
+@pytest.mark.parametrize(
+    "name", ["90-day trial first", "50-50 split", "3.5% now, more later", "1:1 over coffee"]
+)
+async def test_a_figure_in_the_name_of_an_approach_is_kept(form: dict[str, Any], name: str) -> None:
+    form["approaches"][0]["name"] = name
+    assert (await draft(form)).strategies[0].name == name
+
+
 async def test_a_sentence_that_already_ends_gets_no_second_full_stop(form: dict[str, Any]) -> None:
     form["others"][0] |= {"wants": "汤姆不想谈钱。", "limit": "Tom kann erst im März zahlen …"}
     brief = (await draft(form)).counterparts[0].private_brief
