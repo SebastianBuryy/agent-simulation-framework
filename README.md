@@ -12,13 +12,15 @@ Results are labelled "in simulation" on purpose. The personas are model-generate
 
 The simulation engine, the command line and a web app that runs on your own machine all work. In the web app you pick a scenario or describe your own, edit the details, watch the conversations happen and read or replay the results. The other people turn up with a slightly different character each time, and the report shows which version of them you did better with.
 
-The original 2025 university project (SwEng Project 22) is archived at the git tag `v0-sweng-archive`.
+The original 2025 university project (SwEng Project 22) is kept in the history, at [commit d678ab2](https://github.com/SebastianBuryy/agent-simulation-framework/tree/d678ab2).
 
 ## Quickstart
 
-Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/). If `uv` is not on your PATH, prefix each command with `python -m` (for example `python -m uv sync`).
+You need [git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/). uv uses your Python if it is 3.13 or later, and downloads one if not. If `uv` is not on your PATH, prefix each command with `python -m` (for example `python -m uv sync`).
 
 ```sh
+git clone https://github.com/SebastianBuryy/agent-simulation-framework.git
+cd agent-simulation-framework
 uv sync
 uv run convosim templates list
 ```
@@ -42,7 +44,7 @@ Then start everything with one command and open http://127.0.0.1:8000:
 uv run convosim-web
 ```
 
-It uses Ollama if it is running (see below). To look around without a model, choose "Demo" as the model. Results are kept in `convosim.db` in the folder you start it from.
+It uses Ollama if it is running (see below). To look around without a model, choose "Demo" as the model. Results are kept in `convosim.db` in the folder you start it from. If another program uses port 8000, set the `CONVOSIM_PORT` environment variable to a free one.
 
 The two earlier designs of the web app are kept as well. Build them once with `npm run build:designs` in `apps/web`, then name one when you start:
 
@@ -97,29 +99,34 @@ Ollama's documentation covers [macOS and Linux](https://docs.ollama.com/faq#how-
 
 ### With a hosted model
 
-Set the provider's API key, then pick the provider. Groq and OpenRouter are built in.
+Set the provider's API key, then pick the provider. OpenRouter and Groq are built in.
 
 ```sh
 # bash
-export GROQ_API_KEY=...
+export OPENROUTER_API_KEY=...
 ```
 
 ```powershell
 # PowerShell
-$env:GROQ_API_KEY = "..."
+$env:OPENROUTER_API_KEY = "..."
 ```
 
 ```sh
-uv run convosim run --template salary_negotiation --provider groq --runs 25
+uv run convosim run --template salary_negotiation --provider openrouter --runs 25
 ```
+
+For Groq, set `GROQ_API_KEY` and use `--provider groq --model openai/gpt-oss-20b`. Its free plan allows too few requests for 25 runs.
 
 Keys are read from the environment and are never written to disk by convosim.
 
 ## CLI reference
 
+Put `uv run` in front of each command, as above.
+
 | Command | Purpose |
 | --- | --- |
 | `convosim run [SCENARIO_PATH]` | Simulate every strategy of a scenario and print the odds report. |
+| `convosim new DESCRIPTION` | Draft a scenario from a description, for you to edit and run. |
 | `convosim templates list` | List the bundled scenario templates. |
 | `convosim templates show ID` | Print a template as YAML, ready to copy and edit. |
 | `convosim providers list` | List the configured providers. |
@@ -130,7 +137,7 @@ Options for `convosim run`:
 | Option | Description |
 | --- | --- |
 | `--template ID` | Bundled template to run. Omit it when you pass a scenario file. |
-| `--runs N` | Conversations to simulate per strategy. Default 10. |
+| `--runs N` | Conversations to simulate per strategy. Default 10, at most 25 with a local provider and 100 with a hosted one. |
 | `--provider NAME` | Provider to use. Default `ollama`. |
 | `--model NAME` | Override the provider's model. |
 | `--judge-model NAME` | Model used to judge finished conversations. |
@@ -142,7 +149,17 @@ Options for `convosim run`:
 
 `convosim run` exits with 0 on success, 1 when no run could be scored (the report still prints, with the most common error per strategy), and 2 for invalid input or an unreachable provider. The usage line shows an estimated cost when the provider has token prices, `free (local)` for unpriced local providers and `cost unknown` for unpriced hosted ones.
 
-To write your own scenario, run `convosim templates show salary_negotiation > my_scenario.yaml`, edit it, and pass the file to `convosim run`.
+To write your own scenario, save a template, edit it, and pass the file to `convosim run`:
+
+```sh
+# bash
+uv run convosim templates show salary_negotiation > my_scenario.yaml
+```
+
+```powershell
+# PowerShell, where > may save a file that convosim cannot read
+uv run convosim templates show salary_negotiation | Out-File -Encoding utf8 my_scenario.yaml
+```
 
 ## Provider configuration
 
@@ -183,7 +200,18 @@ Unit tests use a fake provider and never call a model. A test that talks to a re
 uv run pytest -m ollama -q
 ```
 
-The engine lives in `packages/engine`. The design is in `docs/superpowers/specs/2026-12-21-conversation-simulator-design.md`.
+For the web app, in `apps/web`:
+
+```sh
+npm run lint
+npm test
+npm run build
+npm run e2e
+```
+
+The last one plays through the built app in Microsoft Edge, with scripted replies.
+
+The engine lives in `packages/engine`, the API in `apps/api` and the web app in `apps/web`. The design is in `docs/superpowers/specs/2026-12-21-conversation-simulator-design.md`.
 
 ## License
 
