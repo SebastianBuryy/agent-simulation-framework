@@ -43,7 +43,7 @@ export function Figure({
         />
       ))}
       {isLive && spoken.length < count && (
-        <span className="h-[68%] w-1.5 animate-pulse justify-self-center rounded-full bg-accent" />
+        <span className="drawn h-[68%] w-1.5 animate-pulse justify-self-center rounded-full bg-accent" />
       )}
     </span>
   )
@@ -72,6 +72,6 @@ export function Bar({
       ? 'bg-accent-light rounded-r-full'
       : 'bg-accent rounded-r-full'
   return (
-    <span className={`h-[68%] ${fill} ${className}`} style={{ width: `${share}%`, ...place }} />
+    <span className={`drawn h-[68%] ${fill} ${className}`} style={{ width: `${share}%`, ...place }} />
   )
 }

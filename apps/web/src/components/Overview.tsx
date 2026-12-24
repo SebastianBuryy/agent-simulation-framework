@@ -50,7 +50,7 @@ function Key({ fill, children }: { fill: string; children: ReactNode }) {
   const shape = fill === 'navy' ? 'size-4 rounded-[5px]' : 'h-2 w-6 rounded-full'
   return (
     <span className="flex items-center gap-2">
-      <span className={`${shape} ${fill}`} aria-hidden="true" />
+      <span className={`drawn ${shape} ${fill}`} aria-hidden="true" />
       {children}
     </span>
   )
@@ -84,7 +84,11 @@ function Lane({
           <Odds successes={odds.successes} scored={odds.runs_scored} interval={odds.interval} />
         ) : (
           <p className="mt-2 text-sm text-muted">
-            {active.length > 0 ? 'First tries under way' : 'Nothing finished yet'}
+            {active.length > 0
+              ? 'First tries under way'
+              : simulation.status === 'running'
+                ? 'Nothing finished yet'
+                : 'No results'}
           </p>
         )}
       </div>
@@ -196,7 +200,7 @@ const Finished = memo(function Finished({
         to="/simulations/$simulationId/$runId"
         params={{ simulationId, runId: run.id }}
         aria-label={`${name}, ${result}`}
-        className={`block rounded-xl p-2.5 transition duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift ${isMet ? 'navy' : 'bg-sunken'} ${height}`}
+        className={`drawn block rounded-xl p-2.5 transition duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift ${isMet ? 'navy' : 'bg-sunken'} ${height}`}
       >
         <Figure
           turns={run.shape}
@@ -226,7 +230,7 @@ function Odds({
       </p>
       <div className="relative mt-2 h-1.5 rounded-full bg-line" aria-hidden="true">
         <span
-          className="absolute inset-y-0 rounded-full bg-ink transition-[left,right] duration-700 ease-out-soft"
+          className="drawn absolute inset-y-0 rounded-full bg-ink transition-[left,right] duration-700 ease-out-soft"
           style={{ left: percent(low), right: percent(1 - high) }}
         />
       </div>
