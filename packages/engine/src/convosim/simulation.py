@@ -147,7 +147,8 @@ def _plan_runs(scenario: Scenario, runs_per_strategy: int, base_seed: int) -> li
             slug = f"s{position}"
         slugs.add(slug)
         for index in range(runs_per_strategy):
-            plans.append(_RunPlan(f"{slug}-{index:03d}", strategy, base_seed + len(plans), index))
+            # The seed decides who turns up, so every strategy meets the same people.
+            plans.append(_RunPlan(f"{slug}-{index:03d}", strategy, base_seed + index, index))
     return plans
 
 

@@ -204,11 +204,11 @@ async def test_success_computed_from_rule(resolved: Scenario) -> None:
     assert all(run.success is False for run in result.runs)
 
 
-async def test_seeds_unique_and_deterministic(resolved: Scenario) -> None:
+async def test_every_strategy_gets_the_same_seeds(resolved: Scenario) -> None:
     first = await run_simulation(resolved, FakeProvider(), runs_per_strategy=3, base_seed=7)
     second = await run_simulation(resolved, FakeProvider(), runs_per_strategy=3, base_seed=7)
 
-    assert [run.seed for run in first.runs] == [7, 8, 9, 10, 11, 12]
+    assert [run.seed for run in first.runs] == [7, 8, 9, 7, 8, 9]
     assert [run.turns for run in first.runs] == [run.turns for run in second.runs]
 
 
