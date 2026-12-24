@@ -29,9 +29,21 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, flo
     return (max(0.0, centre - margin), min(1.0, centre + margin))
 
 
-def intervals_overlap(a: tuple[float, float], b: tuple[float, float]) -> bool:
-    """Whether two closed intervals share at least one point."""
-    return a[0] <= b[1] and b[0] <= a[1]
+def differs_clearly(a: tuple[int, int], b: tuple[int, int], *, comparisons: int = 1) -> bool:
+    """Whether two success rates, each given as (successes, n), are clearly different.
+
+    True when the 95% interval of the difference (Newcombe's, built from Wilson intervals)
+    leaves out zero. `comparisons` is how many pairs could have been picked. More pairs give
+    chance more openings, so each one has to be clearer (Bonferroni).
+    """
+    if a[1] == 0 or b[1] == 0:
+        return False
+    z = statistics.NormalDist().inv_cdf(1 - 0.05 / (2 * comparisons))
+    (high, high_n), (low, low_n) = sorted((a, b), key=lambda rate: rate[0] / rate[1], reverse=True)
+    gap = high / high_n - low / low_n
+    below = high / high_n - wilson_interval(high, high_n, z)[0]
+    above = wilson_interval(low, low_n, z)[1] - low / low_n
+    return gap > math.hypot(below, above)
 
 
 def summarise_numeric(values: Sequence[float]) -> NumericSummary | None:

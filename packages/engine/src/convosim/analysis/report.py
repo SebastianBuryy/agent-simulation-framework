@@ -1,5 +1,6 @@
 """Builds the deterministic odds report from a batch of finished runs."""
 
+import math
 import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
@@ -9,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 from convosim.analysis.stats import (
     NumericSummary,
-    intervals_overlap,
+    differs_clearly,
     summarise_numeric,
     wilson_interval,
 )
@@ -142,14 +143,35 @@ def _failure_points(scored: Iterable[Run]) -> list[str]:
 
 
 def _comparison_note(strategies: Sequence[StrategyReport]) -> str:
+    """Compares the best strategy with each of the others."""
     ranked = [s for s in strategies if s.success_rate is not None]
     if len(ranked) < 2:
         return ""
-    first, second = ranked[0], ranked[1]
-    if intervals_overlap(first.interval, second.interval):
-        return (
-            f"{first.strategy} and {second.strategy} are not clearly different at this "
-            f"sample size ({first.runs_scored} vs {second.runs_scored} scored runs). "
+    best, second = ranked[0], ranked[1]
+    # The best is only known afterwards, so any pair could have been the one compared.
+    pairs = math.comb(len(ranked), 2)
+    beaten = [
+        other
+        for other in ranked[1:]
+        if differs_clearly(
+            (best.successes, best.runs_scored),
+            (other.successes, other.runs_scored),
+            comparisons=pairs,
+        )
+    ]
+    notes: list[str] = []
+    if second not in beaten:
+        notes.append(
+            f"{best.strategy} and {second.strategy} are not clearly different at this "
+            f"sample size ({best.runs_scored} vs {second.runs_scored} scored runs). "
             "Run more to separate them."
         )
-    return f"{first.strategy} clearly outperforms {second.strategy} in simulation."
+    if beaten:
+        names = _listed([other.strategy for other in beaten])
+        notes.append(f"{best.strategy} clearly outperforms {names} in simulation.")
+    return " ".join(notes)
+
+
+def _listed(names: Sequence[str]) -> str:
+    *others, last = names
+    return f"{', '.join(others)} and {last}" if others else last

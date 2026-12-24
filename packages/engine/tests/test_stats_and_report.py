@@ -1,6 +1,6 @@
 import pytest
 from convosim.analysis.report import Report, build_report
-from convosim.analysis.stats import intervals_overlap, summarise_numeric, wilson_interval
+from convosim.analysis.stats import differs_clearly, summarise_numeric, wilson_interval
 from convosim.models import Run, RunAnalysis, Scenario, TurningPoint, Usage
 from convosim.models.run import RunStatus
 
@@ -49,10 +49,24 @@ def test_wilson_stays_within_unit_range() -> None:
     assert 0.0 <= low <= high <= 1.0
 
 
-def test_intervals_overlap() -> None:
-    assert intervals_overlap((0.1, 0.5), (0.4, 0.9))
-    assert intervals_overlap((0.1, 0.5), (0.5, 0.9))
-    assert not intervals_overlap((0.1, 0.3), (0.4, 0.9))
+def test_a_difference_can_be_clear_although_the_intervals_overlap() -> None:
+    assert wilson_interval(10, 25)[1] > wilson_interval(18, 25)[0]
+    assert differs_clearly((18, 25), (10, 25))
+    assert differs_clearly((10, 25), (18, 25))
+
+
+def test_a_small_difference_is_not_clear() -> None:
+    assert not differs_clearly((6, 10), (5, 10))
+    assert not differs_clearly((5, 10), (5, 10))
+
+
+def test_more_comparisons_need_a_larger_difference() -> None:
+    assert not differs_clearly((18, 25), (10, 25), comparisons=3)
+    assert differs_clearly((21, 25), (10, 25), comparisons=3)
+
+
+def test_nothing_differs_clearly_from_no_runs() -> None:
+    assert not differs_clearly((10, 10), (0, 0))
 
 
 def test_summarise_numeric() -> None:
@@ -187,6 +201,28 @@ def test_comparison_note_clear(minimal_scenario: Scenario) -> None:
     note = build_report(minimal_scenario, runs).comparison_note
 
     assert note == "direct clearly outperforms soft in simulation."
+
+
+def test_comparison_note_names_everything_the_best_one_beats(minimal_scenario: Scenario) -> None:
+    runs = [*batch("direct", 95, 100), *batch("soft", 10, 100), *batch("vague", 5, 100)]
+
+    note = build_report(minimal_scenario, runs).comparison_note
+
+    assert note == "direct clearly outperforms soft and vague in simulation."
+
+
+def test_comparison_note_reports_a_clear_loser_behind_a_close_second(
+    minimal_scenario: Scenario,
+) -> None:
+    runs = [*batch("direct", 16, 20), *batch("soft", 15, 20), *batch("vague", 1, 20)]
+
+    note = build_report(minimal_scenario, runs).comparison_note
+
+    assert note == (
+        "direct and soft are not clearly different at this sample size "
+        "(20 vs 20 scored runs). Run more to separate them. "
+        "direct clearly outperforms vague in simulation."
+    )
 
 
 def test_comparison_note_needs_two_scored_strategies(minimal_scenario: Scenario) -> None:
