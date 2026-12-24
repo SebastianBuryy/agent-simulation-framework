@@ -389,3 +389,11 @@ async def test_fake_provider_records_calls() -> None:
     assert completion.text == "xxxxxxxx"
     assert completion.output_tokens == 2
     assert provider.calls == [(MESSAGES, {"type": "object"})]
+
+
+@pytest.mark.parametrize("setting", ["max_concurrency = 0", "timeout_s = 0"])
+def test_a_setting_that_could_never_work_is_refused(tmp_path: Path, setting: str) -> None:
+    path = tmp_path / "convosim.toml"
+    path.write_text(f"[providers.ollama]\n{setting}\n", encoding="utf-8")
+    with pytest.raises(ProviderError, match=setting.split()[0]):
+        load_provider_configs(path)

@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, TypedDict
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 _LOCAL_CONCURRENCY = 2
 _HOSTED_CONCURRENCY = 8
@@ -32,10 +32,10 @@ class ProviderConfig(BaseModel):
     base_url: str
     model: str
     api_key_env: str | None = None
-    max_concurrency: int | None = None
+    max_concurrency: int | None = Field(default=None, ge=1)
     input_usd_per_mtok: float = 0.0
     output_usd_per_mtok: float = 0.0
-    timeout_s: float = 120.0
+    timeout_s: float = Field(default=120.0, gt=0)
     structured_output: Literal["json_schema", "json_object"] = "json_schema"
     reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
 
