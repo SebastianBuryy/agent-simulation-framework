@@ -78,6 +78,13 @@ def test_an_edit_to_one_person_changes_nobody_else(scenario: Scenario) -> None:
         assert pick_moods(after, seed)["Ada"] == pick_moods(before, seed)["Ada"]
 
 
+def test_a_blank_line_among_the_moods_is_not_a_mood(scenario: Scenario) -> None:
+    # The editor saves one mood per line, so an empty last line arrives as an empty mood.
+    moods = {pick_moods(edit(scenario, 0, moods=["tired", " ", ""]), s)["Dana"] for s in range(20)}
+    assert moods == {"tired"}
+    assert pick_moods(edit(scenario, 0, moods=[""]), 1).get("Dana") is None
+
+
 def test_only_what_stands_out_is_described() -> None:
     assert describe_character({"warmth": 3, "patience": 3}) == ""
     text = describe_character({"directness": 5, "patience": 1, "warmth": 3})

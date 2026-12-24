@@ -85,3 +85,8 @@ async def test_approaches_that_nearly_match_are_noticed(
     assert fields(draft.model_copy(update={"strategies": strategies})) == [
         "strategies.1.instructions"
     ]
+
+
+async def test_blank_moods_do_not_make_a_person_vary(draft: Scenario) -> None:
+    tom = draft.counterparts[0].model_copy(update={"moods": [" "], "traits": {}})
+    assert fields(people(draft, tom)) == ["counterparts.0.traits"]

@@ -40,7 +40,8 @@ def _people(scenario: Scenario) -> Iterator[Hint]:
                 message=f"Say what {person.name} wants and what holds them back. Without a "
                 "reason to resist, they will agree to almost anything.",
             )
-        if not person.moods and not any(trait.varies for trait in person.traits.values()):
+        has_moods = any(mood.strip() for mood in person.moods)
+        if not has_moods and not any(trait.varies for trait in person.traits.values()):
             yield Hint(
                 field=f"counterparts.{index}.traits",
                 message=f"{person.name} is the same in every conversation. Let a trait vary, to "

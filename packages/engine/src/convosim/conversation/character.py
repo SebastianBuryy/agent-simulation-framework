@@ -39,7 +39,8 @@ def pick_moods(scenario: Scenario, seed: int) -> dict[str, str]:
     """The mood each participant is in. The same seed always gives the same moods."""
     picked: dict[str, str] = {}
     for position, person in enumerate(scenario.participants()):
-        if moods := person.moods:
+        # The editor saves one mood per line, so a blank line arrives here as well.
+        if moods := [mood for mood in person.moods if mood.strip()]:
             picked[person.name] = moods[_draw(len(moods), seed, f"mood {position}")]
     return picked
 
