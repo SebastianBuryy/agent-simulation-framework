@@ -1,4 +1,9 @@
-import type { SimulationDetail, SimulationSummary } from '../api/generated/types.gen'
+import type {
+  RunSummary,
+  SimulationDetail,
+  SimulationSummary,
+  TurningLine,
+} from '../api/generated/types.gen'
 import { modelName } from '../lib/format'
 
 export function headline(simulation: SimulationDetail): string {
@@ -42,4 +47,29 @@ export function tally(simulation: SimulationSummary): string {
   if (status === 'running') return `${finished} of ${simulation.runs_total} done`
   if (finished === 0) return 'None finished'
   return scored === 0 ? 'No results' : `${successes} of ${scored} met`
+}
+
+const MOST_TRIES = 100
+/** Fewer tries than this rarely tell two approaches apart. */
+const WORTHWHILE_TRIES = 25
+
+/** The tries per approach an ended simulation can go up to, or nothing when it is full. */
+export function addition(simulation: SimulationDetail) {
+  const { runs_per_strategy: tries, runs, runs_total: total } = simulation
+  const played = runs.filter(({ status }) => status !== 'failed' && status !== 'aborted').length
+  if (played < total) return { least: tries, suggested: tries }
+  if (tries >= MOST_TRIES) return undefined
+  const suggested = Math.min(MOST_TRIES, Math.max(WORTHWHILE_TRIES, tries * 2))
+  return { least: tries + 1, suggested }
+}
+
+type Decided = RunSummary & { turning_line: TurningLine }
+
+/** The conversations that missed the goal, one for each reason. */
+export function setbacks(runs: RunSummary[]): Decided[] {
+  const missed = runs.filter(
+    (run): run is Decided => run.success === false && run.turning_line !== null,
+  )
+  return [...new Map(missed.toReversed().map((run) => [run.turning_line.reason, run])).values()]
+    .toReversed()
 }

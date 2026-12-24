@@ -2,17 +2,19 @@ import { Link } from '@tanstack/react-router'
 import { Tabs } from 'radix-ui'
 import { useState } from 'react'
 import type { SimulationDetail } from '../../api/generated/types.gen'
-import { buttonClass, Segmented } from '../../components/Controls'
+import { Button, buttonClass, Segmented } from '../../components/Controls'
 import { Overview } from '../../components/Overview'
 import { Banner, Page } from '../../components/Page'
 import { isScored } from '../../lib/chart'
-import { caveat, headline } from '../results'
+import { addition, caveat, headline } from '../results'
 import { Characters } from './Characters'
 import { Conversations } from './Conversations'
 import { Distribution } from './Distribution'
 import { Endings } from './Endings'
 import { Moods } from './Moods'
 import { Objections } from './Objections'
+import { RunMore } from './RunMore'
+import { Setbacks } from './Setbacks'
 
 const EVERY = 'all'
 const TABS = [
@@ -26,30 +28,26 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
   const { report, scenario } = simulation
   const scoredNames = report.strategies.map((s) => s.strategy)
   const rest = scenario.strategies.map((s) => s.name).filter((name) => !scoredNames.includes(name))
+  const more = addition(simulation)
+  const [isAdding, setIsAdding] = useState(false)
   return (
     <Page scene={simulation.template_id}>
       <Banner
         title={headline(simulation)}
         aside={
-          simulation.scenario_id ? (
-            <Link
-              to="/scenarios/$scenarioId"
-              params={{ scenarioId: simulation.scenario_id }}
-              className={buttonClass()}
-            >
-              Edit and run again
-            </Link>
-          ) : (
-            !simulation.template_id.startsWith('own:') && (
-              <Link
-                to="/rehearse/$templateId"
-                params={{ templateId: simulation.template_id }}
-                className={buttonClass()}
+          <div className="flex flex-wrap gap-3">
+            {more && (
+              <Button
+                aria-expanded={isAdding}
+                onClick={() => {
+                  setIsAdding(!isAdding)
+                }}
               >
-                Run again
-              </Link>
-            )
-          )
+                Run more
+              </Button>
+            )}
+            <Again simulation={simulation} />
+          </div>
         }
       >
         <p className="mt-5 max-w-[60ch] text-lg leading-snug font-medium">
@@ -57,6 +55,11 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
         </p>
         <p className="mt-3 max-w-[70ch] text-sm">{caveat(simulation)}</p>
       </Banner>
+      {more && isAdding && (
+        <div className="mt-6">
+          <RunMore simulation={simulation} {...more} />
+        </div>
+      )}
       {simulation.runs.length > 0 && (
         <>
           <div className="mt-6">
@@ -66,6 +69,24 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
         </>
       )}
     </Page>
+  )
+}
+
+/** The way to a new simulation of the same scenario, if it still exists. */
+function Again({ simulation }: { simulation: SimulationDetail }) {
+  const { scenario_id: scenarioId, template_id: templateId } = simulation
+  if (scenarioId) {
+    return (
+      <Link to="/scenarios/$scenarioId" params={{ scenarioId }} className={buttonClass()}>
+        Edit and run again
+      </Link>
+    )
+  }
+  if (templateId.startsWith('own:')) return null
+  return (
+    <Link to="/rehearse/$templateId" params={{ templateId }} className={buttonClass()}>
+      Run again
+    </Link>
   )
 }
 
@@ -111,8 +132,9 @@ function Explore({ simulation }: { simulation: SimulationDetail }) {
           />
         </div>
       )}
-      <Tabs.Content value="endings" className="mt-6">
+      <Tabs.Content value="endings" className="mt-6 space-y-6">
         <Endings simulation={simulation} />
+        <Setbacks simulation={simulation} />
       </Tabs.Content>
       <Tabs.Content value="objections" className="mt-5">
         <Objections

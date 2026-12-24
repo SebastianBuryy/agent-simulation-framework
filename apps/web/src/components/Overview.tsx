@@ -8,6 +8,8 @@ import { Card } from './Surface'
 
 const FEWEST_COLUMNS = 4
 const MOST_COLUMNS = 12
+/** With more tries than this, the figures are smaller, so that the lanes stay within reach. */
+const MANY = 36
 
 /** What an overview needs to know about conversations that are still going. */
 export type Following = {
@@ -74,8 +76,9 @@ function Lane({
   const odds = simulation.report.strategies.find((s) => s.strategy === strategy)
   const rows = scenario.limits.max_turns
   const protagonist = scenario.protagonist.name
-  const columns = Math.min(Math.max(planned, FEWEST_COLUMNS), MOST_COLUMNS)
-  const height = following ? 'h-24' : 'h-32'
+  const isDense = planned > MANY
+  const columns = Math.min(Math.max(planned, FEWEST_COLUMNS), isDense ? 25 : MOST_COLUMNS)
+  const height = isDense ? 'h-16' : following ? 'h-24' : 'h-32'
   return (
     <section className="grid gap-x-8 gap-y-4 py-5 first:pt-0 last:pb-0 md:grid-cols-[12.5rem_1fr]">
       <div>
@@ -93,9 +96,10 @@ function Lane({
         )}
       </div>
       <ul
-        className="isolate grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(max(3rem,var(--share)),1fr))]"
+        className="isolate grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(max(var(--least),var(--share)),1fr))]"
         style={
           {
+            '--least': isDense ? '2rem' : '3rem',
             '--share': `calc((100% - ${columns - 1} * 0.5rem) / ${columns})`,
           } as CSSProperties
         }

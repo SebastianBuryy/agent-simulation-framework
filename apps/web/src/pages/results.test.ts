@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { SimulationDetail } from '../api/generated/types.gen'
-import { caveat, headline, tally } from './results'
+import type { RunSummary, SimulationDetail } from '../api/generated/types.gen'
+import { addition, caveat, headline, setbacks, tally } from './results'
 
 const simulation = (part: Partial<SimulationDetail>) =>
   ({
@@ -47,4 +47,45 @@ describe('results', () => {
     const stopped = simulation({ status: 'failed', runs_scored: 0, runs, error: 'Stopped early.' })
     expect(caveat(stopped)).not.toContain('The first one')
   })
+})
+
+describe('adding conversations', () => {
+  const played = (count: number, status = 'completed') =>
+    Array.from({ length: count }, () => ({ status })) as RunSummary[]
+
+  it('suggests a number that is worth the wait', () => {
+    const five = simulation({ runs_per_strategy: 5, runs_total: 10, runs: played(10) })
+    expect(addition(five)).toEqual({ least: 6, suggested: 25 })
+    const forty = simulation({ runs_per_strategy: 40, runs_total: 80, runs: played(80) })
+    expect(addition(forty)).toEqual({ least: 41, suggested: 80 })
+    const eighty = simulation({ runs_per_strategy: 80, runs_total: 160, runs: played(160) })
+    expect(addition(eighty)).toEqual({ least: 81, suggested: 100 })
+  })
+
+  it('offers to complete what was stopped or broke off', () => {
+    const stopped = simulation({ runs_per_strategy: 5, runs_total: 10, runs: played(3) })
+    expect(addition(stopped)).toEqual({ least: 5, suggested: 5 })
+    const runs = [...played(9), ...played(1, 'failed')]
+    const broken = simulation({ runs_per_strategy: 100, runs_total: 10, runs })
+    expect(addition(broken)).toEqual({ least: 100, suggested: 100 })
+  })
+
+  it('has nothing to offer at the limit', () => {
+    const full = simulation({ runs_per_strategy: 100, runs_total: 200, runs: played(200) })
+    expect(addition(full)).toBeUndefined()
+  })
+})
+
+it('lists each reason for a missed goal once', () => {
+  const run = (success: boolean | null, reason?: string) =>
+    ({ success, turning_line: reason ? { reason } : null }) as RunSummary
+  const runs = [
+    run(false, 'Budget came up'),
+    run(false, 'Budget came up'),
+    run(true, 'Dana gave way'),
+    run(false),
+    run(null, 'Unclear'),
+    run(false, 'Alex gave up'),
+  ]
+  expect(setbacks(runs).map((r) => r.turning_line.reason)).toEqual(['Budget came up', 'Alex gave up'])
 })

@@ -7,11 +7,10 @@ import type { ProviderInfo } from '../../api/generated/types.gen'
 import { Button, Select, Slider } from '../../components/Controls'
 import type { Values } from '../../components/Filled'
 import { Card } from '../../components/Surface'
-import { duration, money } from '../../lib/format'
 import { firstReady } from '../../lib/providers'
+import { DEFAULT_CAP_USD, RunFacts } from './RunFacts'
 
 const DEFAULT_RUNS = 5
-const DEFAULT_CAP_USD = 1
 
 export function RunPanel({
   source,
@@ -57,12 +56,6 @@ export function RunPanel({
   if (!provider) return null
 
   const problem = blocker ?? provider.problem ?? start.error?.message
-  const cost =
-    estimate?.cost_usd == null
-      ? 'Unknown'
-      : estimate.cost_usd > 0
-        ? `${money(estimate.cost_usd)}, stops at ${money(DEFAULT_CAP_USD)}`
-        : 'Free'
 
   return (
     <form
@@ -108,11 +101,9 @@ export function RunPanel({
           }}
         />
 
-        <dl className="my-6 space-y-2 rounded-xl bg-sunken p-4 text-sm">
-          <Fact term="Conversations" value={estimate ? String(estimate.runs) : ''} />
-          <Fact term="Time" value={estimate ? sentence(duration(estimate.seconds)) : ''} />
-          <Fact term="Cost" value={estimate ? cost : ''} />
-        </dl>
+        <div className="my-6">
+          <RunFacts term="Conversations" estimate={estimate} />
+        </div>
         {problem && (
           <p role="alert" className="mb-4 rounded-xl bg-bad-soft px-4 py-3 text-sm text-bad">
             {problem}
@@ -147,15 +138,6 @@ function Plan({ strategies, runs }: { strategies: number; runs: number }) {
   )
 }
 
-function Fact({ term, value }: { term: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-muted">{term}</dt>
-      <dd className="text-right font-medium">{value}</dd>
-    </div>
-  )
-}
-
 function modelName({ name, model }: ProviderInfo): string {
   return name === 'fake' ? 'Demo' : model
 }
@@ -163,8 +145,4 @@ function modelName({ name, model }: ProviderInfo): string {
 function whereItRuns({ name, kind }: ProviderInfo): string {
   if (name === 'fake') return 'Scripted replies, no model needed'
   return kind === 'local' ? 'On this computer' : `Hosted by ${name}`
-}
-
-function sentence(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }

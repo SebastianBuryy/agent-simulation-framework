@@ -90,6 +90,28 @@ test('the report can be filtered down to the conversations behind a number', asy
   await expect(listed(Number(count))).toBeVisible()
 })
 
+test('conversations can be added to a finished simulation', async ({ page }) => {
+  await page.goto('/rehearse/salary_negotiation')
+  await chooseDemo(page)
+  await page.getByRole('button', { name: 'Start simulation' }).click()
+  const finished = page.getByRole('link', { name: /, try \d+, goal/ })
+  const more = page.getByRole('button', { name: 'Run more' })
+  await more.click({ timeout: 20_000 })
+  await expect(finished).toHaveCount(20)
+
+  const panel = page.getByRole('form', { name: 'Run more' })
+  await expect(panel).toContainText('New conversations80')
+  await panel.getByRole('slider').press('Home')
+  await expect(panel).toContainText('New conversations4')
+  await expectSoundPage(page)
+  await panel.getByRole('button', { name: 'Add conversations' }).click()
+
+  await expect(page.getByRole('button', { name: 'Stop here' })).toBeVisible()
+  await expect(more).toBeVisible({ timeout: 20_000 })
+  await expect(finished).toHaveCount(24)
+  await expect(page.getByRole('heading', { name: 'Where it went wrong' })).toBeVisible()
+})
+
 test('stopping keeps the finished conversations', async ({ page }) => {
   await page.goto('/rehearse/layoff_notice')
   await chooseDemo(page)
