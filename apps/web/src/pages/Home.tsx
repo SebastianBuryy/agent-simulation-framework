@@ -41,9 +41,11 @@ export function Home() {
         <Describe />
       </div>
       <OwnScenarios scenarios={own} />
-      {simulations.length > 0 && (
-        <div id="past" className="scroll-mt-6 pt-8">
-          <Card title="Past simulations">
+      <div id="past" className="scroll-mt-6 pt-8">
+        <Card title="Past simulations">
+          {simulations.length === 0 ? (
+            <p className="text-sm text-muted">Nothing yet. What you run is kept here.</p>
+          ) : (
             <ul className="-mx-3 -mb-2">
               {simulations.map((simulation) => (
                 <li key={simulation.id}>
@@ -51,9 +53,9 @@ export function Home() {
                 </li>
               ))}
             </ul>
-          </Card>
-        </div>
-      )}
+          )}
+        </Card>
+      </div>
     </Page>
   )
 }
