@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test'
 
 // Set E2E_PORT to run the tests from two checkouts at once.
 const PORT = Number(process.env.E2E_PORT ?? 8123)
-const database = join(tmpdir(), `convosim-e2e-${Date.now()}.db`).replaceAll('\\', '/')
+const database = join(tmpdir(), `convosim-e2e-${PORT}-${Date.now()}.db`).replaceAll('\\', '/')
 
 /** Runs against the built app, as a user would. Build it first with `npm run build`. */
 export default defineConfig({
