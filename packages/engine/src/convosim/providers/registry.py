@@ -33,8 +33,10 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         kind="hosted",
         base_url="https://api.groq.com/openai/v1",
         api_key_env="GROQ_API_KEY",
-        model="llama-3.1-8b-instant",
+        model="openai/gpt-oss-20b",
         structured_output="json_object",
+        # This model always reasons. "low" is the least it accepts.
+        reasoning_effort="low",
     ),
     "openrouter": ProviderConfig(
         name="openrouter",

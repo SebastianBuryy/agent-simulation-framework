@@ -115,7 +115,7 @@ $env:OPENROUTER_API_KEY = "..."
 uv run convosim run --template salary_negotiation --provider openrouter --runs 25
 ```
 
-For Groq, set `GROQ_API_KEY` and use `--provider groq --model openai/gpt-oss-20b`. Its free plan allows too few requests for 25 runs.
+For Groq, set `GROQ_API_KEY` and use `--provider groq`. Its free plan allows too few requests for 25 runs.
 
 Keys are read from the environment and are never written to disk by convosim.
 
