@@ -6,7 +6,7 @@ import re
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -17,10 +17,11 @@ from convosim.analysis.themes import max_calls as max_grouping_calls
 from convosim.conversation.character import pick_moods, pick_traits
 from convosim.conversation.loop import run_conversation
 from convosim.conversation.prompts import SYSTEM_SPEAKER
-from convosim.models import Run, Scenario, Strategy, TraitLevels, Turn, Usage
-from convosim.providers.base import ChatMessage, Completion, Provider, ProviderError
+from convosim.models import Run, Scenario, Strategy, TraitLevels, Turn
+from convosim.providers.base import Provider, ProviderError
 from convosim.rules import evaluate_rule
 from convosim.scenario_io import is_resolved
+from convosim.stopping import Budget, BudgetExceeded, FailureWatch, GaveUp, MeteredProvider
 
 RUN_CAPS: dict[str, int] = {"local": 25, "hosted": 100}
 DEFAULT_RUNS_PER_STRATEGY = 10
@@ -28,42 +29,6 @@ DEFAULT_RUNS_PER_STRATEGY = 10
 _JUDGE_CALLS_PER_RUN = 3
 _logger = logging.getLogger(__name__)
 _NON_SLUG = re.compile(r"[^a-z0-9]+")
-
-
-class BudgetExceeded(RuntimeError):
-    """Raised when a simulation has used up its call or cost allowance."""
-
-
-class Budget:
-    """Shared call and cost allowance for one simulation.
-
-    Methods are synchronous, so each check-and-increment is atomic under asyncio.
-    """
-
-    def __init__(self, *, max_calls: int, max_cost_usd: float | None = None) -> None:
-        self._max_calls = max_calls
-        self._max_cost_usd = max_cost_usd
-        self._calls = 0
-        self._cost_usd = 0.0
-
-    @property
-    def calls(self) -> int:
-        return self._calls
-
-    @property
-    def cost_usd(self) -> float:
-        return self._cost_usd
-
-    def charge_call(self) -> None:
-        """Reserves one provider call, or raises `BudgetExceeded` if none is left."""
-        if self._calls >= self._max_calls:
-            raise BudgetExceeded(f"call budget of {self._max_calls} exhausted")
-        if self._max_cost_usd is not None and self._cost_usd >= self._max_cost_usd:
-            raise BudgetExceeded(f"cost budget of ${self._max_cost_usd:.2f} exhausted")
-        self._calls += 1
-
-    def add_cost(self, usd: float) -> None:
-        self._cost_usd += usd
 
 
 def default_budget(
@@ -108,6 +73,8 @@ EventHandler = Callable[[SimulationEvent], Awaitable[None]]
 class SimulationResult:
     runs: list[Run]
     report: Report
+    stopped_because: str | None = None
+    """Why runs were left out, when the model stopped working. None in the normal case."""
 
 
 @dataclass(frozen=True)
@@ -131,8 +98,10 @@ async def run_simulation(
     """Simulates `runs_per_strategy` conversations for each strategy, concurrently.
 
     A run that fails, runs out of budget or cannot be judged is recorded with the
-    matching status and never stops the others. Events are awaited in order within
-    a run, and an exception raised by `on_event` is logged and otherwise ignored.
+    matching status and does not stop the others. When the model stops working, the
+    remaining runs are aborted and `stopped_because` says why.
+    Events are awaited in order within a run, and an exception raised by `on_event` is
+    logged and otherwise ignored.
     Raises `ValueError` when the scenario has not been resolved with
     `resolve_parameters` or `runs_per_strategy` is outside the provider's cap.
     """
@@ -156,7 +125,7 @@ async def run_simulation(
     runs = [tasks[plan.id].result() for plan in plans]
     report = build_report(scenario, runs, await simulation.group(runs))
     await simulation.emit(SimulationFinished(report=report))
-    return SimulationResult(runs=runs, report=report)
+    return SimulationResult(runs, report, simulation.watch.reason)
 
 
 def _validate_run_count(provider: Provider, runs_per_strategy: int) -> None:
@@ -182,41 +151,6 @@ def _plan_runs(scenario: Scenario, runs_per_strategy: int, base_seed: int) -> li
     return plans
 
 
-class _MeteredProvider:
-    """Charges the budget for every completion and totals the usage of one run."""
-
-    def __init__(self, provider: Provider, budget: Budget) -> None:
-        self.config = provider.config
-        self.usage = Usage()
-        self._provider = provider
-        self._budget = budget
-
-    async def complete(
-        self,
-        messages: Sequence[ChatMessage],
-        *,
-        model: str | None = None,
-        temperature: float = 0.8,
-        json_schema: dict[str, Any] | None = None,
-    ) -> Completion:
-        self._budget.charge_call()
-        completion = await self._provider.complete(
-            messages, model=model, temperature=temperature, json_schema=json_schema
-        )
-        cost = self.config.cost(completion.input_tokens, completion.output_tokens)
-        self._budget.add_cost(cost)
-        self.usage += Usage(
-            calls=1,
-            input_tokens=completion.input_tokens,
-            output_tokens=completion.output_tokens,
-            cost_usd=cost,
-        )
-        return completion
-
-    async def aclose(self) -> None:
-        await self._provider.aclose()
-
-
 class _Simulation:
     def __init__(
         self,
@@ -230,6 +164,8 @@ class _Simulation:
         self._provider = provider
         self._judge_model = judge_model
         self._budget = budget
+        self.watch = FailureWatch()
+        self._playing: set[asyncio.Timeout] = set()
         self._on_event = on_event
         # Starting every conversation at once would only make them all finish at the end.
         self._slots = asyncio.Semaphore(provider.config.concurrency)
@@ -245,12 +181,16 @@ class _Simulation:
 
     async def group(self, runs: Sequence[Run]) -> list[ObjectionTheme]:
         """Groups objections. The report is still useful without them, so failures are logged."""
-        provider = _MeteredProvider(self._provider, self._budget)
+        if self.watch.reason is not None:
+            return []
+        provider = MeteredProvider(self._provider, self._budget, self.watch.heard)
         try:
             return await group_objections(runs, provider, model=self._judge_model)
         except (BudgetExceeded, ProviderError) as exc:
             _logger.warning("could not group objections: %s", exc)
-            return []
+        except Exception:
+            _logger.exception("grouping objections failed unexpectedly")
+        return []
 
     async def execute(self, plan: _RunPlan) -> Run:
         """Waits for a free slot, then plays one run to a terminal status, emitting its events."""
@@ -268,10 +208,10 @@ class _Simulation:
             traits=pick_traits(self._scenario, plan.seed),
         )
         await self.emit(RunStarted(run_id=plan.id, strategy=plan.strategy.name, traits=run.traits))
-        provider = _MeteredProvider(self._provider, self._budget)
+        provider = MeteredProvider(self._provider, self._budget, self.watch.heard)
         try:
-            await self._play(plan, run, provider)
-        except BudgetExceeded as exc:
+            await self._play_unless_stopped(plan, run, provider)
+        except (BudgetExceeded, GaveUp) as exc:
             _finish(run, "aborted", str(exc))
         except JudgeFailed as exc:
             _finish(run, "extraction_failed", str(exc))
@@ -282,8 +222,32 @@ class _Simulation:
             _finish(run, "failed", str(exc) or type(exc).__name__)
         run.usage = provider.usage
         run.duration_s = time.perf_counter() - started
+        self.watch.record(run)
+        if self.watch.reason is not None:
+            self._end_running_conversations()
         await self.emit(RunFinished(run=run))
         return run
+
+    async def _play_unless_stopped(self, plan: _RunPlan, run: Run, provider: Provider) -> None:
+        self.watch.check()
+        # There is no deadline until the simulation gives up.
+        deadline = asyncio.timeout(None)
+        try:
+            async with deadline:
+                self._playing.add(deadline)
+                await self._play(plan, run, provider)
+        except TimeoutError:
+            self.watch.check()
+            raise
+        finally:
+            self._playing.discard(deadline)
+
+    def _end_running_conversations(self) -> None:
+        """They wait for the same model, which could take each of them several minutes."""
+        now = asyncio.get_running_loop().time()
+        for deadline in self._playing:
+            deadline.reschedule(now)
+        self._playing.clear()
 
     async def _play(self, plan: _RunPlan, run: Run, provider: Provider) -> None:
         async def on_turn(turn: Turn) -> None:
