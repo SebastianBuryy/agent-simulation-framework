@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { Turn } from '../api/generated/types.gen'
 import type { Levels } from '../lib/traits'
+import { Emphasis } from './Emphasis'
 import { Portrait } from './Portrait'
 
 /** One message, floating in from the side of whoever said it. */
@@ -51,7 +52,7 @@ export function Bubble({
             isMarked ? 'ring-2 ring-accent ring-offset-2' : ''
           }`}
         >
-          {text ?? turn.text}
+          {text ?? <Emphasis text={turn.text} />}
         </p>
         {children}
       </div>

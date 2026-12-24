@@ -7,6 +7,7 @@ import { turnKey } from '../api/live'
 import type { Run, SimulationDetail, Turn } from '../api/generated/types.gen'
 import { Bubble } from '../components/Chat'
 import { Button, buttonClass, Slider } from '../components/Controls'
+import { Emphasis } from '../components/Emphasis'
 import { Bar } from '../components/Figure'
 import { Page } from '../components/Page'
 import { Card, ResultBadge } from '../components/Surface'
@@ -201,14 +202,14 @@ function Note({ title, text }: { title: string; text: string }) {
 /** Marks the words that accepted the deal, when they can be found as written. */
 function Quoted({ text, quote }: { text: string; quote: string }) {
   const start = text.toLowerCase().indexOf(quote.toLowerCase())
-  if (start < 0) return text
+  if (start < 0) return <Emphasis text={text} />
   return (
     <>
-      {text.slice(0, start)}
+      <Emphasis text={text.slice(0, start)} />
       <mark className="rounded bg-[#ffe9b0] px-0.5 text-ink">
-        {text.slice(start, start + quote.length)}
+        <Emphasis text={text.slice(start, start + quote.length)} />
       </mark>
-      {text.slice(start + quote.length)}
+      <Emphasis text={text.slice(start + quote.length)} />
     </>
   )
 }
