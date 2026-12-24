@@ -139,6 +139,18 @@ async def test_the_goal_decides_success(form: dict[str, Any]) -> None:
     assert (await draft(form)).outcomes[0].without_agreement is None
 
 
+async def test_the_forms_own_name_for_you_never_reaches_the_scenario(form: dict[str, Any]) -> None:
+    # The local model does this. See the flatmate and medicine drafts in judge_goal_cases.json.
+    form["main_person"]["role"] = "main_person"
+    form["situation"] = "The main_person pays the bills. Tom owes main_person 340 euro."
+    form["others"][0]["would_change_their_mind"] = "Main_person's offer to split it"
+    scenario = await draft(form)
+    assert scenario.situation == "Alex pays the bills. Tom owes Alex 340 euro."
+    assert "mind: Alex's offer to split it." in scenario.counterparts[0].private_brief
+    assert "main_person" not in scenario.model_dump_json().casefold()
+    assert scenario.protagonist.role not in ("", "Alex")
+
+
 async def test_someone_is_always_there_from_the_start(form: dict[str, Any]) -> None:
     form["others"] = [person("Tom", joins_later=True), person("Mia", joins_later=True)]
     assert [p.joins_at_turn for p in (await draft(form)).counterparts] == [0, 4]

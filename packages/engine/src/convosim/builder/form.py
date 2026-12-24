@@ -7,7 +7,7 @@ answer, such as the success rule, is added here.
 import re
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
 from convosim.models import (
     TRAITS,
@@ -28,6 +28,9 @@ _JOINS_LATER_AT = 4
 _MAX_TURNS = 16
 # Small models number the approaches even when told not to.
 _NUMBERING = re.compile(r"^(approach|option|strategy)?\s*\d+\s*[:.)-]\s*", re.IGNORECASE)
+# Small models write the form's own key into the text, as in "The main_person has been studying".
+_OWN_KEY = re.compile(r"\b(?:the )?main_person\b", re.IGNORECASE)
+_NO_ROLE = "the one who asked to talk"
 
 type _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -144,6 +147,8 @@ def field_guide() -> str:
 
 def to_scenario(form: DraftForm) -> Scenario:
     """Builds the scenario. Raises `ValueError` when the form contradicts itself."""
+    form = DraftForm.model_validate(_with_name(form.model_dump(), form.main_person.name))
+    me = form.main_person
     # Someone has to be there from the start, whatever the form says.
     everyone_is_late = all(other.joins_later for other in form.others)
     return Scenario(
@@ -151,9 +156,9 @@ def to_scenario(form: DraftForm) -> Scenario:
         title=form.title,
         situation=form.situation,
         protagonist=Persona(
-            name=form.main_person.name,
-            role=form.main_person.role,
-            public_profile=form.main_person.background,
+            name=me.name,
+            role=me.role if me.role != me.name else _NO_ROLE,
+            public_profile=me.background,
             private_brief=_own_brief(form),
         ),
         counterparts=[
@@ -168,6 +173,17 @@ def to_scenario(form: DraftForm) -> Scenario:
         limits=Limits(max_turns=_MAX_TURNS),
         success_rule=SuccessRule(all_of=[Condition(outcome=GOAL, op="==", value=True)]),
     )
+
+
+def _with_name(value: JsonValue, name: str) -> JsonValue:
+    """Puts the name in place of `main_person`, which means nothing outside the form."""
+    if isinstance(value, str):
+        return _OWN_KEY.sub(lambda _: name, value)
+    if isinstance(value, list):
+        return [_with_name(item, name) for item in value]
+    if isinstance(value, dict):
+        return {key: _with_name(item, name) for key, item in value.items()}
+    return value
 
 
 def _own_brief(form: DraftForm) -> str:
