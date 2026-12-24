@@ -5,6 +5,9 @@ from typing import Any
 
 import httpx
 import pytest
+from convosim import stopping
+from convosim.providers.base import ProviderError
+from convosim.providers.fake import FakeProvider
 from convosim_api import runner
 from convosim_api.runner import Runner
 from convosim_api.store import Store
@@ -63,3 +66,35 @@ async def test_a_failure_to_save_the_end_does_not_block_the_next_simulation(
     assert (await asyncio.wait_for(following, 5)).status_code == 200
     await start(http)
     assert app.state.runner.is_busy
+
+
+async def test_a_model_that_goes_away_is_the_reason_a_simulation_failed(
+    app: FastAPI, http: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def fail(*_: Any, **__: Any) -> None:
+        raise ProviderError("The model is gone.")
+
+    monkeypatch.setattr(FakeProvider, "complete", fail)
+    monkeypatch.setattr(stopping, "_SILENCE_S", 0.0)
+    simulation_id = await start(http)
+    simulations: Runner = app.state.runner
+    async for _ in simulations.events(simulation_id):
+        pass
+
+    ended = (await http.get(f"/api/simulations/{simulation_id}")).json()
+    assert ended["status"] == "failed"
+    assert "The model is gone." in ended["error"]
+    assert ended["runs_finished"] == ended["runs_total"]
+    assert ended["runs_scored"] == 0
+
+
+async def test_conversations_with_a_result_are_counted(
+    app: FastAPI, http: httpx.AsyncClient
+) -> None:
+    simulation_id = await start(http)
+    simulations: Runner = app.state.runner
+    async for _ in simulations.events(simulation_id):
+        pass
+
+    ended = (await http.get(f"/api/simulations/{simulation_id}")).json()
+    assert ended["runs_scored"] == sum(run["success"] is not None for run in ended["runs"]) > 0

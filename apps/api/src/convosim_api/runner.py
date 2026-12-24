@@ -151,7 +151,10 @@ class Runner:
         error: str | None = None
         themes: list[ObjectionTheme] = []
         try:
-            themes = (await conversations).report.objection_themes
+            result = await conversations
+            themes = result.report.objection_themes
+            if result.stopped_because:
+                status, error = "failed", result.stopped_because
         except asyncio.CancelledError:
             status = "interrupted" if self._closing else "cancelled"
         except Exception as exc:

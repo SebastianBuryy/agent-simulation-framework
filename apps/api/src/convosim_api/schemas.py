@@ -146,6 +146,7 @@ class SimulationSummary(BaseModel):
     runs_per_strategy: int
     runs_total: int
     runs_finished: int
+    runs_scored: int = Field(description="Those with a result. The others failed.")
     successes: int
     created_at: datetime
     finished_at: datetime | None

@@ -1919,6 +1919,11 @@
             "type": "integer",
             "title": "Runs Finished"
           },
+          "runs_scored": {
+            "type": "integer",
+            "title": "Runs Scored",
+            "description": "Those with a result. The others failed."
+          },
           "successes": {
             "type": "integer",
             "title": "Successes"
@@ -1988,6 +1993,7 @@
           "runs_per_strategy",
           "runs_total",
           "runs_finished",
+          "runs_scored",
           "successes",
           "created_at",
           "finished_at",
@@ -2055,6 +2061,11 @@
             "type": "integer",
             "title": "Runs Finished"
           },
+          "runs_scored": {
+            "type": "integer",
+            "title": "Runs Scored",
+            "description": "Those with a result. The others failed."
+          },
           "successes": {
             "type": "integer",
             "title": "Successes"
@@ -2089,6 +2100,7 @@
           "runs_per_strategy",
           "runs_total",
           "runs_finished",
+          "runs_scored",
           "successes",
           "created_at",
           "finished_at"

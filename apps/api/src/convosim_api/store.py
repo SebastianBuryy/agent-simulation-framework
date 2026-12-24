@@ -125,9 +125,9 @@ class Store:
             columns = (RunRow.simulation_id, RunRow.data["success"].as_boolean())
             ids = [row.id for row in rows]
             results = await session.execute(select(*columns).where(RunRow.simulation_id.in_(ids)))
-            successes: dict[str, list[bool]] = {row.id: [] for row in rows}
+            successes: dict[str, list[bool | None]] = {row.id: [] for row in rows}
             for simulation_id, success in results:
-                successes[simulation_id].append(success is True)
+                successes[simulation_id].append(success)
         return [SimulationSummary(**_summary(row, successes[row.id])) for row in rows]
 
     async def get(self, simulation_id: str) -> SimulationDetail | None:
@@ -141,7 +141,7 @@ class Store:
         scenario = Scenario.model_validate(row.scenario)
         themes = [ObjectionTheme.model_validate(theme) for theme in row.objection_themes or ()]
         return SimulationDetail(
-            **_summary(row, [run.success is True for run in runs]),
+            **_summary(row, [run.success for run in runs]),
             scenario=scenario,
             max_cost_usd=row.max_cost_usd,
             error=row.error,
@@ -220,7 +220,7 @@ def _scenario_summary(row: ScenarioRow) -> ScenarioSummary:
     )
 
 
-def _summary(row: SimulationRow, successes: Sequence[bool]) -> dict[str, Any]:
+def _summary(row: SimulationRow, successes: Sequence[bool | None]) -> dict[str, Any]:
     return {
         "id": row.id,
         "template_id": row.template_id,
@@ -232,7 +232,8 @@ def _summary(row: SimulationRow, successes: Sequence[bool]) -> dict[str, Any]:
         "runs_per_strategy": row.runs_per_strategy,
         "runs_total": row.runs_per_strategy * len(row.scenario["strategies"]),
         "runs_finished": len(successes),
-        "successes": sum(successes),
+        "runs_scored": sum(success is not None for success in successes),
+        "successes": sum(success is True for success in successes),
         "created_at": row.created_at.replace(tzinfo=UTC),
         "finished_at": row.finished_at and row.finished_at.replace(tzinfo=UTC),
     }

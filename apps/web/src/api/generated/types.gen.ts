@@ -730,6 +730,12 @@ export type SimulationDetail = {
      */
     runs_finished: number;
     /**
+     * Runs Scored
+     *
+     * Those with a result. The others failed.
+     */
+    runs_scored: number;
+    /**
      * Successes
      */
     successes: number;
@@ -801,6 +807,12 @@ export type SimulationSummary = {
      * Runs Finished
      */
     runs_finished: number;
+    /**
+     * Runs Scored
+     *
+     * Those with a result. The others failed.
+     */
+    runs_scored: number;
     /**
      * Successes
      */
