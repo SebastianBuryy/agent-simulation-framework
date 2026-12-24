@@ -9,6 +9,7 @@ import samples from '../data/samples.json'
 import { when } from '../lib/format'
 import { byOrder, lineFor } from '../lib/lines'
 import { Describe, OwnScenarios } from './Describe'
+import { tally } from './results'
 
 /** Real conversations, drawn on the scenario cards. */
 const SAMPLES = samples as Record<string, TurnMark[][]>
@@ -87,13 +88,7 @@ function Scenario({ template }: { template: TemplateSummary }) {
 }
 
 function Past({ simulation }: { simulation: SimulationSummary }) {
-  const { status, successes, runs_finished: finished, runs_total: total } = simulation
-  const summary =
-    status === 'running'
-      ? `${finished} of ${total} done`
-      : finished === 0
-        ? 'None finished'
-        : `${successes} of ${finished} met`
+  const { successes, runs_scored: scored, runs_total: total } = simulation
   return (
     <Link
       to="/simulations/$simulationId"
@@ -108,12 +103,12 @@ function Past({ simulation }: { simulation: SimulationSummary }) {
         {Array.from({ length: total }, (_, index) => (
           <span
             key={index}
-            className={`max-w-6 grow rounded-[3px] ${index < successes ? 'bg-ink' : index < finished ? 'bg-unmet' : 'bg-line'}`}
+            className={`max-w-6 grow rounded-[3px] ${index < successes ? 'bg-ink' : index < scored ? 'bg-unmet' : 'bg-line'}`}
           />
         ))}
       </span>
       <span className="text-right text-sm">
-        {summary}
+        {tally(simulation)}
       </span>
     </Link>
   )

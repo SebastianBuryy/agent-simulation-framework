@@ -6,7 +6,7 @@ import { buttonClass, Segmented } from '../../components/Controls'
 import { Overview } from '../../components/Overview'
 import { Banner, Page } from '../../components/Page'
 import { isScored } from '../../lib/chart'
-import { modelName } from '../../lib/format'
+import { caveat, headline } from '../results'
 import { Characters } from './Characters'
 import { Conversations } from './Conversations'
 import { Distribution } from './Distribution'
@@ -148,24 +148,4 @@ function Explore({ simulation }: { simulation: SimulationDetail }) {
       </Tabs.Content>
     </Tabs.Root>
   )
-}
-
-function headline({ status, successes, runs_finished: finished }: SimulationDetail): string {
-  if (status === 'failed' && finished === 0) return 'This broke off'
-  if (finished === 0) return 'Stopped before any conversation ended'
-  if (successes === 0) return `It didn’t work in any of ${finished}`
-  if (successes === finished) return 'It worked every time'
-  return successes === 1 ? `It worked once in ${finished}` : `It worked ${successes} times in ${finished}`
-}
-
-function caveat(simulation: SimulationDetail): string {
-  const { status, model, runs_finished: finished, runs_total: total, error } = simulation
-  const early = {
-    running: '',
-    finished: '',
-    cancelled: `You stopped this after ${finished} of ${total} conversations. `,
-    interrupted: `The app closed after ${finished} of ${total} conversations. `,
-    failed: `It failed after ${finished} of ${total} conversations: ${error ?? 'unknown error'}. `,
-  }[status]
-  return `${early}In simulation, on ${modelName(model)}. These people are made up, so treat this as practice, not a forecast.`
 }
