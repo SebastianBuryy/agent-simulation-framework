@@ -6,6 +6,10 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel
 
+# How often a check may find a difference that is not there. This is below the usual 5 percent
+# because people add runs and look again. Even with six looks, false claims stay near 7 percent.
+_FALSE_CLAIMS = 0.015
+
 
 class NumericSummary(BaseModel):
     n: int
@@ -32,13 +36,13 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, flo
 def differs_clearly(a: tuple[int, int], b: tuple[int, int], *, comparisons: int = 1) -> bool:
     """Whether two success rates, each given as (successes, n), are clearly different.
 
-    True when the 95% interval of the difference (Newcombe's, built from Wilson intervals)
+    True when the interval of the difference (Newcombe's, built from Wilson intervals)
     leaves out zero. `comparisons` is how many pairs could have been picked. More pairs give
     chance more openings, so each one has to be clearer (Bonferroni).
     """
     if a[1] == 0 or b[1] == 0:
         return False
-    z = statistics.NormalDist().inv_cdf(1 - 0.05 / (2 * comparisons))
+    z = statistics.NormalDist().inv_cdf(1 - _FALSE_CLAIMS / (2 * comparisons))
     (high, high_n), (low, low_n) = sorted((a, b), key=lambda rate: rate[0] / rate[1], reverse=True)
     gap = high / high_n - low / low_n
     below = high / high_n - wilson_interval(high, high_n, z)[0]

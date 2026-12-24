@@ -16,6 +16,7 @@ from convosim.analysis.stats import (
 )
 from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario, Usage
+from convosim.stopping import MAX_RUNS_PER_STRATEGY
 
 _MAX_LISTED = 5
 _PUNCTUATION = re.compile(r"[^\w\s]")
@@ -163,9 +164,10 @@ def _comparison_note(strategies: Sequence[StrategyReport]) -> str:
     if second not in beaten:
         notes.append(
             f"{best.strategy} and {second.strategy} are not clearly different at this "
-            f"sample size ({best.runs_scored} vs {second.runs_scored} scored runs). "
-            "Run more to separate them."
+            f"sample size ({best.runs_scored} vs {second.runs_scored} scored runs)."
         )
+        if best.runs_total < MAX_RUNS_PER_STRATEGY:
+            notes.append("Run more to separate them.")
     if beaten:
         names = _listed([other.strategy for other in beaten])
         notes.append(f"{best.strategy} clearly outperforms {names} in simulation.")

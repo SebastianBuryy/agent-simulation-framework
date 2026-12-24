@@ -7,6 +7,8 @@ from typing import Any
 from convosim.models import Run, Usage
 from convosim.providers.base import ChatMessage, Completion, Provider
 
+MAX_RUNS_PER_STRATEGY = 100
+
 # A server that is gone answers nobody. One that restarts is back within half a minute.
 _SILENT_FAILURES = 2
 _SILENCE_S = 30.0

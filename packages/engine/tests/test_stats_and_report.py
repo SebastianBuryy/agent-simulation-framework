@@ -1,3 +1,5 @@
+import random
+
 import pytest
 from convosim.analysis.report import Report, build_report
 from convosim.analysis.stats import differs_clearly, summarise_numeric, wilson_interval
@@ -50,9 +52,9 @@ def test_wilson_stays_within_unit_range() -> None:
 
 
 def test_a_difference_can_be_clear_although_the_intervals_overlap() -> None:
-    assert wilson_interval(10, 25)[1] > wilson_interval(18, 25)[0]
-    assert differs_clearly((18, 25), (10, 25))
-    assert differs_clearly((10, 25), (18, 25))
+    assert wilson_interval(20, 50)[1] > wilson_interval(33, 50)[0]
+    assert differs_clearly((33, 50), (20, 50))
+    assert differs_clearly((20, 50), (33, 50))
 
 
 def test_a_small_difference_is_not_clear() -> None:
@@ -61,8 +63,19 @@ def test_a_small_difference_is_not_clear() -> None:
 
 
 def test_more_comparisons_need_a_larger_difference() -> None:
-    assert not differs_clearly((18, 25), (10, 25), comparisons=3)
-    assert differs_clearly((21, 25), (10, 25), comparisons=3)
+    assert not differs_clearly((33, 50), (20, 50), comparisons=3)
+    assert differs_clearly((40, 50), (20, 50), comparisons=3)
+
+
+def test_looking_again_after_every_addition_rarely_finds_a_false_difference() -> None:
+    rng = random.Random(1)
+    simulations = 1000
+    false_claims = 0
+    for _ in range(simulations):
+        a, b = ([rng.random() < 0.5 for _ in range(100)] for _ in range(2))
+        looks = (5, 10, 25, 50, 75, 100)
+        false_claims += any(differs_clearly((sum(a[:n]), n), (sum(b[:n]), n)) for n in looks)
+    assert false_claims / simulations < 0.1
 
 
 def test_nothing_differs_clearly_from_no_runs() -> None:
@@ -223,6 +236,14 @@ def test_comparison_note_reports_a_clear_loser_behind_a_close_second(
         "(20 vs 20 scored runs). Run more to separate them. "
         "direct clearly outperforms vague in simulation."
     )
+
+
+def test_comparison_note_does_not_ask_for_more_than_the_limit(minimal_scenario: Scenario) -> None:
+    runs = [*batch("direct", 60, 100), *batch("soft", 58, 100)]
+
+    note = build_report(minimal_scenario, runs).comparison_note
+
+    assert note.endswith("(100 vs 100 scored runs).")
 
 
 def test_comparison_note_needs_two_scored_strategies(minimal_scenario: Scenario) -> None:
