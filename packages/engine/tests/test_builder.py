@@ -151,6 +151,13 @@ async def test_the_forms_own_name_for_you_never_reaches_the_scenario(form: dict[
     assert scenario.protagonist.role not in ("", "Alex")
 
 
+async def test_a_sentence_that_already_ends_gets_no_second_full_stop(form: dict[str, Any]) -> None:
+    form["others"][0] |= {"wants": "汤姆不想谈钱。", "limit": "Tom kann erst im März zahlen …"}
+    brief = (await draft(form)).counterparts[0].private_brief
+    assert "汤姆不想谈钱。\n" in brief
+    assert "im März zahlen …\n" in brief
+
+
 async def test_someone_is_always_there_from_the_start(form: dict[str, Any]) -> None:
     form["others"] = [person("Tom", joins_later=True), person("Mia", joins_later=True)]
     assert [p.joins_at_turn for p in (await draft(form)).counterparts] == [0, 4]

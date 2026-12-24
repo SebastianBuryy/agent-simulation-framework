@@ -31,6 +31,8 @@ _NUMBERING = re.compile(r"^(approach|option|strategy)?\s*\d+\s*[:.)-]\s*", re.IG
 # Small models write the form's own key into the text, as in "The main_person has been studying".
 _OWN_KEY = re.compile(r"\b(?:the )?main_person\b", re.IGNORECASE)
 _NO_ROLE = "the one who asked to talk"
+# Ends of a sentence, also in Chinese, Hindi and Arabic.
+_ENDS = (".", "!", "?", "\u2026", "\u3002", "\uff01", "\uff1f", "\u0964", "\u061f")
 
 type _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -255,7 +257,7 @@ def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
 
 
 def _sentence(text: str) -> str:
-    ends = text.rstrip("\"'\u201d\u2019").endswith((".", "!", "?"))
+    ends = text.rstrip("\"'\u201d\u2019").endswith(_ENDS)
     return text if ends else f"{text}."
 
 
