@@ -23,7 +23,8 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
     "ollama": ProviderConfig(
         name="ollama",
         kind="local",
-        base_url="http://localhost:11434/v1",
+        # Not localhost, for which Windows tries IPv6 first and loses a quarter of a second.
+        base_url="http://127.0.0.1:11434/v1",
         model="gemma4:e4b-it-qat",
         # Hidden reasoning is discarded, yet it takes most of the generation time.
         reasoning_effort="none",

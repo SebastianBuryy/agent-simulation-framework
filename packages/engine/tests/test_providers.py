@@ -397,3 +397,8 @@ def test_a_setting_that_could_never_work_is_refused(tmp_path: Path, setting: str
     path.write_text(f"[providers.ollama]\n{setting}\n", encoding="utf-8")
     with pytest.raises(ProviderError, match=setting.split()[0]):
         load_provider_configs(path)
+
+
+def test_ollama_is_reached_without_looking_up_localhost() -> None:
+    # Windows tries IPv6 first for localhost, which delays every new connection.
+    assert BUILTIN_PROVIDERS["ollama"].base_url == "http://127.0.0.1:11434/v1"
