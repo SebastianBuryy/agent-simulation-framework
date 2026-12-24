@@ -6,7 +6,8 @@ from typing import Any
 
 import pytest
 from convosim import cli
-from convosim.analysis.game_plan import Answer, Exchange, GamePlan, Moment
+from convosim.analysis.exchanges import Exchange, Moment
+from convosim.analysis.game_plan import Answer, GamePlan
 from convosim.analysis.report import Report, StrategyReport
 from convosim.analysis.stats import NumericSummary
 from convosim.cli_render import render_failures, render_plan, render_report, render_usage

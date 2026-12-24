@@ -23,10 +23,10 @@ Each part links to its message in the full conversation.
 ## Rules
 
 - **Nothing is invented.** Code cuts the conversations into exchanges of three messages: theirs, yours, theirs. The model answers with the number of one and copies your sentence that mattered most. Code checks that the sentence is really yours. Only the names of the objections are the model's own words.
-- **The reply must have helped.** The model also says how the other side took it. An exchange that changed nothing or made it worse is refused, and the model has to pick again.
+- **The reply must have helped.** The person who objected must be the one who reacts. Before the model chooses, each of up to eight exchanges is checked in a call of its own, which asks only whether that person gave ground. The others are not offered.
 - **It shows how often.** Each objection says how many conversations it came up in and how many of those still met the goal. Without a usable exchange it says that no good reply turned up.
 - **It does not overclaim.** A reply was followed by a softer answer. That does not prove that it caused it. The note on whether the approaches are clearly different stands right above the plan.
-- **It is bounded.** Five calls at most, each with two repairs, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
+- **It is bounded.** For each of four objections and the request: at most eight short checks and one choice with two repairs, so 55 calls, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
 
 ## Tried and left out
 
@@ -35,4 +35,11 @@ Each part links to its message in the full conversation.
 - **Letting the model point at single messages.** It matched replies to objections that were made nine messages earlier. Whole exchanges cannot come apart.
 - **Long lists to pick from.** The model mostly chose from the end. It now sees at most eight exchanges, those that share the most words with the objection.
 - **One plan per approach.** The page has to stay short enough to read before you walk in.
+- **Letting the model grade its own choice.** It called nearly everything softer, including "Seriously, can this *actually* be changed?".
 - **A summary written freely by the model.** A small model fills it with general advice that has nothing to do with the conversations.
+
+## Known gaps
+
+- **Conversations with nothing to win.** Nobody gives ground when told of a layoff, so the plan has openings and objections but no replies. It would need another question, such as whether the person became calmer.
+- **Late exchanges.** Some replies are taken from after the other side had already offered what was wanted, so they answer the objection only loosely. Two of the four in the investor test did.
+- **Few successes.** With 5 of 18 goals met in a drafted conversation about shared bills, the two replies found were weak.

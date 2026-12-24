@@ -1,11 +1,13 @@
 import json
 from collections.abc import Sequence
+from typing import Any
 
 import pytest
 from convosim.analysis.game_plan import Advice, build_plan, find_advice, max_calls
 from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Agreement, Run, RunAnalysis, Scenario, Turn
 from convosim.models.traits import TraitRange
+from convosim.providers.base import ChatMessage
 from convosim.providers.fake import FakeProvider
 
 TEXTS = ("I would like a raise.", "There is no budget.", "It can start in April.", "Then yes.")
@@ -16,7 +18,7 @@ def make_run(
     *,
     success: bool = True,
     texts: Sequence[str] = TEXTS,
-    accepted_at: int | None = 3,
+    accepted_at: int | None = None,
     raise_percent: float = 12,
 ) -> Run:
     speakers = ("Alex", "Dana")
@@ -42,14 +44,26 @@ def theme(*runs: Run) -> ObjectionTheme:
     return ObjectionTheme(label="No budget", run_ids=[r.id for r in runs], examples=["No budget"])
 
 
-def pick(exchange: int = 0, reaction: str = "softer", key: str = "start in April") -> str:
-    return json.dumps({"exchange": exchange, "reaction": reaction, "key": key})
+def pick(exchange: int = 0, key: str = "start in April") -> str:
+    return json.dumps({"exchange": exchange, "key": key})
 
 
-async def advise(scenario: Scenario, runs: list[Run], *replies: str) -> Advice:
-    queue = list(replies)
-    provider = FakeProvider(lambda *_: queue.pop(0) if len(queue) > 1 else queue[0])
-    return await find_advice(scenario, runs, [theme(*runs)], provider)
+def answering(*picks: str, change: str = "gives_ground") -> FakeProvider:
+    """Says `change` about every exchange and gives `picks` in turn, repeating the last."""
+    queue = list(picks)
+
+    def respond(_: Sequence[ChatMessage], __: str | None, schema: dict[str, Any] | None) -> str:
+        if schema and "change" in schema["properties"]:
+            return json.dumps({"change": change})
+        return queue.pop(0) if len(queue) > 1 else queue[0]
+
+    return FakeProvider(respond)
+
+
+async def advise(
+    scenario: Scenario, runs: list[Run], *picks: str, change: str = "gives_ground"
+) -> Advice:
+    return await find_advice(scenario, runs, [theme(*runs)], answering(*picks, change=change))
 
 
 async def test_a_reply_is_shown_between_the_objection_and_the_reaction(
@@ -70,11 +84,11 @@ async def test_a_wrong_pick_is_repaired(minimal_scenario: Scenario) -> None:
     assert answer.exchange
 
 
-@pytest.mark.parametrize("reaction", ["same", "harder"])
+@pytest.mark.parametrize("change", ["no_change", "pushes_back", "nonsense"])
 async def test_a_reply_that_did_not_help_is_not_recommended(
-    minimal_scenario: Scenario, reaction: str
+    minimal_scenario: Scenario, change: str
 ) -> None:
-    [answer] = (await advise(minimal_scenario, [make_run()], pick(0, reaction))).answers
+    [answer] = (await advise(minimal_scenario, [make_run()], pick(), change=change)).answers
 
     assert answer.exchange is None
 
@@ -85,6 +99,22 @@ async def test_the_key_sentence_must_be_your_own(minimal_scenario: Scenario) -> 
     [answer] = (await advise(minimal_scenario, [make_run()], *replies)).answers
 
     assert answer.exchange and answer.exchange.key == "It can start in April."
+
+
+async def test_the_reaction_comes_from_the_person_who_objected(minimal_scenario: Scenario) -> None:
+    run = make_run()
+    run.turns[3].speaker = "Priya"
+
+    [answer] = (await advise(minimal_scenario, [run], pick())).answers
+
+    assert answer.exchange is None
+
+
+async def test_an_answer_does_not_repeat_the_request(minimal_scenario: Scenario) -> None:
+    advice = await advise(minimal_scenario, [make_run(accepted_at=3)], pick())
+
+    assert advice.request
+    assert advice.answers[0].exchange is None
 
 
 async def test_an_objection_without_a_usable_pick_is_still_listed(
@@ -98,7 +128,7 @@ async def test_an_objection_without_a_usable_pick_is_still_listed(
 
 async def test_the_way_to_ask_comes_from_the_agreement(minimal_scenario: Scenario) -> None:
     texts = (*TEXTS, "Thank you.", "See you.", "Bye.", "Bye now.")
-    advice = await advise(minimal_scenario, [make_run(texts=texts)], pick())
+    advice = await advise(minimal_scenario, [make_run(texts=texts, accepted_at=3)], pick())
 
     assert advice.request and advice.request.reaction.text == "Then yes."
 
@@ -113,7 +143,7 @@ async def test_exchanges_about_the_objection_are_offered_first(minimal_scenario:
 
 async def test_one_exchange_does_not_answer_two_objections(minimal_scenario: Scenario) -> None:
     run = make_run()
-    provider = FakeProvider(lambda *_: pick())
+    provider = answering(pick())
 
     advice = await find_advice(minimal_scenario, [run], [theme(run), theme(run)], provider)
 
@@ -135,7 +165,7 @@ async def test_the_prompts_stay_short_enough_for_a_local_model(minimal_scenario:
     texts = ["word " * 80] * 20
     runs = [make_run(f"direct-{n:03d}", texts=texts, accepted_at=19) for n in range(10)]
     runs += [make_run(f"soft-{n:03d}", texts=texts, success=False) for n in range(10)]
-    provider = FakeProvider(lambda *_: "nonsense")
+    provider = answering("nonsense")
 
     await find_advice(minimal_scenario, runs, [theme(*runs)] * 6, provider)
 

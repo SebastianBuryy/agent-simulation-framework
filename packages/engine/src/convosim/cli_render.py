@@ -6,7 +6,8 @@ from collections.abc import Iterable
 from rich.markup import escape
 from rich.table import Table
 
-from convosim.analysis.game_plan import GamePlan, Moment
+from convosim.analysis.exchanges import Moment
+from convosim.analysis.game_plan import GamePlan
 from convosim.analysis.report import Report, StrategyReport
 from convosim.models import Run, Usage
 from convosim.providers.base import ProviderConfig
