@@ -65,7 +65,10 @@ def parse_param_value(p: Parameter, raw: str) -> ParamValue:
 
 
 def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenario:
-    """Returns a copy of the scenario with parameters fixed and placeholders substituted."""
+    """Returns a copy of the scenario with parameters fixed and placeholders substituted.
+
+    A scenario without parameters, such as a draft, has no placeholders. Braces in it are text.
+    """
     declared = {p.name: p for p in s.parameters}
     unknown = sorted((set(values) | set(s.parameter_values)) - declared.keys())
     if unknown:
@@ -83,7 +86,7 @@ def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenari
                 raise ScenarioError(f"unknown placeholder '{{{{{name}}}}}'")
             return _render(resolved[name])
 
-        return PLACEHOLDER.sub(replace, text)
+        return PLACEHOLDER.sub(replace, text) if declared else text
 
     def fill_persona(p: Persona) -> Persona:
         return p.model_copy(
@@ -113,9 +116,14 @@ def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenari
 
 def is_resolved(s: Scenario) -> bool:
     """Whether every parameter has a value and no placeholder is left in the scenario text."""
+    if not s.parameters:
+        return True
     if any(p.name not in s.parameter_values for p in s.parameters):
         return False
-    return not any(PLACEHOLDER.search(text) for text in _substituted_texts(s))
+    # Braces that someone typed into a value are text, not something left to fill in.
+    typed = " ".join(value for value in s.parameter_values.values() if isinstance(value, str))
+    left = (match for text in _substituted_texts(s) for match in PLACEHOLDER.finditer(text))
+    return all(match.group() in typed for match in left)
 
 
 def _substituted_texts(s: Scenario) -> Iterator[str]:
