@@ -13,8 +13,8 @@ export type LiveState = {
   active: Record<string, ActiveRun>
 }
 
-/** Identifies a turn. A note shares its index with the message that follows it. */
-export const turnKey = ({ index, speaker }: Turn) => `${index} ${speaker}`
+/** Identifies a turn. Notes share their index with each other and with the next message. */
+export const turnKey = ({ index, speaker, text }: Turn) => `${index} ${speaker} ${text}`
 
 /** Applies one event. Events that overlap with the snapshot are harmless. */
 export function applyEvent(
@@ -39,6 +39,7 @@ export function applyEvent(
         ...simulation,
         runs,
         runs_finished: runs.length,
+        runs_scored: runs.filter((run) => run.success !== null).length,
         successes: runs.filter((run) => run.success).length,
         report: event.report,
       },

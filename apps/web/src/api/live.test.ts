@@ -43,6 +43,21 @@ describe('applyEvent', () => {
     expect(s?.simulation.successes).toBe(1)
   })
 
+  it('counts only the runs that got a result as scored', () => {
+    let s = applyEvent(state(), { type: 'run_finished', run: run('a-000', false), report })
+    s = applyEvent(s, { type: 'run_finished', run: { ...run('a-001'), success: null }, report })
+    expect(s?.simulation.runs_finished).toBe(2)
+    expect(s?.simulation.runs_scored).toBe(1)
+  })
+
+  it('keeps both notes when two people join at once', () => {
+    let s = applyEvent(state(), { type: 'run_started', run_id: 'a-000', strategy: 'A', traits: {} })
+    for (const text of ['Priya joins the conversation.', 'Tom joins the conversation.']) {
+      s = applyEvent(s, { type: 'turn', run_id: 'a-000', turn: { index: 6, speaker: 'system', text } })
+    }
+    expect(s?.active['a-000']?.turns).toHaveLength(2)
+  })
+
   it('does not revive a run that already finished', () => {
     const s = applyEvent(state([run('a-000')]), { type: 'run_started', run_id: 'a-000', strategy: 'A', traits: {} })
     expect(s?.active).toEqual({})
