@@ -215,7 +215,8 @@ def _persona(other: Other, *, is_late: bool) -> Persona:
     # what they want to hear, they always found a difference and never agreed.
     brief = (
         f"What {other.name} wants: {_sentence(other.wants)}\n"
-        f"Why {other.name} says no at first: {_sentence(other.first_objection)}\n"
+        f"Why {other.name} says no at first: {_sentence(other.first_objection)} "
+        "Say so before agreeing to anything.\n"
         f"{other.name}'s limit: {_sentence(other.limit)}\n"
         f"What would change {other.name}'s mind: {_sentence(other.would_change_their_mind)} "
         f"{WAITS_FOR}{_sentence(other.main_person_tells_them)}{WHEN_TO_AGREE}"

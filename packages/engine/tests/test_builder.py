@@ -110,7 +110,8 @@ async def test_drafted_people_know_when_to_agree_and_when_to_refuse(form: dict[s
 
 async def test_an_objection_is_not_a_limit(form: dict[str, Any]) -> None:
     lines = (await draft(form)).counterparts[0].private_brief.splitlines()
-    assert "Why Tom says no at first: Tom thinks it can wait." in lines
+    objection = "Why Tom says no at first: Tom thinks it can wait."
+    assert f"{objection} Say so before agreeing to anything." in lines
     assert "Tom's limit: Tom has no money until payday." in lines
 
 

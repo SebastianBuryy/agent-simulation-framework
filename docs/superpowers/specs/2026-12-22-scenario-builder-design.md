@@ -117,7 +117,9 @@ New drafts of the same six met the goal in 22 of 28 conversations, and new draft
 
 Still open:
 - Some limits hide a condition that your side cannot meet, such as "will not pay more without a breakdown". The client met the goal in 1 of 6 for this reason.
-- In about one conversation in five nobody voices an objection. Telling people to say it before they agree has been started but not measured.
+- Asking for "the furthest this person will go", never a condition, made limits worse. Several were still conditions, and one ruled out the goal (a refund of at most 400 euro when the goal was 640). The wording stayed as it was.
+
+People are told to say their objection before they agree to anything. Over the same ten drafts, 66 of 66 people then gave their reason, as counted by the local model, against 62 of 66 before. The goal was met in 34 of 50 conversations against 33 of 50, so it did not make agreement harder.
 
 ## Decided with the owner (2026-12-23)
 
