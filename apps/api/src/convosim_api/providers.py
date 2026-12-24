@@ -19,7 +19,8 @@ from convosim.simulation import RUN_CAPS
 
 from convosim_api.schemas import Estimate, ProviderInfo
 
-_HEALTH_TIMEOUT_S = 2.0
+# Windows takes two seconds to report that nothing listens on a port.
+_HEALTH_TIMEOUT = httpx.Timeout(2.0, connect=1.0)
 
 # Averages over 204 calls of the salary template on Gemma 4 E4B (RTX 3070).
 _INPUT_TOKENS_PER_CALL = 895
@@ -77,7 +78,9 @@ async def _find_problem(config: ProviderConfig) -> str | None:
     if config.kind == "hosted":
         return None
     try:
-        async with httpx.AsyncClient(timeout=_HEALTH_TIMEOUT_S) as client:
+        # Loading certificates takes 0.4 seconds, and a plain http address has no use for them.
+        is_secure = config.base_url.lower().startswith("https:")
+        async with httpx.AsyncClient(timeout=_HEALTH_TIMEOUT, verify=is_secure) as client:
             response = await client.get(f"{config.base_url.rstrip('/')}/models")
             response.raise_for_status()
             listed: list[dict[str, Any]] = response.json()["data"] or []
