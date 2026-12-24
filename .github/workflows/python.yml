@@ -2,19 +2,31 @@ name: python
 
 on:
   push:
+    branches: ['**'] # not tags, their commits were checked on a branch
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
+    # A pull request from this repository was already checked when its branch was pushed.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: ubuntu-latest
+            python: '3.13' # the oldest supported version
+          - os: windows-latest
+            python: '3.15' # what uv installs when there is no Python
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pyright
