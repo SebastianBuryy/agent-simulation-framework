@@ -70,7 +70,7 @@ class _Conversation:
 
     async def run(self) -> ConversationResult:
         for turns_left in range(self._scenario.limits.max_turns, 0, -1):
-            persona = self._persona(self._pick_speaker(is_last=turns_left == 1))
+            persona = self._persona(await self._pick_speaker(is_last=turns_left == 1))
             wants_to_end = await self._take_turn(persona, turns_left)
             if self._is_over(persona.name, wants_to_end):
                 return self._result(ended_naturally=True)
@@ -97,8 +97,8 @@ class _Conversation:
     def _spoken(self) -> int:
         return sum(1 for turn in self._turns if turn.speaker != SYSTEM_SPEAKER)
 
-    def _pick_speaker(self, *, is_last: bool) -> str:
-        joiner = None if is_last else self._admit_joiner()
+    async def _pick_speaker(self, *, is_last: bool) -> str:
+        joiner = None if is_last else await self._admit_joiner()
         if joiner is not None:
             return joiner.name
         protagonist = self._scenario.protagonist.name
@@ -113,7 +113,7 @@ class _Conversation:
             last_text=self._last_text,
         )
 
-    def _admit_joiner(self) -> Persona | None:
+    async def _admit_joiner(self) -> Persona | None:
         spoken = self._spoken
         if spoken == 0:
             return None
@@ -126,7 +126,7 @@ class _Conversation:
             return None
         self._active.extend(joiners)
         for joiner in joiners:
-            self._turns.append(Turn(index=spoken, speaker=SYSTEM_SPEAKER, text=join_note(joiner)))
+            await self._add(Turn(index=spoken, speaker=SYSTEM_SPEAKER, text=join_note(joiner)))
         return joiners[0]
 
     def _persona(self, name: str) -> Persona:
@@ -161,9 +161,12 @@ class _Conversation:
             await self._record(persona.name, reply.text)
         return reply.ended
 
-    async def _record(self, speaker: str, text: str) -> None:
-        turn = Turn(index=self._spoken, speaker=speaker, text=text)
+    async def _add(self, turn: Turn) -> None:
         self._turns.append(turn)
-        self._last_text = text
         if self._on_turn:
             await self._on_turn(turn)
+
+    async def _record(self, speaker: str, text: str) -> None:
+        turn = Turn(index=self._spoken, speaker=speaker, text=text)
+        self._last_text = text
+        await self._add(turn)

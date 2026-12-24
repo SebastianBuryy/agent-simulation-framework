@@ -157,17 +157,18 @@ async def test_seed_picks_mood_deterministically(minimal_scenario: Scenario) -> 
     assert len(moods) >= 2
 
 
-async def test_on_turn_called_for_spoken_turns(minimal_scenario: Scenario) -> None:
+async def test_on_turn_called_for_every_turn(minimal_scenario: Scenario) -> None:
     seen: list[Turn] = []
 
     async def record(turn: Turn) -> None:
         seen.append(turn)
 
-    scenario = with_limit(minimal_scenario, 2)
+    scenario = with_limit(minimal_scenario, 8)
     result = await run_conversation(
         scenario, scenario.strategies[0], FakeProvider(scripted({})), seed=1, on_turn=record
     )
 
+    assert "system" in {turn.speaker for turn in seen}  # Priya joins
     assert seen == result.turns
 
 
