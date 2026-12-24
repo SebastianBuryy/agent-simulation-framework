@@ -161,4 +161,4 @@ success_rule:
       value:
         param: target_raise_percent
 limits:
-  max_turns: 16
+  max_turns: 24

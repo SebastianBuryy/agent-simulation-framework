@@ -122,4 +122,4 @@ success_rule:
       op: "=="
       value: true
 limits:
-  max_turns: 14
+  max_turns: 22
