@@ -115,6 +115,8 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
         return json.dumps(_DRAFT)
     if "themes" in properties:
         return json.dumps({"themes": []})
+    if "exchange" in properties:
+        return json.dumps({"exchange": 0, "reaction": "softer", "tip": "Say what you can offer."})
     outcome_specs = properties.get("outcomes", {}).get("properties", {})
     outcomes = {
         name: _fake_value(spec, seed + index)

@@ -8,6 +8,7 @@ from itertools import groupby
 
 from pydantic import BaseModel, ConfigDict
 
+from convosim.analysis.game_plan import Advice, GamePlan, build_plan
 from convosim.analysis.stats import (
     NumericSummary,
     differs_clearly,
@@ -45,11 +46,15 @@ class Report(BaseModel):
     comparison_note: str
     usage: Usage
     objection_themes: list[ObjectionTheme] = []
+    plan: GamePlan | None = None
     disclaimer: str = _DISCLAIMER
 
 
 def build_report(
-    scenario: Scenario, runs: Sequence[Run], themes: Sequence[ObjectionTheme] = ()
+    scenario: Scenario,
+    runs: Sequence[Run],
+    themes: Sequence[ObjectionTheme] = (),
+    advice: Advice | None = None,
 ) -> Report:
     """Summarises `runs` per strategy. Pure and deterministic."""
     by_strategy = sorted(runs, key=lambda run: run.strategy)
@@ -64,6 +69,7 @@ def build_report(
         comparison_note=_comparison_note(strategies),
         usage=sum((run.usage for run in runs), start=Usage()),
         objection_themes=list(themes),
+        plan=build_plan(scenario, runs, advice),
     )
 
 

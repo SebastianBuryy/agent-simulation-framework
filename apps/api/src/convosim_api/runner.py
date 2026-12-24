@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from functools import partial
 
 from convosim import simulation as engine
+from convosim.analysis.game_plan import Advice
 from convosim.analysis.report import build_report
 from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario
@@ -158,9 +159,10 @@ class Runner:
         status: SimulationStatus = "finished"
         error: str | None = None
         themes: list[ObjectionTheme] = []
+        advice: Advice | None = None
         try:
             result = await conversations
-            themes = result.report.objection_themes
+            themes, advice = result.report.objection_themes, result.advice
             if result.stopped_because:
                 status, error = "failed", result.stopped_because
         except asyncio.CancelledError:
@@ -172,7 +174,7 @@ class Runner:
             if attempt:
                 await asyncio.sleep(SAVE_PAUSE_S)
             try:
-                await self._store.finish(simulation_id, status, error, themes, live.unsaved)
+                await self._store.finish(simulation_id, status, error, themes, advice, live.unsaved)
                 live.problem = None
                 break
             except Exception as exc:

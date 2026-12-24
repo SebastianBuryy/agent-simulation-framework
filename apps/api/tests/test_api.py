@@ -103,6 +103,9 @@ async def test_simulation_runs_to_a_report(client: httpx.AsyncClient) -> None:
     assert all(run["moods"] for run in body["runs"])
     themes = body["report"]["objection_themes"]
     assert themes and {i for t in themes for i in t["run_ids"]} <= {r["id"] for r in body["runs"]}
+    plan = body["report"]["plan"]
+    assert [answer["concern"] for answer in plan["answers"]] == [t["label"] for t in themes[:4]]
+    assert plan["openings"][0]["run_id"] in {r["id"] for r in body["runs"] if r["success"]}
     listed = (await client.get("/api/simulations")).json()
     assert [s["id"] for s in listed] == [simulation_id]
 

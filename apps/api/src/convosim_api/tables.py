@@ -33,6 +33,7 @@ class SimulationRow(Base):
     created_at: Mapped[datetime] = mapped_column(index=True)
     finished_at: Mapped[datetime | None]
     objection_themes: Mapped[list[Any] | None]
+    advice: Mapped[dict[str, Any] | None]
 
 
 class ScenarioRow(Base):

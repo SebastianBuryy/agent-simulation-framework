@@ -6,6 +6,8 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
+from convosim.analysis.game_plan import Advice
+from convosim.analysis.game_plan import max_calls as max_advice_calls
 from convosim.models import Limits, Scenario, Strategy
 from convosim.providers.base import ChatMessage, ProviderConfig, ProviderError
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider, default_fake_responder
@@ -32,7 +34,7 @@ def resolved(minimal_scenario: Scenario) -> Scenario:
     return resolve_parameters(minimal_scenario, {})
 
 
-def judge_reply(**outcomes: Any) -> str:
+def judge_reply(objections: Sequence[str] = (), **outcomes: Any) -> str:
     return json.dumps(
         {
             "outcomes": {
@@ -43,7 +45,7 @@ def judge_reply(**outcomes: Any) -> str:
                 **outcomes,
             },
             "turning_point": None,
-            "objections": [],
+            "objections": list(objections),
         }
     )
 
@@ -282,7 +284,7 @@ def test_budget_limits() -> None:
 
 def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
     budget = default_budget(resolved, new_runs=4)
-    for _ in range(4 * (resolved.limits.max_turns + 3) + 3):
+    for _ in range(4 * (resolved.limits.max_turns + 3) + 3 + max_advice_calls()):
         budget.charge_call()
     with pytest.raises(BudgetExceeded):
         budget.charge_call()
@@ -430,3 +432,39 @@ async def test_conversations_start_in_turn_and_only_as_many_as_fit(resolved: Sce
 
     assert most == FAKE_CONFIG.concurrency
     assert started == ["direct", "soft"] * 3
+
+
+def reach_the_goal(
+    messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+) -> str:
+    if json_schema and "outcomes" in json_schema["properties"]:
+        return judge_reply(objections=["Too expensive"])
+    return default_fake_responder(messages, model, json_schema)
+
+
+async def test_a_finished_simulation_ends_in_a_plan(resolved: Scenario) -> None:
+    result = await run_simulation(resolved, FakeProvider(reach_the_goal), runs_per_strategy=2)
+
+    plan = result.report.plan
+    assert plan is not None
+    assert plan.openings
+    [answer] = plan.answers
+    assert answer.concern == "Too expensive"
+    assert answer.exchange is not None
+    assert result.advice == Advice(answers=[answer], request=plan.request)
+
+
+async def test_a_plan_step_that_breaks_costs_only_the_advice(resolved: Scenario) -> None:
+    def respond(
+        messages: Sequence[ChatMessage], model: str | None, json_schema: dict[str, Any] | None
+    ) -> str:
+        if json_schema and "exchange" in json_schema["properties"]:
+            raise AttributeError("'str' object has no attribute 'choices'")
+        return reach_the_goal(messages, model, json_schema)
+
+    result = await run_simulation(resolved, FakeProvider(respond), runs_per_strategy=2)
+
+    assert result.report.objection_themes
+    assert result.report.plan is not None
+    assert result.report.plan.openings
+    assert result.report.plan.answers == []

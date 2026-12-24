@@ -6,15 +6,17 @@ from typing import Any
 
 import pytest
 from convosim import cli
+from convosim.analysis.game_plan import Answer, Exchange, GamePlan, Moment, Request
 from convosim.analysis.report import Report, StrategyReport
 from convosim.analysis.stats import NumericSummary
-from convosim.cli_render import render_failures, render_report, render_usage
+from convosim.cli_render import render_failures, render_plan, render_report, render_usage
 from convosim.models import Run, RunStatus, Usage
 from convosim.providers.base import ChatMessage, Completion, ProviderConfig, ProviderError
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider, Responder
 from convosim.scenario_io import scenario_to_yaml
 from convosim.templates import load_template
 from rich.console import Console
+from rich.text import Text
 from typer.testing import CliRunner
 
 runner = CliRunner()
@@ -376,3 +378,37 @@ def test_run_reports_failures_and_exits_1_when_nothing_was_scored(
     assert result.exit_code == 1
     assert "Market data first: 2 failed. Most common error: model exploded" in result.output
     assert "simulated conversations" in result.output.lower()
+
+
+def test_render_plan_says_what_to_say_and_what_nothing_answered() -> None:
+    def moment(text: str) -> Moment:
+        return Moment(run_id="direct-000", turn_index=0, speaker="Alex", text=text)
+
+    exchange = Exchange(
+        before=moment("Why [b]now[/b]?"),
+        said=moment("The review is due."),
+        reaction=moment("Fine."),
+    )
+    plan = GamePlan(
+        strategy="Direct",
+        openings=[moment("Can we talk?")],
+        answers=[
+            Answer(concern="Bad timing", run_ids=["a", "b"], exchange=exchange, tip="Name a date."),
+            Answer(concern="Too expensive", run_ids=["c"]),
+        ],
+        request=Request(exchange=exchange, tip="Ask plainly."),
+        contrasts=[],
+        targets={},
+    )
+
+    lines = [Text.from_markup(line).plain for line in render_plan(plan)]
+
+    assert lines == [
+        "Open with Direct: \u201cCan we talk?\u201d",
+        "Bad timing (came up in 2). Name a date.",
+        "  They say: \u201cWhy [b]now[/b]?\u201d",
+        "  You say: \u201cThe review is due.\u201d",
+        "Too expensive (came up in 1). No good reply turned up.",
+        "Ask for it. Ask plainly.",
+        "  You say: \u201cThe review is due.\u201d",
+    ]

@@ -9,6 +9,7 @@ from typing import Any
 from alembic import command
 from alembic.config import Config
 from alembic.util import CommandError
+from convosim.analysis.game_plan import Advice
 from convosim.analysis.report import build_report
 from convosim.analysis.themes import ObjectionTheme
 from convosim.builder import find_hints
@@ -114,6 +115,7 @@ class Store:
         status: SimulationStatus,
         error: str | None = None,
         themes: Sequence[ObjectionTheme] = (),
+        advice: Advice | None = None,
         unsaved: Sequence[Run] = (),
     ) -> None:
         """Saves how a simulation ended, together with any runs that are not stored yet."""
@@ -127,6 +129,7 @@ class Store:
                     error=error,
                     finished_at=now_utc(),
                     objection_themes=[theme.model_dump() for theme in themes],
+                    advice=advice.model_dump() if advice else None,
                 )
             )
 
@@ -166,13 +169,14 @@ class Store:
         runs = [Run.model_validate(data) for data in found]
         scenario = Scenario.model_validate(row.scenario)
         themes = [ObjectionTheme.model_validate(theme) for theme in row.objection_themes or ()]
+        advice = Advice.model_validate(row.advice) if row.advice else None
         return SimulationDetail(
             **_summary(row, [run.success for run in runs]),
             scenario=scenario,
             max_cost_usd=row.max_cost_usd,
             error=row.error,
             runs=[summarise_run(run) for run in runs],
-            report=build_report(scenario, runs, themes),
+            report=build_report(scenario, runs, themes, advice),
         )
 
     async def get_run(self, simulation_id: str, run_id: str) -> Run | None:

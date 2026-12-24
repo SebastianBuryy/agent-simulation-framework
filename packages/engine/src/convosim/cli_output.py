@@ -8,7 +8,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.markup import escape
 
-from convosim.cli_render import render_failures, render_report, render_usage
+from convosim.cli_render import render_failures, render_plan, render_report, render_usage
 from convosim.providers.base import ProviderConfig
 from convosim.simulation import SimulationResult
 
@@ -40,6 +40,11 @@ def show_result(console: Console, result: SimulationResult, config: ProviderConf
     console.print(render_report(report))
     if report.comparison_note:
         console.print(f"\n{escape(report.comparison_note)}")
+    if report.plan and (lines := render_plan(report.plan)):
+        console.print("\n[bold]Your game plan[/bold]")
+        for line in lines:
+            console.print(line, highlight=False)
+        console.print()
     if result.stopped_because:
         console.print(f"\n{escape(result.stopped_because)}", style="red", highlight=False)
     for line in render_failures(result.runs):

@@ -55,6 +55,27 @@ export type Agreement = {
 };
 
 /**
+ * Answer
+ *
+ * A common objection. `exchange` is None when no reply to it met the goal.
+ */
+export type Answer = {
+    /**
+     * Concern
+     */
+    concern: string;
+    /**
+     * Run Ids
+     */
+    run_ids: Array<string>;
+    exchange: Exchange | null;
+    /**
+     * Tip
+     */
+    tip: string | null;
+};
+
+/**
  * Condition
  */
 export type Condition = {
@@ -70,6 +91,38 @@ export type Condition = {
      * Value
      */
     value: boolean | number | string | Array<string> | ParamRef;
+};
+
+/**
+ * Contrast
+ *
+ * A trait that made a clear difference: goals met at its lower and at its upper levels.
+ */
+export type Contrast = {
+    /**
+     * Person
+     */
+    person: string;
+    /**
+     * Trait
+     */
+    trait: 'warmth' | 'patience' | 'openness' | 'directness';
+    /**
+     * Low Met
+     */
+    low_met: number;
+    /**
+     * Low Runs
+     */
+    low_runs: number;
+    /**
+     * High Met
+     */
+    high_met: number;
+    /**
+     * High Runs
+     */
+    high_runs: number;
 };
 
 /**
@@ -105,6 +158,17 @@ export type Estimate = {
 };
 
 /**
+ * Exchange
+ *
+ * What they said, what you answered and what they said to that.
+ */
+export type Exchange = {
+    before: Moment;
+    said: Moment;
+    reaction: Moment;
+};
+
+/**
  * FinishedEvent
  */
 export type FinishedEvent = {
@@ -113,6 +177,37 @@ export type FinishedEvent = {
      */
     type?: 'finished';
     simulation: SimulationDetail;
+};
+
+/**
+ * GamePlan
+ *
+ * What to do in the real conversation. `strategy` is None if nothing met the goal.
+ */
+export type GamePlan = {
+    /**
+     * Answers
+     */
+    answers: Array<Answer>;
+    request: Request | null;
+    /**
+     * Strategy
+     */
+    strategy: string | null;
+    /**
+     * Openings
+     */
+    openings: Array<Moment>;
+    /**
+     * Contrasts
+     */
+    contrasts: Array<Contrast>;
+    /**
+     * Targets
+     */
+    targets: {
+        [key: string]: NumericSummary;
+    };
 };
 
 /**
@@ -149,6 +244,30 @@ export type Limits = {
      * Max Turns
      */
     max_turns: number;
+};
+
+/**
+ * Moment
+ *
+ * A message, and where to find it.
+ */
+export type Moment = {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Turn Index
+     */
+    turn_index: number;
+    /**
+     * Speaker
+     */
+    speaker: string;
+    /**
+     * Text
+     */
+    text: string;
 };
 
 /**
@@ -411,10 +530,24 @@ export type Report = {
      * Objection Themes
      */
     objection_themes: Array<ObjectionTheme>;
+    plan: GamePlan | null;
     /**
      * Disclaimer
      */
     disclaimer: string;
+};
+
+/**
+ * Request
+ *
+ * You asking for what you want, and getting it.
+ */
+export type Request = {
+    exchange: Exchange;
+    /**
+     * Tip
+     */
+    tip: string;
 };
 
 /**

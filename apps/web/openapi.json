@@ -771,6 +771,51 @@
         "title": "Agreement",
         "description": "Where the two sides agreed. The terms are only recorded when a figure was at stake."
       },
+      "Answer": {
+        "properties": {
+          "concern": {
+            "type": "string",
+            "title": "Concern"
+          },
+          "run_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Run Ids"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Exchange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tip"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concern",
+          "run_ids",
+          "exchange",
+          "tip"
+        ],
+        "title": "Answer",
+        "description": "A common objection. `exchange` is None when no reply to it met the goal."
+      },
       "Condition": {
         "properties": {
           "outcome": {
@@ -823,6 +868,51 @@
         ],
         "title": "Condition"
       },
+      "Contrast": {
+        "properties": {
+          "person": {
+            "type": "string",
+            "title": "Person"
+          },
+          "trait": {
+            "type": "string",
+            "enum": [
+              "warmth",
+              "patience",
+              "openness",
+              "directness"
+            ],
+            "title": "Trait"
+          },
+          "low_met": {
+            "type": "integer",
+            "title": "Low Met"
+          },
+          "low_runs": {
+            "type": "integer",
+            "title": "Low Runs"
+          },
+          "high_met": {
+            "type": "integer",
+            "title": "High Met"
+          },
+          "high_runs": {
+            "type": "integer",
+            "title": "High Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person",
+          "trait",
+          "low_met",
+          "low_runs",
+          "high_met",
+          "high_runs"
+        ],
+        "title": "Contrast",
+        "description": "A trait that made a clear difference: goals met at its lower and at its upper levels."
+      },
       "DescribeScenario": {
         "properties": {
           "description": {
@@ -873,6 +963,27 @@
         ],
         "title": "Estimate"
       },
+      "Exchange": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/Moment"
+          },
+          "said": {
+            "$ref": "#/components/schemas/Moment"
+          },
+          "reaction": {
+            "$ref": "#/components/schemas/Moment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "said",
+          "reaction"
+        ],
+        "title": "Exchange",
+        "description": "What they said, what you answered and what they said to that."
+      },
       "FinishedEvent": {
         "properties": {
           "type": {
@@ -890,6 +1001,71 @@
           "simulation"
         ],
         "title": "FinishedEvent"
+      },
+      "GamePlan": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "type": "array",
+            "title": "Answers",
+            "default": []
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Request"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategy"
+          },
+          "openings": {
+            "items": {
+              "$ref": "#/components/schemas/Moment"
+            },
+            "type": "array",
+            "title": "Openings"
+          },
+          "contrasts": {
+            "items": {
+              "$ref": "#/components/schemas/Contrast"
+            },
+            "type": "array",
+            "title": "Contrasts"
+          },
+          "targets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NumericSummary"
+            },
+            "type": "object",
+            "title": "Targets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answers",
+          "request",
+          "strategy",
+          "openings",
+          "contrasts",
+          "targets"
+        ],
+        "title": "GamePlan",
+        "description": "What to do in the real conversation. `strategy` is None if nothing met the goal."
       },
       "HTTPValidationError": {
         "properties": {
@@ -939,6 +1115,35 @@
           "max_turns"
         ],
         "title": "Limits"
+      },
+      "Moment": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "turn_index": {
+            "type": "integer",
+            "title": "Turn Index"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "turn_index",
+          "speaker",
+          "text"
+        ],
+        "title": "Moment",
+        "description": "A message, and where to find it."
       },
       "NumericSummary": {
         "properties": {
@@ -1409,6 +1614,16 @@
             "title": "Objection Themes",
             "default": []
           },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GamePlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer",
@@ -1422,9 +1637,28 @@
           "comparison_note",
           "usage",
           "objection_themes",
+          "plan",
           "disclaimer"
         ],
         "title": "Report"
+      },
+      "Request": {
+        "properties": {
+          "exchange": {
+            "$ref": "#/components/schemas/Exchange"
+          },
+          "tip": {
+            "type": "string",
+            "title": "Tip"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exchange",
+          "tip"
+        ],
+        "title": "Request",
+        "description": "You asking for what you want, and getting it."
       },
       "Run": {
         "properties": {

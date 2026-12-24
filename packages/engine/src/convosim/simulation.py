@@ -10,6 +10,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from convosim.analysis.game_plan import Advice, find_advice
+from convosim.analysis.game_plan import max_calls as max_advice_calls
 from convosim.analysis.judge import JudgeFailed, judge_run
 from convosim.analysis.report import Report, build_report
 from convosim.analysis.themes import ObjectionTheme, group_objections
@@ -44,13 +46,15 @@ def default_budget(
     earlier_runs: int = 0,
     max_cost_usd: float | None = None,
 ) -> Budget:
-    """A call allowance for every new run's longest conversation, its judge and the final grouping.
+    """A call allowance for every new run's longest conversation, its judge and the final analysis.
 
     Earlier runs are not played again, but their objections are grouped with the new ones.
     """
     calls_per_run = scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN
     return Budget(
-        max_calls=new_runs * calls_per_run + max_grouping_calls(new_runs + earlier_runs),
+        max_calls=new_runs * calls_per_run
+        + max_grouping_calls(new_runs + earlier_runs)
+        + max_advice_calls(),
         max_cost_usd=max_cost_usd,
     )
 
@@ -88,6 +92,8 @@ class SimulationResult:
     report: Report
     stopped_because: str | None = None
     """Why runs were left out, when the model stopped working. None in the normal case."""
+    advice: Advice | None = None
+    """The part of the report's plan that cannot be worked out again without a model."""
 
 
 def keep_played(runs: Sequence[Run]) -> list[Run]:
@@ -147,9 +153,11 @@ async def run_simulation(
         }
     done |= {run_id: task.result() for run_id, task in tasks.items()}
     runs = [done[plan.id] for plan in plans]
-    report = build_report(scenario, runs, await simulation.group(runs))
+    themes = await simulation.group(runs)
+    advice = await simulation.advise(runs, themes)
+    report = build_report(scenario, runs, themes, advice)
     await simulation.emit(SimulationFinished(report=report))
-    return SimulationResult(runs, report, simulation.watch.reason)
+    return SimulationResult(runs, report, simulation.watch.reason, advice)
 
 
 def _validate_run_count(runs_per_strategy: int) -> None:
@@ -200,17 +208,33 @@ class _Simulation:
             _logger.exception("on_event handler failed for %s event", event.type)
 
     async def group(self, runs: Sequence[Run]) -> list[ObjectionTheme]:
-        """Groups objections. The report is still useful without them, so failures are logged."""
+        found = await self._unless_it_fails(
+            "grouping objections",
+            lambda provider: group_objections(runs, provider, model=self._judge_model),
+        )
+        return found or []
+
+    async def advise(self, runs: Sequence[Run], themes: Sequence[ObjectionTheme]) -> Advice | None:
+        return await self._unless_it_fails(
+            "finding advice",
+            lambda provider: find_advice(
+                self._scenario, runs, themes, provider, model=self._judge_model
+            ),
+        )
+
+    async def _unless_it_fails[T](
+        self, step: str, work: Callable[[Provider], Awaitable[T]]
+    ) -> T | None:
+        """The report is still useful without the last steps, so their failures are only logged."""
         if self.watch.reason is not None:
-            return []
-        provider = MeteredProvider(self._provider, self._budget, self.watch.heard)
+            return None
         try:
-            return await group_objections(runs, provider, model=self._judge_model)
+            return await work(MeteredProvider(self._provider, self._budget, self.watch.heard))
         except (BudgetExceeded, ProviderError) as exc:
-            _logger.warning("could not group objections: %s", exc)
+            _logger.warning("%s failed: %s", step, exc)
         except Exception:
-            _logger.exception("grouping objections failed unexpectedly")
-        return []
+            _logger.exception("%s failed unexpectedly", step)
+        return None
 
     async def execute(self, plan: _RunPlan) -> Run:
         """Waits for a free slot, then plays one run to a terminal status, emitting its events."""

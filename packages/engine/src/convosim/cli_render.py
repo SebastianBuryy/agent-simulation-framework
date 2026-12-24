@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from rich.markup import escape
 from rich.table import Table
 
+from convosim.analysis.game_plan import GamePlan, Moment
 from convosim.analysis.report import Report, StrategyReport
 from convosim.models import Run, Usage
 from convosim.providers.base import ProviderConfig
@@ -36,6 +37,24 @@ def render_report(report: Report) -> Table:
     return table
 
 
+def render_plan(plan: GamePlan) -> list[str]:
+    """What to say in the real conversation, as markup-safe lines."""
+    lines: list[str] = []
+    if plan.strategy and plan.openings:
+        lines.append(f"[bold]Open with {escape(plan.strategy)}:[/bold] {_quote(plan.openings[0])}")
+    for answer in plan.answers:
+        advice = escape(answer.tip) if answer.tip else "No good reply turned up."
+        count = len(answer.run_ids)
+        lines.append(f"[bold]{escape(answer.concern)}[/bold] (came up in {count}). {advice}")
+        if answer.exchange:
+            lines.append(f"  They say: {_quote(answer.exchange.before)}")
+            lines.append(f"  You say: {_quote(answer.exchange.said)}")
+    if plan.request:
+        lines.append(f"[bold]Ask for it.[/bold] {escape(plan.request.tip)}")
+        lines.append(f"  You say: {_quote(plan.request.exchange.said)}")
+    return lines
+
+
 def render_failures(runs: Iterable[Run]) -> list[str]:
     """One markup-safe line per strategy that has runs without a score."""
     unscored: dict[str, list[Run]] = {}
@@ -61,6 +80,10 @@ def render_providers(configs: Iterable[ProviderConfig]) -> Table:
             config.name, config.kind, config.base_url, config.model, str(config.concurrency)
         )
     return table
+
+
+def _quote(moment: Moment) -> str:
+    return f"\u201c{escape(moment.text)}\u201d"
 
 
 def _failure_line(strategy: str, runs: list[Run]) -> str:
