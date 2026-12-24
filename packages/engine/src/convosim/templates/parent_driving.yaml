@@ -99,4 +99,4 @@ success_rule:
       op: "!="
       value: hurt
 limits:
-  max_turns: 12
+  max_turns: 20
