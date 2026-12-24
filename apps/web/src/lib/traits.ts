@@ -51,8 +51,10 @@ export function versions(ranges: Ranges, count: number): Levels[] {
         const range = ranges[name]
         if (!range) return []
         const size = range.high - range.low + 1
-        // A different step per trait keeps the traits from moving together.
-        return [[name, range.low + ((index * (row + 1) + row * 2) % size)]]
+        // A different step per trait keeps the traits from moving together. The extra step after
+        // each full round keeps the next round from repeating it.
+        const step = index * (row + 1) + row * 2 + Math.floor(index / size)
+        return [[name, range.low + (step % size)]]
       }),
     ),
   )

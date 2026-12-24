@@ -19,4 +19,10 @@ group('traits', () => {
     expect(people.every((person) => person.patience === 2)).toBe(true)
     expect(people.every((person) => person.openness === undefined)).toBe(true)
   })
+
+  it('shows no version twice while there are others left', () => {
+    const range = { low: 2, high: 4 }
+    const people = versions({ warmth: range, patience: range, openness: range, directness: range }, 6)
+    expect(new Set(people.map((person) => JSON.stringify(person))).size).toBe(6)
+  })
 })
