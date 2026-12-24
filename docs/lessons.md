@@ -30,6 +30,7 @@ Findings that the code alone does not explain. Add to this when a test with a re
 - The local model is agreeable. Templates need a stated limit and a stated way to change someone's mind, or the results bunch at 0 or 100 percent. The investor pitch was rewritten for this reason.
 - People need to be told what is enough and when to give ground. Drafted people asked for more each time they got an answer, until the messages ran out. The investor pitch says "once you have heard both, offer the meeting", and drafts now say the same kind of thing.
 - What someone wants to hear and what the user can say must be the same thing. The model wrote them as two answers that nearly matched: a guaranteed scholarship was wanted, a guaranteed internship was offered, and nobody gave way. Code now puts the user's words in both briefs. This made the largest difference (see the results in the scenario builder design).
+- Random draws need spreading when runs are few. With five runs per approach, the first one met the best mood four times and the next once, so part of the difference was luck. Moods and traits are now dealt out evenly within each approach.
 - Saved simulations keep the scores they were given. Judge fixes do not change them, so older simulations can disagree with newer ones.
 
 ## Web app
@@ -38,3 +39,9 @@ Findings that the code alone does not explain. Add to this when a test with a re
 - Three designs exist. Only the third is developed. The others are frozen builds of the tags `design-1-poster.1` and `design-2-dashboard`, started with `convosim-web --design 1` or `2`. They use the live API, so removing or renaming an API field breaks them.
 - Using `Scenario` as a request body makes FastAPI publish two TypeScript types for it, one for input and one for output, and they do not fit each other. The save route takes a plain object and validates it itself, which also lets it say what is wrong in one sentence.
 - Mona Sans draws tabular digits in a monospaced style, so `tabular-nums` is not used.
+
+## Reliability
+
+- **Stop the model server in the middle of a run after changing providers or the engine.** Before, 100 runs went on for about 11 minutes after it died. Now a run stops after about 34 seconds and keeps what finished.
+- **A conversation without a result is not a failure of the approach.** Only scored conversations are counted. Before, a dead server read as "It didn't work in any of 100".
+- **Hosted models disappear.** Groq withdrew our default model in August 2026. Check the provider's list when a hosted run cannot find its model.

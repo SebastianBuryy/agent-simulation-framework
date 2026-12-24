@@ -37,6 +37,8 @@ At most three calls are made, the second and third with the validation error. Af
 
 Hints are pure code. Each names the field it concerns, so that a screen can show it in place. They never block a run.
 
+A draft has every name, the goal and the persuading words in more than one place. Three hints notice when an edit changed one of them and a brief still has the old text.
+
 - Someone on the other side has a very short private brief.
 - Two approaches are nearly the same.
 - There is only one approach, so there is nothing to compare.
