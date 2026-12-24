@@ -168,6 +168,23 @@ async def test_a_figure_in_the_name_of_an_approach_is_kept(form: dict[str, Any],
     assert (await draft(form)).strategies[0].name == name
 
 
+@pytest.mark.parametrize(
+    ("endings", "options"),
+    [
+        (["Einigung später", "Abgelehnt"], ["einigung_später", "abgelehnt"]),
+        (["达成协议", "谈判破裂"], ["达成协议", "谈判破裂"]),
+        (["समझौता हुआ", "बात टली"], ["समझौता_हुआ", "बात_टली"]),
+        (["3 month deal", "6 month deal"], ["3_month_deal", "6_month_deal"]),
+        (["👍", "👎"], ["👍", "👎"]),
+    ],
+)
+async def test_endings_stay_readable_and_apart_in_any_language(
+    form: dict[str, Any], endings: list[str], options: list[str]
+) -> None:
+    form["endings"] = endings
+    assert (await draft(form)).outcomes[1].categories == options
+
+
 async def test_a_sentence_that_already_ends_gets_no_second_full_stop(form: dict[str, Any]) -> None:
     form["others"][0] |= {"wants": "汤姆不想谈钱。", "limit": "Tom kann erst im März zahlen …"}
     brief = (await draft(form)).counterparts[0].private_brief

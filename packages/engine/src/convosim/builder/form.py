@@ -5,6 +5,7 @@ answer, such as the success rule, is added here.
 """
 
 import re
+import unicodedata
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
@@ -152,7 +153,7 @@ def to_scenario(form: DraftForm) -> Scenario:
     # Someone has to be there from the start, whatever the form says.
     everyone_is_late = all(other.joins_later for other in form.others)
     return Scenario(
-        id=_identifier(form.title, "scenario"),
+        id=_identifier(form.title) or "scenario",
         title=form.title,
         situation=form.situation,
         protagonist=Persona(
@@ -227,7 +228,7 @@ def _persona(other: Other, *, is_late: bool) -> Persona:
 
 
 def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
-    endings = list(dict.fromkeys(_identifier(ending, "other") for ending in form.endings))
+    endings = list(dict.fromkeys(_identifier(ending) or ending for ending in form.endings))
     return [
         OutcomeSpec(
             name=GOAL,
@@ -265,7 +266,7 @@ def _without_number(name: str, position: int) -> str:
     return re.sub(rf"^{number}", "", name, flags=re.IGNORECASE) or name
 
 
-def _identifier(text: str, fallback: str) -> str:
-    """Makes a lowercase name with underscores, such as `agreed_to_a_trial`."""
-    name = re.sub(r"[^a-z0-9]+", "_", text.casefold()).strip("_")
-    return name if name[:1].isalpha() else fallback
+def _identifier(text: str) -> str:
+    """Joins the words of any language with underscores, such as `agreed_to_a_trial`."""
+    kept = (c if unicodedata.category(c)[0] in "LMN" else " " for c in text.lower())
+    return "_".join("".join(kept).split())
