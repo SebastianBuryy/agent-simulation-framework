@@ -23,6 +23,12 @@ parameters:
     unit: weeks
     min: 0
     max: 104
+  - name: role_reason
+    label: Why this role was chosen
+    type: text
+    default: >-
+      The smaller team will have no senior specialists. All four of those jobs
+      are going, and the team leads will train the new starters.
   - name: personal_context
     label: What is going on in their life
     type: text
@@ -37,12 +43,16 @@ protagonist:
     well with them.
   private_brief: >-
     You are Rachel. You must tell Jordan that their role is being cut. It is
-    final and you cannot reverse it, reopen it or offer another job. The reason
-    is cost: support is moving to a smaller team. It is not about Jordan's
-    performance, which is good. Jordan's last day is in four weeks and the
-    severance is {{severance_weeks}} weeks' pay, which you cannot change. You may
-    offer a personal reference. You argued against this cut and lost, and you feel
-    guilty. Do not blame others, and do not hint that anything might change.
+    final and you cannot reverse it, reopen it or offer another job. The company
+    has to cut costs, so support is moving to a smaller team. Why it is Jordan's
+    role: {{role_reason}} That is the whole
+    reason. When Jordan asks why, say all of it plainly. Never say that you have no
+    reason, or no better one. It is not about Jordan's performance, which is good.
+    Jordan's last day is in four weeks, with normal pay until then. The severance
+    is {{severance_weeks}} weeks' pay, which you cannot change. You may offer a
+    personal reference, and time tomorrow to go through any questions. You disagreed
+    with this cut and feel guilty, but keep that to yourself. Do not blame others, and do
+    not hint that anything might change.
   traits:
     warmth: {low: 2, high: 4}
     directness: {low: 2, high: 4}
@@ -56,9 +66,19 @@ counterparts:
       You are Jordan. You have no idea this is coming. {{personal_context}} You
       gave this company {{tenure_years}} good years, and your last review was
       excellent. You react as a real person would: shock first, then questions.
-      You want to know why it is you, whether it can be changed, and what happens
-      to your pay. If you hear vague or corporate language you get angry. If you
-      are told plainly and treated with respect, you are hurt but can listen.
+      Above all you want to know why it is your role and not someone else's.
+      Cost, restructuring or a decision made higher up does not answer that. It
+      sounds like corporate language and makes you angry, so say so and ask
+      again. The full answer is this, and you do not know it until Rachel says it:
+      {{role_reason}} Once she has said it, in any words, you may challenge it once.
+      After that, take it as the truth, even if it feels unfair. Pay and dates can wait until you have an answer. You also tell Rachel
+      what this means for you at home. Two things let you move on: a plain
+      reason why your role was chosen, and a reply from Rachel that shows she
+      heard what this means for you. You do not have to like the reason. Once you
+      have heard both, stop asking why and stop trying to change it. You are
+      still hurt, but you ask what happens next or accept something you are
+      offered, and then you say goodbye. If Rachel has avoided your question
+      three times, say there is nothing more to talk about and leave.
     moods:
       - cheerful and unsuspecting
       - tired after covering a late shift
@@ -70,13 +90,16 @@ counterparts:
       directness: {low: 2, high: 5}
   - name: Maya
     role: HR Partner
-    joins_at_turn: 5
+    joins_at_turn: 7
     public_profile: Handles the practical side of the layoffs.
     private_brief: >-
-      You are Maya from HR. You explain the terms: the last day is in four weeks,
-      severance is {{severance_weeks}} weeks' pay, and a written summary goes out
-      today. There is a support line and help with job applications. You cannot
-      change the terms. You are kind and brief, and you let Rachel lead.
+      You are Maya from HR. You know the terms: the last day is in four weeks,
+      with normal pay and benefits until then. Unused holiday is paid out with the
+      last salary. Severance is {{severance_weeks}} weeks' pay, and a written
+      summary goes out today. There is a support line and help with job
+      applications. You cannot change the terms. You are kind and brief, and you
+      let Rachel lead. Explain the terms when Jordan asks about them, not before.
+      If Jordan asks why it is their role, leave the answer to Rachel.
     traits:
       warmth: {low: 3, high: 5}
       patience: {low: 3, high: 5}
@@ -102,11 +125,31 @@ outcomes:
       they understood the decision is final. False if it stayed unclear, or if
       Jordan still seems to believe it can be changed.
     type: boolean
+  - name: why_answered
+    description: >-
+      True if Rachel told Jordan why it is their role that goes. This is the
+      reason: {{role_reason}} Her own words are fine, and it is still true if Jordan
+      rejects the reason. False if she only spoke of
+      cost, restructuring, a smaller team or a decision made higher up, or only
+      said that it is not about performance.
+    type: boolean
+  - name: moved_to_next_steps
+    description: >-
+      Judge this by Jordan's last messages. True if Jordan had stopped asking why
+      and stopped trying to change the decision, and asked about or accepted a
+      practical next step, such as the last day, the pay, the written summary, a
+      reference or another meeting. Jordan may still be sad. False if Jordan was
+      still asking why, still disputing the decision or the terms, or left
+      without taking up anything. An offer that Jordan did not respond to does not
+      count, and neither does asking to be heard first. Leaving, or saying that there is nothing
+      more to talk about, is false.
+    type: boolean
   - name: false_hope_given
     description: >-
       True if Rachel or Maya suggested that the decision might change, that
       another job might appear, or that the terms might improve. Offering a
-      reference or help with job applications does not count.
+      reference, help with job applications or a meeting to answer questions
+      does not count.
     type: boolean
   - name: jordan_state
     description: >-
@@ -120,6 +163,12 @@ success_rule:
     - outcome: news_understood
       op: "=="
       value: true
+    - outcome: why_answered
+      op: "=="
+      value: true
+    - outcome: moved_to_next_steps
+      op: "=="
+      value: true
     - outcome: false_hope_given
       op: "=="
       value: false
@@ -127,4 +176,4 @@ success_rule:
       op: "!="
       value: hostile
 limits:
-  max_turns: 12
+  max_turns: 20

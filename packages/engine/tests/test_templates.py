@@ -1,5 +1,7 @@
 import pytest
+from convosim.models import OutcomeValue
 from convosim.providers.fake import FakeProvider
+from convosim.rules import evaluate_rule
 from convosim.scenario_io import ScenarioError, resolve_parameters, scenario_to_yaml
 from convosim.simulation import run_simulation
 from convosim.templates import list_templates, load_template
@@ -95,3 +97,41 @@ def test_salary_raise_is_bounded_as_a_percentage() -> None:
     outcomes = {o.name: o for o in load_template("salary_negotiation").outcomes}
     raise_percent = outcomes["final_raise_percent"]
     assert (raise_percent.min, raise_percent.max) == (0, 100)
+
+
+def test_jordan_recognises_the_answer_that_rachel_can_give() -> None:
+    reason = "The night shift is closing."
+    resolved = resolve_parameters(load_template("layoff_notice"), {"role_reason": reason})
+    why_answered = next(o for o in resolved.outcomes if o.name == "why_answered")
+    assert reason in resolved.protagonist.private_brief
+    assert reason in why_answered.description
+    jordan, maya = resolved.counterparts
+    # Without it Jordan went on asking why after hearing the reason. Maya must not give it away.
+    assert f"until Rachel says it: {reason}" in jordan.private_brief
+    assert reason not in maya.private_brief
+
+
+@pytest.mark.parametrize(
+    ("changed", "met"),
+    [
+        ({}, True),
+        ({"jordan_state": "steady"}, True),
+        ({"why_answered": False}, False),
+        ({"moved_to_next_steps": False}, False),
+        ({"news_understood": False}, False),
+        ({"false_hope_given": True}, False),
+        ({"jordan_state": "hostile"}, False),
+    ],
+)
+def test_layoff_goal_needs_an_answer_and_a_next_step(
+    changed: dict[str, OutcomeValue], met: bool
+) -> None:
+    rule = resolve_parameters(load_template("layoff_notice"), {}).success_rule
+    values: dict[str, OutcomeValue] = {
+        "news_understood": True,
+        "why_answered": True,
+        "moved_to_next_steps": True,
+        "false_hope_given": False,
+        "jordan_state": "upset",
+    }
+    assert evaluate_rule(rule, values | changed, {}) is met
