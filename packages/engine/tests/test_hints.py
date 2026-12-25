@@ -41,18 +41,14 @@ async def test_the_same_brief_is_noticed_whoever_comes_first(draft: Scenario) ->
 
 async def test_short_briefs_about_different_things_are_not_the_same(draft: Scenario) -> None:
     tom = draft.counterparts[0]
-    shared = tom.private_brief[tom.private_brief.index(" Do not reveal this.") :]
+    shared = tom.private_brief[tom.private_brief.index("\nHow Tom decides: ") :]
     briefs = {
         "Tom": "What Tom wants: Tom wants to be left alone.\n"
         "Why Tom says no at first: Tom is broke.\n"
-        "Tom's limit: Tom has no money.\n"
-        "What would change Tom's mind: A payment plan. It is enough to hear this, or something "
-        "as good: Pay 50 a month.",
+        "Tom's limit: Tom has no money.",
         "Mia": "What Mia wants: Mia wants a clean kitchen.\n"
         "Why Mia says no at first: Mia is tired.\n"
-        "Mia's limit: Mia hates conflict.\n"
-        "What would change Mia's mind: A rota. It is enough to hear this, or something "
-        "as good: I clean on Mondays.",
+        "Mia's limit: Mia hates conflict.",
     }
     both = [
         tom.model_copy(update={"name": name, "private_brief": brief + shared})
@@ -102,18 +98,6 @@ async def test_a_new_name_that_the_brief_has_missed_is_pointed_out(draft: Scenar
     renamed = draft.model_copy(update={"protagonist": alex.model_copy(update={"name": "Sam"})})
     assert fields(renamed) == ["protagonist.private_brief"]
     assert fields(people(draft, tom.model_copy(update={"name": "Tom Baker"}))) == []
-
-
-async def test_new_words_that_the_other_side_does_not_wait_for_are_pointed_out(
-    draft: Scenario,
-) -> None:
-    alex = draft.protagonist
-    brief = alex.private_brief.replace("170 now and 170 next month", "100 now and the rest in May")
-    assert brief != alex.private_brief
-    edited = draft.model_copy(
-        update={"protagonist": alex.model_copy(update={"private_brief": brief})}
-    )
-    assert fields(edited) == ["counterparts.0.private_brief"]
 
 
 @pytest.mark.parametrize(

@@ -201,8 +201,10 @@ Each participant is a model call. Its context is:
 - the transcript so far;
 - for the protagonist only, the strategy instructions.
 
+Someone with `decides_first` settles where they stand before each message: the best thing they have heard, whether it answers the reason they gave, whether it eases their real worry, their answer, and only then the message. It is one call with a form, and only the message is said. Without it, models let the polite next line decide, and people gave in just to end an argument. Drafts set it for everyone who has to be convinced. The templates do not use it, because their odds were tuned without it.
+
 There is **no LLM speaker selection** (the old design used one, which roughly doubled cost). The next speaker is chosen by rule:
-1. If the last message directly addresses an active participant by name, they speak next.
+1. If the last message directly addresses an active participant by name, they speak next. If it names several, whoever is asked last does: "Mum, I see. Dad, will you agree?" is for Dad.
 2. Otherwise, alternate protagonist ↔ counterparts, rotating among counterparts in order.
 3. Participants with `joins_at_turn > current turn` are inactive; a system note announces their arrival when they join.
 

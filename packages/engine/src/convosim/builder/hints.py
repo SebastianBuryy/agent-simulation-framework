@@ -7,9 +7,11 @@ from itertools import combinations
 
 from pydantic import BaseModel
 
-from convosim.builder.assemble import AND_FOR, GOAL, HOLDS, KEEP_SECRET, LIMIT, WAITS_FOR
+from convosim.builder.assemble import GOAL, HOLDS, LIMIT
 from convosim.models import Persona, Scenario
 
+# Where the part that every draft shares begins.
+_DECIDES = re.compile(r"^How .+? (?:decides|takes it): ", re.MULTILINE)
 _SHORTEST_BRIEF = 60
 _SAME = 0.8
 _VAGUE_NAMES = frozenset({"result", "outcome", "success", "end", "status"})
@@ -30,7 +32,6 @@ def find_hints(scenario: Scenario) -> list[Hint]:
         *_approaches(scenario),
         *_outcomes(scenario),
         *_old_names(scenario),
-        *_old_words(scenario),
         *_old_goal(scenario),
     ]
 
@@ -79,8 +80,8 @@ def _outcomes(scenario: Scenario) -> Iterator[Hint]:
             )
 
 
-# A draft has every name, the goal and the words that persuade someone in more than one place. The
-# next three find a brief that an edit elsewhere has left behind.
+# A draft has every name and the goal in more than one place. The next two find a brief that an edit
+# elsewhere has left behind.
 
 
 def _old_names(scenario: Scenario) -> Iterator[Hint]:
@@ -97,19 +98,6 @@ def _old_names(scenario: Scenario) -> Iterator[Hint]:
                 field=f"{path}.private_brief",
                 message=f"This is still about {drafted[1]}. Write {name} here and wherever else "
                 f"{drafted[1]} is named.",
-            )
-
-
-def _old_words(scenario: Scenario) -> Iterator[Hint]:
-    me = scenario.protagonist
-    for index, person in enumerate(scenario.counterparts):
-        before, is_drafted, _ = person.private_brief.rpartition(KEEP_SECRET)
-        words = before.rpartition(WAITS_FOR)[2].split(AND_FOR)
-        if is_drafted and not all(_has(me.private_brief, part) for part in words):
-            yield Hint(
-                field=f"counterparts.{index}.private_brief",
-                message=f"What {person.name} is waiting to hear is not in {me.name}'s brief, so "
-                f"{person.name} will probably refuse. Use the same words in both.",
             )
 
 
@@ -134,9 +122,8 @@ def _has(text: str, part: str) -> bool:
 
 def _own_part(person: Persona) -> str:
     """The brief without the sentences that every draft shares."""
-    lines = person.private_brief.partition(KEEP_SECRET)[0].splitlines()
-    own = "\n".join(line for line in lines if LIMIT not in line)
-    return own.replace(WAITS_FOR, "").replace(AND_FOR, "")
+    lines = _DECIDES.split(person.private_brief)[0].splitlines()
+    return "\n".join(line for line in lines if LIMIT not in line)
 
 
 def _is_same(first: str, second: str) -> bool:

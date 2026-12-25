@@ -7,13 +7,10 @@ import pytest
 from convosim import cli
 from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
 from convosim.builder.assemble import (
-    AND_FOR,
-    KEEP_SECRET,
+    HOW_TO_DECIDE,
+    HOW_TO_TAKE_IT,
     LIMIT,
     NO_REPEATS,
-    WAITS_FOR,
-    WHEN_TO_ACCEPT,
-    WHEN_TO_AGREE,
 )
 from convosim.builder.draft import MAX_CALLS, MAX_DESCRIPTION
 from convosim.models import OutcomeSpec, Scenario, Usage
@@ -81,7 +78,6 @@ def form() -> dict[str, Any]:
 
 LINES = {
     "fact": "Tom could pay 170 euro now and 170 in February",
-    "offer": "Alex says, 'You can stay here.'",
 }
 
 
@@ -91,7 +87,7 @@ def replies(*forms: str, lines: str = json.dumps(LINES)) -> FakeProvider:
 
     def respond(_: object, __: object, schema: dict[str, Any] | None) -> str:
         asked = (schema or {}).get("properties", {})
-        if "offer" in asked:
+        if "fact" in asked:
             return lines
         return queue.pop(0)
 
@@ -129,8 +125,7 @@ async def test_your_side_is_given_the_facts_and_what_to_say(form: dict[str, Any]
         "What Alex can bring up:",
         "- Tom has not paid since autumn.",
         "- The rent is 340 euro.",
-        "- When Tom objects, this counts most: Tom could pay 170 euro now and 170 in February.",
-        '- When it is clear what really worries Tom, Alex can offer: "You can stay here."',
+        "- Tom could pay 170 euro now and 170 in February.",
         NO_REPEATS,
         "Alex's goal: Tom agreed to pay and to do it by January. "
         "Ask for it in plain words before the end.",
@@ -159,7 +154,7 @@ async def test_a_limit_never_rules_out_the_goal(form: dict[str, Any]) -> None:
 async def test_your_lines_are_written_from_your_own_words(form: dict[str, Any]) -> None:
     provider = replies(json.dumps(form))
     await draft_scenario("Tom owes me money. I kept the receipts.", provider)
-    asked = [m[-1]["content"] for m, s in provider.calls if "offer" in (s or {})["properties"]]
+    asked = [m[-1]["content"] for m, s in provider.calls if "fact" in (s or {})["properties"]]
     assert len(asked) == 2
     assert all("I kept the receipts." in question for question in asked)
 
@@ -181,18 +176,26 @@ async def test_your_side_asks_only_when_the_goal_is_a_yes(form: dict[str, Any]) 
     assert "Ask for it" not in (await draft(form)).protagonist.private_brief
 
 
-async def test_drafted_people_agree_once_both_reasons_are_answered(form: dict[str, Any]) -> None:
-    brief = (await draft(form)).counterparts[0].private_brief
-    assert f"{WAITS_FOR}Tom could pay 170 euro now and 170 in February." in brief
-    assert f"{AND_FOR}You can stay here." in brief
-    assert brief.endswith(KEEP_SECRET + WHEN_TO_AGREE)
+async def test_your_side_is_not_told_what_would_change_their_mind(form: dict[str, Any]) -> None:
+    scenario = await draft(form)
+    assert "move out" in scenario.counterparts[0].private_brief
+    assert "move out" not in scenario.protagonist.private_brief
+    assert not any("170 euro" in person.private_brief for person in scenario.counterparts)
+
+
+async def test_drafted_people_make_up_their_own_mind(form: dict[str, Any]) -> None:
+    form["others"][1]["on_main_persons_side"] = True
+    tom, mia = (await draft(form)).counterparts
+    assert tom.private_brief.endswith(HOW_TO_DECIDE.format(name="Tom"))
+    assert (tom.decides_first, mia.decides_first) == (True, False)
 
 
 async def test_news_is_taken_in_and_not_agreed_to(form: dict[str, Any]) -> None:
     form["goal"]["needs_agreement"] = False
-    brief = (await draft(form)).counterparts[0].private_brief
-    assert brief.endswith(KEEP_SECRET + WHEN_TO_ACCEPT)
-    assert LIMIT not in brief
+    tom = (await draft(form)).counterparts[0]
+    assert tom.private_brief.endswith(HOW_TO_TAKE_IT.format(name="Tom"))
+    assert LIMIT not in tom.private_brief
+    assert tom.decides_first
 
 
 async def test_people_object_before_they_agree(form: dict[str, Any]) -> None:

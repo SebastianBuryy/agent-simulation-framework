@@ -32,32 +32,27 @@ _OWN_KEY = re.compile(r"\b(?:the )?main[_ ]person\b", re.IGNORECASE)
 # One more than the others there can be, so that one is always free.
 _SPARE_NAMES = ("Alex", "Sam", "Robin", "Kim")
 _NO_ROLE = "the one who asked to talk"
-# "Alex says, 'I can pay half.'" The quote has to run to the end.
-_REPORTED = re.compile(
-    r"[^\"'\u201c\u2018\u00ab]{1,40}[,:]\s*[\"'\u201c\u2018\u00ab](?P<words>.+)[\"'\u201d\u2019\u00bb]\.?",
-    re.DOTALL,
-)
 # Ends of a sentence, also in Chinese, Hindi and Arabic.
 _ENDS = (".", "!", "?", "\u2026", "\u3002", "\uff01", "\uff1f", "\u0964", "\u061f")
 
-# What code writes around the model's words in every draft. The hints look for the first three.
-WAITS_FOR = "It is enough to hear this, or something as good: "
-AND_FOR = " And for what is really behind it: "
-KEEP_SECRET = " Do not reveal this."
-WHEN_TO_AGREE = (
-    " Never quote it or ask for it word for word. Other words that mean the same count. If only "
-    "one of the two has been dealt with, say what still bothers you. Once both have, that is "
-    "enough: do not ask for more plans, proof or guarantees, and agree as far as the limit allows. "
-    "You may still be unhappy about it. If you asked twice and they are still missing or dodged, "
-    "refuse."
+# What code writes in every draft. Nobody is told which words would win them over. When both sides
+# had them, every approach worked on everyone.
+HOW_TO_DECIDE = (
+    "How {name} decides: {name} starts out against it, and can be won over. What moves {name} is "
+    "something that eases the real worry, or a reason that matters to {name}. When that comes, "
+    "{name} says so and gives ground: agrees to all of it, or to a part if that is what it is "
+    "worth. Being asked again, pressed or told off moves nothing, and wanting the talk to be over "
+    "is no reason to say yes. After saying no twice with nothing new in between, {name} ends the "
+    "conversation. {name} does not keep asking for more plans, proof or guarantees."
 )
-WHEN_TO_ACCEPT = (
-    " Never quote it or ask for it word for word. Other words that mean the same count. If only "
-    "one of the two has been dealt with, say what still bothers you. Once both have, that is "
-    "enough: you take the news in, even if it hurts, and talk about what comes next. If you asked "
-    "twice and they are still missing or dodged, you stay upset and end the conversation."
+HOW_TO_TAKE_IT = (
+    "How {name} takes it: {name} is upset at first, and can come to accept it. An honest reason, "
+    "or something that eases the real worry, lets {name} take the news in, even if it hurts, and "
+    "talk about what comes next. Pressure, excuses and repetition do not. After two such answers "
+    "with nothing new in between, {name} ends the conversation. {name} does not keep asking for "
+    "more plans, proof or guarantees."
 )
-LIMIT = "Can agree to this once convinced, but to nothing beyond it: "
+LIMIT = "The most that can be agreed to is this: "
 NO_REPEATS = (
     "Bring these up one at a time, where they fit. If one does not convince someone, do not say "
     "it again. Ask what is holding them back, or bring up something else."
@@ -99,7 +94,7 @@ def to_scenario(form: DraftForm, lines: Mapping[str, Lines]) -> Scenario:
             _persona(
                 other,
                 form,
-                lines.get(other.name),
+                has_to_be_convinced=other.name in lines,
                 is_late=other.joins_later and not (everyone_is_late and index == 0),
             )
             for index, other in enumerate(form.others)
@@ -146,33 +141,25 @@ def _own_brief(form: DraftForm, lines: Mapping[str, Lines]) -> str:
     goal = f"{me.name}'s goal: {_sentence(form.goal.statement)}"
     if form.goal.needs_agreement:
         goal += " Ask for it in plain words before the end."
-    others = to_convince(form)
     return "\n".join(
         [
             _sentence(me.private_facts),
             f"What {me.name} can bring up:",
             *(f"- {_sentence(fact)}" for fact in form.facts),
-            *(
-                f"- When {o.name} objects, this counts most: {_sentence(lines[o.name].fact)}"
-                for o in others
-            ),
-            *(
-                f"- When it is clear what really worries {o.name}, {me.name} can offer: "
-                f'"{_spoken(lines[o.name].offer)}"'
-                for o in others
-            ),
+            *(f"- {_sentence(lines[other.name].fact)}" for other in to_convince(form)),
             NO_REPEATS,
             goal,
         ]
     )
 
 
-def _persona(other: Other, form: DraftForm, lines: Lines | None, *, is_late: bool) -> Persona:
+def _persona(other: Other, form: DraftForm, *, has_to_be_convinced: bool, is_late: bool) -> Persona:
     return Persona(
         name=other.name,
         role=other.role,
         public_profile=other.background,
-        private_brief=_brief(other, form, lines) if lines else _ally_brief(other, form),
+        private_brief=_brief(other, form) if has_to_be_convinced else _ally_brief(other, form),
+        decides_first=has_to_be_convinced,
         moods=other.moods,
         # The model gives the usual level. The range makes every run a slightly different person.
         traits={name: TraitRange.around(getattr(other, name)) for name in TRAITS},
@@ -190,24 +177,20 @@ def _ally_brief(ally: Other, form: DraftForm) -> str:
     )
 
 
-def _brief(other: Other, form: DraftForm, lines: Lines) -> str:
+def _brief(other: Other, form: DraftForm) -> str:
     # Written here because models cannot be trusted with it. Whether asked for or checked
     # afterwards, their limits kept ruling out the goal, and no conversation could then succeed.
     goal = _sentence(form.goal.statement)
     limit = f"{other.name}'s limit: {LIMIT}{goal}\n" if form.goal.needs_agreement else ""
-    # Each person is told the very words that main_person has for them. Left to compare these with
-    # what they want to hear, they always found a difference and never agreed.
+    decides = HOW_TO_DECIDE if form.goal.needs_agreement else HOW_TO_TAKE_IT
     return (
         f"What {other.name} wants: {_sentence(other.wants)}\n"
         f"Why {other.name} says no at first: {_sentence(other.first_objection)} "
         "Say so before agreeing to anything.\n"
         f"What is really behind it: {_sentence(other.real_worry)} Only hint at this at first. "
-        "Say it plainly when asked what the problem is, or once the first reason is answered.\n"
+        "Say it plainly once they ask what is behind it and seem to want to know.\n"
         f"{limit}"
-        f"What would change {other.name}'s mind: "
-        f"{WAITS_FOR}{_sentence(lines.fact)}"
-        f"{AND_FOR}{_spoken(lines.offer)}"
-        f"{KEEP_SECRET}{WHEN_TO_AGREE if form.goal.needs_agreement else WHEN_TO_ACCEPT}"
+        f"{decides.format(name=other.name)}"
     )
 
 
@@ -274,12 +257,6 @@ def _who_must_agree(form: DraftForm) -> list[str] | None:
     """Everyone whose yes is needed, if there are several. One yes is checked anyway."""
     people = [other.name for other in form.others if other.has_to_agree]
     return people if len(people) > 1 else None
-
-
-def _spoken(text: str) -> str:
-    """Takes off "Alex says, '...'", which small models put around words to be said."""
-    quoted = _REPORTED.fullmatch(text)
-    return _sentence(quoted["words"] if quoted else text)
 
 
 def _sentence(text: str) -> str:

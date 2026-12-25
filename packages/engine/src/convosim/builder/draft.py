@@ -47,7 +47,7 @@ _ENGLISH = {
 # Fewer words than this can be English without any of those, as in "Tom owes me money".
 _ENOUGH_WORDS = 8
 
-_NO_LINES = Lines(fact="-", offer="-")
+_NO_LINES = Lines(fact="-")
 
 
 class DraftFailed(RuntimeError):

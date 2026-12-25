@@ -3,6 +3,7 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
+from convosim.asking import ask_for
 from convosim.conversation.character import describe_character, pick_moods, pick_traits
 from convosim.conversation.cleaning import clean_reply
 from convosim.conversation.prompts import (
@@ -11,9 +12,10 @@ from convosim.conversation.prompts import (
     join_note,
 )
 from convosim.conversation.speaker import SpeakerState, next_speaker
+from convosim.conversation.stance import Stance, ask_for_stance
 from convosim.models.run import Turn, Usage
 from convosim.models.scenario import Persona, Scenario, Strategy
-from convosim.providers.base import Provider
+from convosim.providers.base import ChatMessage, Provider, ProviderError
 
 _MAX_COUNTERPART_STREAK = 2
 
@@ -144,14 +146,8 @@ class _Conversation:
             transcript=self._turns,
             turns_left=turns_left,
         )
-        completion = await self._provider.complete(
-            messages, model=persona.model, temperature=self._temperature
-        )
-        self._usage += Usage(
-            calls=1, input_tokens=completion.input_tokens, output_tokens=completion.output_tokens
-        )
         reply = clean_reply(
-            completion.text,
+            await self._ask(persona, messages),
             speaker=persona.name,
             participants=[p.name for p in self._scenario.participants()],
         )
@@ -160,6 +156,29 @@ class _Conversation:
         if reply.text:
             await self._record(persona.name, reply.text)
         return reply.ended
+
+    async def _ask(self, persona: Persona, messages: list[ChatMessage]) -> str:
+        """The raw next message of `persona`."""
+        if persona.decides_first:
+            openness = self._traits.get(persona.name, {}).get("openness")
+            stance, usage = await ask_for(
+                self._provider,
+                ask_for_stance(messages, openness),
+                Stance,
+                model=persona.model,
+                temperature=self._temperature,
+            )
+            self._usage += usage
+            if stance is None:
+                raise ProviderError(f"{persona.name} gave no usable answer")
+            return stance.message
+        completion = await self._provider.complete(
+            messages, model=persona.model, temperature=self._temperature
+        )
+        self._usage += Usage(
+            calls=1, input_tokens=completion.input_tokens, output_tokens=completion.output_tokens
+        )
+        return completion.text
 
     async def _add(self, turn: Turn) -> None:
         self._turns.append(turn)

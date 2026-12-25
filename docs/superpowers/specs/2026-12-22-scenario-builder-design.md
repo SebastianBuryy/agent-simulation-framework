@@ -14,22 +14,26 @@ The model fills in a small form instead of writing a whole `Scenario`. Code turn
 | Every fact in the description | The list of what you can bring up |
 | You: name, role, background, what you know privately | An ordinary name if you gave none, and the private brief |
 | One to three others: name, role, background, whether they are on your side, what they want, their first objection, the real worry behind it, moods, a level from 1 to 5 for each character trait, whether they join later | The private brief, their limit, `joins_at_turn`, the range around each trait |
-| In a second, small question for each person to convince: the fact that counts most against their objection, and an offer that eases their worry | Both, in your brief and in theirs |
+| In a second, small question for each person to convince: the facts that count most against their objection | One more point you can bring up |
 | Two or three contrasting approaches | |
 | The goal as one checkable statement, and whether it needs the other side to agree | The `goal_met` outcome, its agreement rule and the success rule |
 | Two to four ways it could end | The `ending` outcome, plus `relationship_tone`, which every draft gets |
 
 Everyone is written about by name. When the form said "you", the local model gave the other side the user's own goal, which removes the resistance and inflates the odds.
 
-Everyone to convince has two reasons to resist: the objection they say out loud and a worry behind it, which they only hint at until asked. For each, code puts the same words in your brief and in theirs: a fact that answers the objection and an offer that eases the worry. They agree once both have been dealt with, in any words, and are told that this is enough. So an approach does better if it finds out what is really wrong. Without a reason to resist everyone agrees at once. Without knowing what is enough nobody ever does. Both make the odds meaningless.
+Everyone to convince has two reasons to resist: the objection they say out loud and a worry behind it, which they only hint at until someone asks. Your side is not told what the worry is, and they are not told which words would win them over. Their answer is no until something said in the conversation changes it. They can agree, offer a part or refuse.
 
-The fact and the offer are asked for separately, from your own description. As fields of the form they came out in the other person's voice.
+Until 2026-12-25 code put the same fact and the same offer in both briefs, and people agreed once they had heard both. That handed every approach the answer. On ten drafts, a pushy approach to stubborn people met the goal in 18 of 20 conversations, as often as any other.
+
+Everyone to convince also makes up their mind before they speak (`decides_first`, see the v1 design, section 8.2). How open they are sets what a yes takes.
+
+The facts are asked for separately, from your own description. As fields of the form they came out in the other person's voice.
 
 The limit is the goal itself: they can agree to that, and to nothing beyond it. Models do not write it, because their limits kept ruling out the goal.
 
 Someone on your side, such as a partner, gets neither. They back you up.
 
-If you only have news to give, nobody has to agree. The others take it in once both reasons are dealt with.
+If you only have news to give, nobody has to agree. The others take it in once an honest reason or something that eases their worry lets them, or they stay upset.
 
 If the goal needs a yes, your side is told to ask for it in plain words.
 
@@ -92,8 +96,8 @@ Drafted people were too stubborn. The same four descriptions were drafted and re
 | Your side lists what it can offer | | 2 of 6 | 1 of 6 | 0 of 9 |
 | The same, asked for each person | | 0 of 6 | | 0 of 9 |
 | Asked as spoken words, with a rule for when to agree | | 1 of 9 | | 0 of 6 |
-| The same words in both briefs (current) | 1 of 6 | 7 of 9 | 5 of 6 | 2 of 6 |
-| Current, counted by hand | 6 of 6 | 8 of 9 | 6 of 6 | 2 of 6 |
+| The same words in both briefs (until 2026-12-25) | 1 of 6 | 7 of 9 | 5 of 6 | 2 of 6 |
+| The same, counted by hand | 6 of 6 | 8 of 9 | 6 of 6 | 2 of 6 |
 
 The samples are small, and every row but the last two used new drafts. The size of the change and the endings support it all the same: none of the 36 conversations of the first version finished before the message limit, and 17 of 27 do now.
 

@@ -1551,6 +1551,12 @@
             "title": "Traits",
             "default": {}
           },
+          "decides_first": {
+            "type": "boolean",
+            "title": "Decides First",
+            "description": "Settles privately where they stand before each message, so that they agree only when something has answered their reasons.",
+            "default": false
+          },
           "model": {
             "anyOf": [
               {
@@ -1573,6 +1579,7 @@
           "joins_at_turn",
           "moods",
           "traits",
+          "decides_first",
           "model"
         ],
         "title": "Persona"

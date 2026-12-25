@@ -500,6 +500,12 @@ export type Persona = {
         [key: string]: TraitRange;
     };
     /**
+     * Decides First
+     *
+     * Settles privately where they stand before each message, so that they agree only when something has answered their reasons.
+     */
+    decides_first: boolean;
+    /**
      * Model
      */
     model: string | null;

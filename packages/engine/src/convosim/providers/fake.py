@@ -75,7 +75,6 @@ _DRAFT: dict[str, Any] = {
 
 _LINES = {
     "fact": "The three bills come to 340 euro, and Tom could pay 170 now and 170 next month.",
-    "offer": "I like living with you and I will not ask you to move out.",
 }
 
 
@@ -137,8 +136,18 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
     properties = schema.get("properties", {})
     if "approaches" in properties:
         return json.dumps(_DRAFT)
-    if "offer" in properties:
+    if "fact" in properties:
         return json.dumps(_LINES)
+    if "worry_answered" in properties:
+        return json.dumps(
+            {
+                "best_point": "They mean it",
+                "reason_answered": True,
+                "worry_answered": True,
+                "answer": "yes",
+                "message": _spoken_reply(transcript, seed),
+            }
+        )
     if "themes" in properties:
         return json.dumps({"themes": []})
     if "exchange" in properties:
@@ -177,11 +186,14 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
 
 
 def _participant_reply(messages: Sequence[ChatMessage], seed: int) -> str:
-    last = messages[-1]["content"] if messages else ""
+    return _spoken_reply(messages[-1]["content"] if messages else "", seed)
+
+
+def _spoken_reply(transcript: str, seed: int) -> str:
     first = _SENTENCES[seed % len(_SENTENCES)]
     second = _SENTENCES[(seed // len(_SENTENCES)) % len(_SENTENCES)]
     text = first if first == second else f"{first} {second}"
-    if len(_TURN_LINE.findall(last)) >= _END_AFTER_TURNS:
+    if len(_TURN_LINE.findall(transcript)) >= _END_AFTER_TURNS:
         text = f"{text} {END_MARKER}"
     return text
 
