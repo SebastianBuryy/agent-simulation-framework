@@ -10,20 +10,26 @@ The model fills in a small form instead of writing a whole `Scenario`. Code turn
 
 | The model writes | Code adds |
 |---|---|
-| Title and situation | Id, limits (16 messages) |
-| You: name, role, background, what you know privately | The private brief, with what you can say to each of the others |
-| One to three others: name, role, background, what they want, their limit, what would change their mind, what you say to give them that, moods, a level from 1 to 5 for each character trait, whether they join later | The private brief, `joins_at_turn`, the range around each trait |
+| Title and situation | Id, length (20 messages) |
+| Every fact in the description | The list of what you can bring up |
+| You: name, role, background, what you know privately | An ordinary name if you gave none, and the private brief |
+| One to three others: name, role, background, whether they are on your side, what they want, their first objection, the real worry behind it, moods, a level from 1 to 5 for each character trait, whether they join later | The private brief, their limit, `joins_at_turn`, the range around each trait |
+| In a second, small question for each person to convince: the fact that counts most against their objection, and an offer that eases their worry | Both, in your brief and in theirs |
 | Two or three contrasting approaches | |
 | The goal as one checkable statement, and whether it needs the other side to agree | The `goal_met` outcome, its agreement rule and the success rule |
 | Two to four ways it could end | The `ending` outcome, plus `relationship_tone`, which every draft gets |
 
 Everyone is written about by name. When the form said "you", the local model gave the other side the user's own goal, which removes the resistance and inflates the odds.
 
-Asking for a want, a limit and something that would change their mind is deliberate. Without a limit everyone agrees at once. Without a way to change their mind nobody ever does. Both make the odds meaningless.
+Everyone to convince has two reasons to resist: the objection they say out loud and a worry behind it, which they only hint at until asked. For each, code puts the same words in your brief and in theirs: a fact that answers the objection and an offer that eases the worry. They agree once both have been dealt with, in any words, and are told that this is enough. So an approach does better if it finds out what is really wrong. Without a reason to resist everyone agrees at once. Without knowing what is enough nobody ever does. Both make the odds meaningless.
 
-What would change their mind has to be something your side can say, show or offer during the conversation, and your side has to be given it. So the form asks, straight after it, for the words your side would use. Code puts those words in your side's private brief.
+The fact and the offer are asked for separately, from your own description. As fields of the form they came out in the other person's voice.
 
-Each of the others is told that hearing those very words, or something as good, is enough. Once it has been said they agree as far as their limit allows. If it is missing or dodged they ask once more and then refuse. So whether an approach works depends on whether it brings up what matters, which is what a rehearsal should show.
+The limit is the goal itself: they can agree to that, and to nothing beyond it. Models do not write it, because their limits kept ruling out the goal.
+
+Someone on your side, such as a partner, gets neither. They back you up.
+
+If you only have news to give, nobody has to agree. The others take it in once both reasons are dealt with.
 
 If the goal needs a yes, your side is told to ask for it in plain words.
 
@@ -31,7 +37,7 @@ A draft makes up facts the user did not give, such as a salary figure. The edito
 
 A draft has no parameters. The user's facts are written into the text, where they can be edited.
 
-At most three calls are made, the second and third with the validation error. After that the user is told that it failed.
+The form takes at most three calls, the second and third with the validation error. The question for each person takes one, or at most three. After that the user is told that it failed.
 
 ## Hints
 
@@ -128,3 +134,34 @@ People are told to say their objection before they agree to anything. Over the s
 - The editor shows people, approaches and the goal as plain text. Outcomes, moods and the length sit behind "More".
 - People are personas with traits that vary between runs, and they are drawn, not only described.
 - A user's own scenario gets the default indigo for now.
+
+## A second round with the drafts (2026-12-25, `gemma4:e4b-it-qat`)
+
+Eight new descriptions, six conversations per approach. Four readers scored all 114 conversations before seeing the judge's verdicts. They agreed on the causes:
+
+- **One line decided everything.** Each person waited for a single scripted sentence. If it fitted they agreed at once (the Christmas shift, 18 of 18). If not, the conversation went in circles.
+- **Limits ruled out the goal.** A builder would not go below 22,000 when the goal was 20,000 (0 of 12).
+- **The user's best facts were missing**, so their side had one argument and repeated it.
+- **A partner on the user's side was played as an opponent**, and a user who gave no name was called "main_person".
+
+Asking for better limits and checking each limit with a question of its own were both tried. Neither was reliable, so code writes the limit now.
+
+Four descriptions that shaped none of this were then drafted and rehearsed, again scored by readers before they saw the judge's verdicts:
+
+| Conversation | Judge | Readers |
+|---|---|---|
+| Phone at night | 16 of 17 | 17 of 18 |
+| Telling a volunteer he can no longer drive | 14 of 18 | 13 of 18 |
+| A neighbour's hedge | 5 of 18 | 6 of 18 |
+| Gym refund | 0 of 18 | 0 of 18 |
+
+The gym refund failed because the model offered to accept a partial refund on the user's behalf. Offers may no longer give up part of the goal. A new draft of it then met the goal in 18 of 18, so it went from impossible to too easy. That one was counted by the judge only, and the other three were not run again with this last change.
+
+The final version was not run on the first eight descriptions again, so there is no before and after for the same conversations.
+
+Still open:
+- How hard a draft is still swings from one to the next, from never to always. One offer that fits too well settles it at once.
+- The goal can get an amount nobody asked for. The neighbour had to accept 100 euro when half was 200. On the hedge alone, 12 of 18 agreed.
+- The ways it could end often leave out "no agreement", so refusals get a wrong label.
+- The hardest thing the user mentions can get lost, such as a stepdaughter saying "you're not my dad".
+- When several people have to agree, the judge can take one person's yes for all of them.

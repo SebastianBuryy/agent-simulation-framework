@@ -7,7 +7,7 @@ from itertools import combinations
 
 from pydantic import BaseModel
 
-from convosim.builder.form import GOAL, HOLDS, WAITS_FOR, WHEN_TO_AGREE
+from convosim.builder.assemble import AND_FOR, GOAL, HOLDS, KEEP_SECRET, LIMIT, WAITS_FOR
 from convosim.models import Persona, Scenario
 
 _SHORTEST_BRIEF = 60
@@ -103,9 +103,9 @@ def _old_names(scenario: Scenario) -> Iterator[Hint]:
 def _old_words(scenario: Scenario) -> Iterator[Hint]:
     me = scenario.protagonist
     for index, person in enumerate(scenario.counterparts):
-        before, is_drafted, _ = person.private_brief.rpartition(WHEN_TO_AGREE)
-        words = before.rpartition(WAITS_FOR)[2]
-        if is_drafted and not _has(me.private_brief, words):
+        before, is_drafted, _ = person.private_brief.rpartition(KEEP_SECRET)
+        words = before.rpartition(WAITS_FOR)[2].split(AND_FOR)
+        if is_drafted and not all(_has(me.private_brief, part) for part in words):
             yield Hint(
                 field=f"counterparts.{index}.private_brief",
                 message=f"What {person.name} is waiting to hear is not in {me.name}'s brief, so "
@@ -134,7 +134,9 @@ def _has(text: str, part: str) -> bool:
 
 def _own_part(person: Persona) -> str:
     """The brief without the sentences that every draft shares."""
-    return person.private_brief.replace(WAITS_FOR, "").replace(WHEN_TO_AGREE, "")
+    lines = person.private_brief.partition(KEEP_SECRET)[0].splitlines()
+    own = "\n".join(line for line in lines if LIMIT not in line)
+    return own.replace(WAITS_FOR, "").replace(AND_FOR, "")
 
 
 def _is_same(first: str, second: str) -> bool:

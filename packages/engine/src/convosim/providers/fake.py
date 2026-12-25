@@ -29,6 +29,7 @@ FAKE_CONFIG = ProviderConfig(name="fake", kind="local", base_url="fake://", mode
 
 
 _DRAFT: dict[str, Any] = {
+    "facts": ["Tom has not paid for three months", "The three bills come to 340 euro"],
     "title": "Ask for the money back",
     "situation": "Alex and Tom share a flat. Tom has not paid his share of the bills since autumn.",
     "main_person": {
@@ -44,10 +45,8 @@ _DRAFT: dict[str, Any] = {
             "background": "Works shifts at a restaurant.",
             "wants": "Tom wants to keep the peace and not talk about money.",
             "first_objection": "Tom thinks the bills were higher than they should be.",
-            "limit": "Tom cannot pay everything at once, because his hours were cut.",
-            "would_change_their_mind": "Being offered a way to pay in parts.",
-            "main_person_tells_them": "The three bills come to 340 euro. You could pay 170 now "
-            "and 170 next month.",
+            "real_worry": "Tom is afraid that Alex wants him to move out.",
+            "on_main_persons_side": False,
             "moods": ["tired after a late shift", "cheerful, with friends coming over"],
             "warmth": 4,
             "patience": 2,
@@ -60,10 +59,19 @@ _DRAFT: dict[str, Any] = {
         {"name": "Figures first", "instructions": "Open with the amount and the unpaid months."},
         {"name": "Ask what is wrong", "instructions": "Ask how things are before the money."},
     ],
-    "goal": {"statement": "Tom agreed to a date for paying Alex back", "needs_agreement": True},
+    "goal": {
+        "parts": ["A date for the money"],
+        "statement": "Tom agreed to a date for paying Alex back",
+        "needs_agreement": True,
+    },
     "endings": ["Date agreed", "Put off", "Argument"],
 }
 """What the scripted provider drafts, whatever the description says."""
+
+_LINES = {
+    "fact": "The three bills come to 340 euro, and Tom could pay 170 now and 170 next month.",
+    "offer": "I like living with you and I will not ask you to move out.",
+}
 
 
 def _digest(messages: Sequence[ChatMessage]) -> int:
@@ -113,6 +121,8 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
     properties = schema.get("properties", {})
     if "approaches" in properties:
         return json.dumps(_DRAFT)
+    if "offer" in properties:
+        return json.dumps(_LINES)
     if "themes" in properties:
         return json.dumps({"themes": []})
     if "exchange" in properties:
