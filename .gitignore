@@ -24,3 +24,5 @@ dist/
 /apps/web/designs/
 test-results/
 playwright-report/
+
+.claude/worktrees/
