@@ -393,6 +393,8 @@ def test_render_plan_says_what_to_say_and_what_nothing_answered() -> None:
     )
     plan = GamePlan(
         strategy="Direct",
+        needs_agreement=True,
+        caution="Few met the goal.",
         openings=[moment("Can we talk?")],
         answers=[
             Answer(concern="Bad timing", run_ids=["a", "b"], exchange=exchange),
@@ -406,6 +408,7 @@ def test_render_plan_says_what_to_say_and_what_nothing_answered() -> None:
     lines = [Text.from_markup(line).plain for line in render_plan(plan)]
 
     assert lines == [
+        "Few met the goal.",
         "Open with Direct: \u201cCan we talk?\u201d",
         "Bad timing (came up in 2).",
         "  They say: \u201cWhy [b]now[/b]?\u201d",

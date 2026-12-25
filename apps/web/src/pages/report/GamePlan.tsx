@@ -26,6 +26,11 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
       }
       action={<Take simulation={simulation} />}
     >
+      {simulation.report.plan?.caution && (
+        <p className="mb-6 rounded-xl bg-sunken px-4 py-3 text-sm">
+          {simulation.report.plan.caution}
+        </p>
+      )}
       <Tabs.Root
         defaultValue="0"
         orientation="vertical"
@@ -146,6 +151,9 @@ function Sheet({ simulation }: { simulation: SimulationDetail }) {
   return createPortal(
     <div className="sheet hidden text-xs leading-snug">
       <p className="mb-4 text-xl font-bold">{simulation.title}: game plan</p>
+      {simulation.report.plan?.caution && (
+        <p className="mb-4">{simulation.report.plan.caution}</p>
+      )}
       {steps(simulation).map(({ title, summary, messages }) => (
         <div key={title} className="mb-3 break-inside-avoid">
           <p className="mb-1 text-sm">

@@ -119,8 +119,11 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
         # The first exchange is its number and three messages, each on a line of its own.
         said = transcript.splitlines()[2].partition(": ")[2]
         return json.dumps({"exchange": 0, "key": re.split(r"(?<=[.?!]) ", said)[0]})
-    if "change" in properties:
-        return json.dumps({"change": "agrees"})
+    if "verdict" in properties:
+        verdicts = properties["verdict"]["enum"]
+        # An exchange is always good enough for a demo.
+        good = next(v for v in ("agrees", "accepts", "calm", "not_yet") if v in verdicts)
+        return json.dumps({"verdict": good})
     outcome_specs = properties.get("outcomes", {}).get("properties", {})
     outcomes = {
         name: _fake_value(spec, seed + index)

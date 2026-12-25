@@ -1026,6 +1026,21 @@
             ],
             "title": "Strategy"
           },
+          "needs_agreement": {
+            "type": "boolean",
+            "title": "Needs Agreement"
+          },
+          "caution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caution"
+          },
           "openings": {
             "items": {
               "$ref": "#/components/schemas/Moment"
@@ -1053,6 +1068,8 @@
           "answers",
           "request",
           "strategy",
+          "needs_agreement",
+          "caution",
           "openings",
           "contrasts",
           "targets"

@@ -40,7 +40,7 @@ def render_report(report: Report) -> Table:
 
 def render_plan(plan: GamePlan) -> list[str]:
     """What to say in the real conversation, as markup-safe lines."""
-    lines: list[str] = []
+    lines = [escape(plan.caution)] if plan.caution else []
     if plan.strategy and plan.openings:
         lines.append(f"[bold]Open with {escape(plan.strategy)}:[/bold] {_quote(plan.openings[0])}")
     for answer in plan.answers:
@@ -51,7 +51,7 @@ def render_plan(plan: GamePlan) -> list[str]:
             lines.append(f"  They say: {_quote(answer.exchange.before)}")
             lines.append(f"  You say: {_quote(answer.exchange.said)}")
     if plan.request:
-        lines.append("[bold]Ask for it.[/bold]")
+        lines.append(f"[bold]{'Ask for it' if plan.needs_agreement else 'Say it'}.[/bold]")
         lines.append(f"  You say: {_quote(plan.request.said)}")
     return lines
 

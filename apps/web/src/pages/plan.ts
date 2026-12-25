@@ -17,7 +17,8 @@ const told = ({ before, said, reaction, key }: Exchange) => ({
 export function steps(simulation: SimulationDetail): Step[] {
   const { plan, strategies } = simulation.report
   if (!plan) return []
-  const { strategy, openings, answers, request } = plan
+  const { strategy, openings, answers, request, needs_agreement: isAsking } = plan
+  const key = request ? [{ title: isAsking ? 'Ask for it' : 'Say it', ...told(request) }] : []
   const met = new Map(simulation.runs.filter(isScored).map((run) => [run.id, run.success]))
   const best = strategies.find((report) => report.strategy === strategy)
   return [
@@ -31,6 +32,8 @@ export function steps(simulation: SimulationDetail): Step[] {
           },
         ]
       : []),
+    // News comes first and an answer to it later. A request comes when the doubts are dealt with.
+    ...(isAsking ? [] : key),
     ...answers.map(({ concern, run_ids: ids, exchange }) => {
       const raised = ids.filter((id) => met.has(id))
       const won = raised.filter((id) => met.get(id)).length
@@ -40,7 +43,7 @@ export function steps(simulation: SimulationDetail): Step[] {
         note: `This came up in ${raised.length} ${raised.length === 1 ? 'conversation' : 'conversations'}. ${won === 0 ? 'None' : `${won} still`} met the goal.`,
       }
     }),
-    ...(request ? [{ title: 'Ask for it', ...told(request) }] : []),
+    ...(isAsking ? key : []),
   ]
 }
 
@@ -71,8 +74,10 @@ export function asText(simulation: SimulationDetail): string {
     ].join('\n'),
   )
   const found = findings(simulation).join('\n')
+  const caution = simulation.report.plan?.caution
   return [
     `${simulation.title}: game plan`,
+    ...(caution ? [caution] : []),
     ...blocks,
     ...(found ? [found] : []),
     ORIGIN,

@@ -48,22 +48,50 @@ def pick(exchange: int = 0, key: str = "start in April") -> str:
     return json.dumps({"exchange": exchange, "key": key})
 
 
-def answering(*picks: str, change: str = "gives_ground") -> FakeProvider:
-    """Says `change` about every exchange and gives `picks` in turn, repeating the last."""
+def answering(*picks: str, **verdicts: str) -> FakeProvider:
+    """Gives `picks` in turn, repeating the last, and passes every check.
+
+    `verdicts` holds other answers, under a word of the question they answer.
+    """
     queue = list(picks)
 
-    def respond(_: Sequence[ChatMessage], __: str | None, schema: dict[str, Any] | None) -> str:
-        if schema and "change" in schema["properties"]:
-            return json.dumps({"change": change})
+    def respond(
+        messages: Sequence[ChatMessage], _: str | None, schema: dict[str, Any] | None
+    ) -> str:
+        if schema and "verdict" in schema["properties"]:
+            question = messages[0]["content"]
+            told = [verdict for word, verdict in verdicts.items() if word in question]
+            return json.dumps({"verdict": told[0] if told else good_verdict(schema)})
         return queue.pop(0) if len(queue) > 1 else queue[0]
 
     return FakeProvider(respond)
 
 
-async def advise(
-    scenario: Scenario, runs: list[Run], *picks: str, change: str = "gives_ground"
-) -> Advice:
-    return await find_advice(scenario, runs, [theme(*runs)], answering(*picks, change=change))
+def good_verdict(schema: dict[str, Any]) -> str:
+    verdicts = schema["properties"]["verdict"]["enum"]
+    return next(v for v in ("gives_ground", "settles", "calm", "not_yet") if v in verdicts)
+
+
+async def advise(scenario: Scenario, runs: list[Run], *picks: str, **verdicts: str) -> Advice:
+    return await find_advice(scenario, runs, [theme(*runs)], answering(*picks, **verdicts))
+
+
+@pytest.fixture
+def minimal_scenario(minimal_scenario: Scenario) -> Scenario:
+    """A conversation in which Alex needs a yes."""
+    first, *others = minimal_scenario.outcomes
+    first = first.model_copy(update={"without_agreement": [False]})
+    return minimal_scenario.model_copy(update={"outcomes": [first, *others]})
+
+
+@pytest.fixture
+def news(minimal_scenario: Scenario) -> Scenario:
+    """A conversation in which there is nothing to agree on."""
+    outcomes = [
+        outcome.model_copy(update={"without_agreement": None})
+        for outcome in minimal_scenario.outcomes
+    ]
+    return minimal_scenario.model_copy(update={"outcomes": outcomes})
 
 
 async def test_a_reply_is_shown_between_the_objection_and_the_reaction(
@@ -88,7 +116,7 @@ async def test_a_wrong_pick_is_repaired(minimal_scenario: Scenario) -> None:
 async def test_a_reply_that_did_not_help_is_not_recommended(
     minimal_scenario: Scenario, change: str
 ) -> None:
-    [answer] = (await advise(minimal_scenario, [make_run()], pick(), change=change)).answers
+    [answer] = (await advise(minimal_scenario, [make_run()], pick(), objected=change)).answers
 
     assert answer.exchange is None
 
@@ -114,6 +142,51 @@ async def test_an_answer_does_not_repeat_the_request(minimal_scenario: Scenario)
     advice = await advise(minimal_scenario, [make_run(accepted_at=3)], pick())
 
     assert advice.request
+    assert advice.answers[0].exchange is None
+
+
+async def test_a_reply_after_they_already_offered_it_is_too_late(
+    minimal_scenario: Scenario,
+) -> None:
+    [offered] = (await advise(minimal_scenario, [make_run()], pick(), wants="offered")).answers
+    texts = (*TEXTS, "It can start in April.", "Fine.")
+    run = make_run(texts=texts, accepted_at=3)
+    [settled] = (await advise(minimal_scenario, [run], pick(9), pick())).answers
+
+    assert offered.exchange is None
+    assert settled.exchange is None or settled.exchange.before.turn_index < 3
+
+
+NEWS = ("Hi.", "What is it?", "Your job ends in April.", "No!", "It is final.", "And my pay?")
+
+
+async def tell(scenario: Scenario, run: Run, **verdicts: str) -> Advice:
+    return await advise(scenario, [run], pick(key="job ends"), pick(key="It is final"), **verdicts)
+
+
+@pytest.mark.parametrize(
+    ("verdicts", "is_shown"),
+    [({}, True), ({"tone": "angry"}, False), ({"cannot be changed": "no_change"}, False)],
+)
+async def test_replies_to_bad_news_must_settle_them(
+    news: Scenario, verdicts: dict[str, str], is_shown: bool
+) -> None:
+    advice = await tell(news, make_run(texts=NEWS), **verdicts)
+
+    assert (advice.answers[0].exchange is not None) == is_shown
+    # The news itself may come as a shock.
+    assert advice.request and advice.request.said.text == "Your job ends in April."
+
+
+async def test_people_who_join_later_do_not_get_the_news(news: Scenario) -> None:
+    late = [
+        person.model_copy(update={"joins_at_turn": 2 if person.name == "Dana" else 0})
+        for person in news.counterparts
+    ]
+
+    advice = await tell(news.model_copy(update={"counterparts": late}), make_run(texts=NEWS))
+
+    assert advice.request is None
     assert advice.answers[0].exchange is None
 
 
@@ -240,3 +313,13 @@ def test_only_a_clear_difference_between_traits_is_reported(minimal_scenario: Sc
     assert (contrast.person, contrast.trait) == (dana.name, "warmth")
     assert (contrast.low_met, contrast.low_runs) == (0, 20)
     assert (contrast.high_met, contrast.high_runs) == (20, 20)
+
+
+def test_a_plan_from_few_successes_says_so(minimal_scenario: Scenario) -> None:
+    runs = [make_run(f"direct-{n:03d}", success=n == 0) for n in range(4)]
+
+    rare = build_plan(minimal_scenario, runs)
+    common = build_plan(minimal_scenario, runs[:2])
+
+    assert rare and rare.caution and "1 of 4" in rare.caution
+    assert common and common.caution is None

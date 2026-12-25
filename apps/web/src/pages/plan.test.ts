@@ -28,6 +28,8 @@ function simulation(plan: Partial<GamePlan>): SimulationDetail {
       strategies: [{ strategy: 'Direct', successes: 1, runs_scored: 2 }],
       plan: {
         strategy: 'Direct',
+        needs_agreement: true,
+        caution: null,
         openings: [moment('Alex', 'Can we talk?')],
         answers: [],
         request: null,
@@ -114,6 +116,16 @@ describe('the game plan', () => {
         'From simulated conversations. Practice, not a forecast.',
       ].join('\n'),
     )
+  })
+
+  it('gives news before it answers what they say to it', () => {
+    const answer = { concern: 'Why me', run_ids: ['direct-000'], exchange }
+    const news = { needs_agreement: false, answers: [answer], request: exchange }
+    expect(steps(simulation(news)).map(({ title }) => title)).toEqual(['Open', 'Say it', 'Why me'])
+  })
+
+  it('takes the caution along', () => {
+    expect(asText(simulation({ caution: 'Few met the goal.' }))).toContain('Few met the goal.')
   })
 
   it('has nothing to say when nothing was scored', () => {

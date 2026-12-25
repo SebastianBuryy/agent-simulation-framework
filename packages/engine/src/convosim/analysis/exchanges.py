@@ -2,8 +2,9 @@
 
 import asyncio
 from collections.abc import Sequence
+from dataclasses import dataclass
 from itertools import pairwise
-from typing import Any, Literal, get_args
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -13,32 +14,17 @@ from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import Run, Turn
 from convosim.providers.base import ChatMessage, Provider
 
-Change = Literal["agrees", "gives_ground", "no_change", "pushes_back"]
-
 _MAX_ATTEMPTS = 3
 # A short list, because the model mostly looks at the end of a long one.
 _MAX_CHOICES = 8
-MAX_CALLS_PER_CHOICE = _MAX_CHOICES + _MAX_ATTEMPTS
 # Ollama gives each request 4096 tokens by default and silently cuts off the rest.
 _MAX_WORDS = 1500
 
-_CHECK_INSTRUCTIONS = (
-    "{person} objected and got an answer. Did the answer help? Judge only by {person}'s last "
-    "message. agrees: accepts or offers something. gives_ground: is clearly more willing than "
-    "before. no_change: still asks, doubts or repeats the objection. pushes_back: is angrier or "
-    "refuses."
-)
 _PICK_INSTRUCTIONS = (
     "exchange: its number.\n"
     "key: the one sentence of {me}'s message in that exchange that matters most, copied exactly. "
     "It must be something {me} says, not the others."
 )
-_CHECK_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {"change": {"type": "string", "enum": list(get_args(Change))}},
-    "required": ["change"],
-    "additionalProperties": False,
-}
 _PICK_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {"exchange": {"type": "integer"}, "key": {"type": "string"}},
@@ -66,8 +52,20 @@ class Exchange(BaseModel):
     """The sentence of `said` that mattered most."""
 
 
-class _Check(BaseModel):
-    change: Change
+@dataclass(frozen=True)
+class Check:
+    """A question about one exchange, asked on its own. A model is too kind about its own pick."""
+
+    question: str
+    """`{person}` stands for whoever you answer in the exchange."""
+    verdicts: tuple[str, ...]
+    good: tuple[str, ...]
+    reads: Literal["all", "first", "last"] = "all"
+    """Which of the three messages it is about."""
+
+
+class _Verdict(BaseModel):
+    verdict: str
 
 
 class _Pick(BaseModel):
@@ -87,21 +85,29 @@ def find_exchanges(run: Run, me: str) -> list[Exchange]:
     ]
 
 
+def max_calls(checks: Sequence[Check]) -> int:
+    """The most calls that one choice can take."""
+    return _MAX_CHOICES * len(checks) + _MAX_ATTEMPTS
+
+
 async def choose_exchange(
     exchanges: Sequence[Exchange],
     instructions: str,
     me: str,
+    checks: Sequence[Check],
     provider: Provider,
     model: str | None,
 ) -> Exchange | None:
-    """The exchange that fits `instructions` best, or None when none of the first few helped.
+    """The exchange that fits `instructions` best, or None when none of the first few pass `checks`.
 
-    Makes at most `MAX_CALLS_PER_CHOICE` calls.
+    Makes at most `max_calls(checks)` calls.
     """
     candidates = exchanges[:_MAX_CHOICES]
     slots = asyncio.Semaphore(provider.config.concurrency)
-    helped = await asyncio.gather(*(_helped(e, provider, model, slots) for e in candidates))
-    exchanges = [exchange for exchange, good in zip(candidates, helped, strict=True) if good]
+    passed = await asyncio.gather(
+        *(_passes(exchange, checks, provider, model, slots) for exchange in candidates)
+    )
+    exchanges = [exchange for exchange, good in zip(candidates, passed, strict=True) if good]
     blocks: list[str] = []
     words = 0
     for number, exchange in enumerate(exchanges):
@@ -142,28 +148,40 @@ async def choose_exchange(
     return None
 
 
-async def _helped(
-    exchange: Exchange, provider: Provider, model: str | None, slots: asyncio.Semaphore
+async def _passes(
+    exchange: Exchange,
+    checks: Sequence[Check],
+    provider: Provider,
+    model: str | None,
+    slots: asyncio.Semaphore,
 ) -> bool:
-    """Whether they gave ground. Asked on its own, because a model is too kind about its pick."""
+    """Whether every check gets a good verdict. Stops at the first that does not."""
     before, said, reaction = exchange.before, exchange.said, exchange.reaction
-    content = (
-        f"{before.speaker}: {before.text}\n\nAnswer: {said.text}\n\n"
-        f"{reaction.speaker}: {reaction.text}"
-    )
-    messages: list[ChatMessage] = [
-        ChatMessage(role="system", content=_CHECK_INSTRUCTIONS.format(person=before.speaker)),
-        ChatMessage(role="user", content=content),
-    ]
-    async with slots:
-        completion = await provider.complete(
-            messages, model=model, temperature=0.0, json_schema=_CHECK_SCHEMA
-        )
-    try:
-        check = _Check.model_validate_json(strip_reasoning(completion.text).strip())
-    except ValueError:
-        return False
-    return check.change in ("agrees", "gives_ground")
+    first = f"{before.speaker}: {before.text}"
+    last = f"{reaction.speaker}: {reaction.text}"
+    texts = {"first": first, "last": last, "all": f"{first}\n\nAnswer: {said.text}\n\n{last}"}
+    for check in checks:
+        messages: list[ChatMessage] = [
+            ChatMessage(role="system", content=check.question.format(person=before.speaker)),
+            ChatMessage(role="user", content=texts[check.reads]),
+        ]
+        schema: dict[str, Any] = {
+            "type": "object",
+            "properties": {"verdict": {"type": "string", "enum": list(check.verdicts)}},
+            "required": ["verdict"],
+            "additionalProperties": False,
+        }
+        async with slots:
+            completion = await provider.complete(
+                messages, model=model, temperature=0.0, json_schema=schema
+            )
+        try:
+            reply = _Verdict.model_validate_json(strip_reasoning(completion.text).strip())
+        except ValueError:
+            return False
+        if reply.verdict not in check.good:
+            return False
+    return True
 
 
 def spoken_turns(run: Run) -> list[Turn]:

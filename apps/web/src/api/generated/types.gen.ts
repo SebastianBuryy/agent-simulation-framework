@@ -195,6 +195,14 @@ export type GamePlan = {
      */
     strategy: string | null;
     /**
+     * Needs Agreement
+     */
+    needs_agreement: boolean;
+    /**
+     * Caution
+     */
+    caution: string | null;
+    /**
      * Openings
      */
     openings: Array<Moment>;

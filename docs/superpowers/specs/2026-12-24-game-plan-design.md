@@ -23,10 +23,12 @@ Each part links to its message in the full conversation.
 ## Rules
 
 - **Nothing is invented.** Code cuts the conversations into exchanges of three messages: theirs, yours, theirs. The model answers with the number of one and copies your sentence that mattered most. Code checks that the sentence is really yours. Only the names of the objections are the model's own words.
-- **The reply must have helped.** The person who objected must be the one who reacts. Before the model chooses, each of up to eight exchanges is checked in a call of its own, which asks only whether that person gave ground. The others are not offered.
+- **The reply must have helped.** The person who objected must be the one who reacts. Before the model chooses, each of up to eight exchanges is checked with narrow questions, each a call of its own. Exchanges that fail one are not offered.
 - **It shows how often.** Each objection says how many conversations it came up in and how many of those still met the goal. Without a usable exchange it says that no good reply turned up.
 - **It does not overclaim.** A reply was followed by a softer answer. That does not prove that it caused it. The note on whether the approaches are clearly different stands right above the plan.
-- **It is bounded.** For each of four objections and the request: at most eight short checks and one choice with two repairs, so 55 calls, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
+- **What helped means depends on the goal.** If the goal needs a yes (an outcome has `without_agreement`), they must have given ground, and not have offered it already. If it does not, as with a layoff, they must have settled and sound calm, and only people who are there from the start count. Then "Ask for it" becomes "Say it": the plainest way the news was given, whatever the reaction, because shock is no sign that it was given badly.
+- **It warns when it rests on little.** If even the best approach met the goal in fewer than half of its conversations, the plan says so first.
+- **It is bounded.** For each of four objections and the request: at most two checks on each of eight exchanges and one choice with two repairs, so 95 calls, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
 
 ## Tried and left out
 
@@ -40,6 +42,6 @@ Each part links to its message in the full conversation.
 
 ## Known gaps
 
-- **Conversations with nothing to win.** Nobody gives ground when told of a layoff, so the plan has openings and objections but no replies. It would need another question, such as whether the person became calmer.
-- **Late exchanges.** Some replies are taken from after the other side had already offered what was wanted, so they answer the objection only loosely. Two of the four in the investor test did.
-- **Few successes.** With 5 of 18 goals met in a drafted conversation about shared bills, the two replies found were weak.
+- **Few people settle during a layoff.** In 15 new conversations, one of the four objections got a reply that passed. The rest say that no good reply turned up.
+- **Some late replies get through.** The check caught all six messages in the investor test that offered the meeting, but in the salary test it missed one that offered 15 percent.
+- **It cannot repair a scenario.** In a drafted conversation about shared bills, 5 of 18 met the goal and the replies were only fair. The caution says so.

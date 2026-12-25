@@ -10,13 +10,22 @@ from collections.abc import Sequence
 from pydantic import BaseModel, ConfigDict
 
 from convosim.analysis.exchanges import (
-    MAX_CALLS_PER_CHOICE,
     Exchange,
     Moment,
     choose_exchange,
     find_exchanges,
     spoken_turns,
     to_moment,
+)
+from convosim.analysis.exchanges import max_calls as max_calls_per_choice
+from convosim.analysis.plan_prompts import (
+    CALM,
+    CONCERN_INSTRUCTIONS,
+    GAVE_GROUND,
+    NEWS_INSTRUCTIONS,
+    REQUEST_INSTRUCTIONS,
+    SETTLED,
+    not_yet_offered,
 )
 from convosim.analysis.stats import NumericSummary, differs_clearly, summarise_numeric
 from convosim.analysis.themes import ObjectionTheme
@@ -26,19 +35,9 @@ from convosim.providers.base import Provider
 
 MAX_ANSWERS = 4
 _MAX_OPENINGS = 2
+# Below this rate, the best approach still fails more often than it works.
+_ENOUGH = 0.5
 _WORD = re.compile(r"[a-z]{4,}")
-
-_CONCERN_INSTRUCTIONS = (
-    "Below are numbered exchanges from conversations in which {me} got what they wanted. The "
-    'others often had this concern: "{concern}". Pick the exchange in which they raise that '
-    "concern and {me} answers it best. A good answer gives a fact, an offer or a way out. "
-    "An answer that only repeats the request is a poor one."
-)
-_REQUEST_INSTRUCTIONS = (
-    "Below are numbered exchanges from conversations in which {me} got what they wanted: "
-    "{goal}\n"
-    "Pick the exchange in which {me} asks for it most plainly and gets the clearest yes."
-)
 
 
 class Answer(BaseModel):
@@ -58,7 +57,7 @@ class Advice(BaseModel):
 
     answers: list[Answer] = []
     request: Exchange | None = None
-    """You asking for what you want, and getting it."""
+    """You asking for what you want and getting it, or giving the news when that is the goal."""
 
 
 class Contrast(BaseModel):
@@ -76,6 +75,10 @@ class GamePlan(Advice):
     """What to do in the real conversation. `strategy` is None if nothing met the goal."""
 
     strategy: str | None
+    needs_agreement: bool
+    """Whether the goal is to get someone to agree, rather than to tell them something."""
+    caution: str | None
+    """Why to be careful with this plan, if there is a reason."""
     openings: list[Moment]
     contrasts: list[Contrast]
     targets: dict[str, NumericSummary]
@@ -83,7 +86,8 @@ class GamePlan(Advice):
 
 def max_calls() -> int:
     """The most calls that finding advice can take."""
-    return MAX_CALLS_PER_CHOICE * (MAX_ANSWERS + 1)
+    checks = [GAVE_GROUND, not_yet_offered("", "")]
+    return max_calls_per_choice(checks) * (MAX_ANSWERS + 1)
 
 
 async def find_advice(
@@ -101,21 +105,51 @@ async def find_advice(
     me = scenario.protagonist.name
     met = [run for run in runs if run.success]
     exchanges = {run.id: find_exchanges(run, me) for run in met}
+    if not _needs_agreement(scenario):
+        # Someone who joins later, such as HR, helps to give the news.
+        told = {person.name for person in scenario.counterparts if person.joins_at_turn == 0}
+        exchanges = {
+            run_id: [e for e in found if e.before.speaker in told]
+            for run_id, found in exchanges.items()
+        }
     goal = " ".join(outcome.description for outcome in scenario.outcomes[:1])
-    instructions = _REQUEST_INSTRUCTIONS.format(me=me, goal=goal)
-    agreed = [e for run in sorted(met, key=_as_example) for e in _agreeing(run, exchanges[run.id])]
-    request = await choose_exchange(agreed, instructions, me, provider, model)
+    ordered = sorted(met, key=_as_example)
+    if _needs_agreement(scenario):
+        checks = [GAVE_GROUND, not_yet_offered(me, goal)]
+        request = await choose_exchange(
+            [e for run in ordered for e in _agreeing(run, exchanges[run.id])],
+            REQUEST_INSTRUCTIONS.format(me=me, goal=goal),
+            me,
+            checks,
+            provider,
+            model,
+        )
+    else:
+        checks = [SETTLED, CALM]
+        # The news comes early, and shock is no sign that it was given badly.
+        request = await choose_exchange(
+            [exchanges[run.id][0] for run in ordered if exchanges[run.id]],
+            NEWS_INSTRUCTIONS.format(me=me, goal=goal),
+            me,
+            [],
+            provider,
+            model,
+        )
     used = [request.said] if request else []
     answers: list[Answer] = []
     # One after the other, so that the same exchange does not answer two objections.
     for theme in themes[:MAX_ANSWERS]:
         found = [
-            e for run_id in theme.run_ids for e in exchanges.get(run_id, []) if e.said not in used
+            e
+            for run in met
+            if run.id in theme.run_ids
+            for e in _before_agreement(run, exchanges[run.id])
+            if e.said not in used
         ]
         related = _related(found, " ".join([theme.label, *theme.examples]))
-        instructions = _CONCERN_INSTRUCTIONS.format(me=me, concern=theme.label)
+        instructions = CONCERN_INSTRUCTIONS.format(me=me, concern=theme.label)
         answer = Answer(concern=theme.label, run_ids=theme.run_ids)
-        if choice := await choose_exchange(related, instructions, me, provider, model):
+        if choice := await choose_exchange(related, instructions, me, checks, provider, model):
             answer.exchange = choice
             used.append(choice.said)
         answers.append(answer)
@@ -142,9 +176,26 @@ def build_plan(
         answers=advice.answers,
         request=advice.request,
         strategy=best,
+        needs_agreement=_needs_agreement(scenario),
+        caution=_caution(best, scored),
         openings=openings[:_MAX_OPENINGS],
         contrasts=_contrasts(scenario, scored),
         targets=_targets(scenario, wins),
+    )
+
+
+def _needs_agreement(scenario: Scenario) -> bool:
+    return any(outcome.without_agreement for outcome in scenario.outcomes)
+
+
+def _caution(best: str | None, scored: Sequence[Run]) -> str | None:
+    results = [run.success is True for run in scored if run.strategy == best]
+    if not results or sum(results) / len(results) >= _ENOUGH:
+        return None
+    return (
+        f"Even the best approach met the goal in only {sum(results)} of {len(results)} "
+        "conversations, so treat this as a starting point. Try another approach, or check that "
+        "what you ask for is within their reach."
     )
 
 
@@ -215,6 +266,13 @@ def _agreeing(run: Run, exchanges: Sequence[Exchange]) -> list[Exchange]:
     if agreement is None:
         return []
     return [e for e in exchanges if e.reaction.turn_index <= agreement.acceptance_turn][-2:]
+
+
+def _before_agreement(run: Run, exchanges: Sequence[Exchange]) -> list[Exchange]:
+    agreement = run.analysis.agreement if run.analysis else None
+    if agreement is None:
+        return list(exchanges)
+    return [e for e in exchanges if e.before.turn_index < agreement.acceptance_turn]
 
 
 def _related(exchanges: Sequence[Exchange], concern: str) -> list[Exchange]:
