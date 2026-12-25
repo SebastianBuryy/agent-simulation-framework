@@ -33,6 +33,27 @@ Findings that the code alone does not explain. Add to this when a test with a re
 - **Most of each prompt is read twice, and it hardly matters.** About 80 percent of the prompt tokens are processed again each turn, because the closing line "Write Tom's next message." comes after the last point the model can restart from. Layouts that avoid it, with one message per line or as a real chat, saved 7 and 14 percent of the time. The share of conversations that met the goal moved as well, so every template would need testing again. Not worth it for now.
 - **Conversations do not waste turns.** Most are settled within three messages of the end, so ending them earlier would save little.
 
+## Hosted models (2026-12-25, OpenRouter)
+
+Judging was scored on 95 labelled conversations (22 salary, 50 plain goals, 23 layoffs). Then each model played the same 61 conversations in four scenarios, all scored by the same judge. "Goal met" is for the two drafted scenarios. The rating is out of 5, given blind by GPT-5.6 Luna on 7 to 11 conversations per model, so small differences mean nothing.
+
+| Model | Judge right | Goal met | Rating |
+|---|---|---|---|
+| DeepSeek V4.1 Flash 1214 | 89 of 95 | 29 of 30 | 4.3 |
+| DeepSeek V4.1 Flash 1017 | 90 of 95 | 30 of 30 | 4.1 |
+| Qwen 3.8 Flash | 89 of 95 | 29 of 30 | 3.8 |
+| Claude Haiku 5.5 | 85 of 95 | 14 of 30 | 3.7 |
+| Gemma 4 31B | 87 of 95 | 27 of 30 | 3.3 |
+| Nemotron 3.5 Super VL (free) | 85 of 95 | not played | |
+| Local `gemma4:e4b-it-qat` | not scored on the same set | 20 of 30 | not rated |
+
+- **A stronger model does not make a draft harder.** DeepSeek does what the brief says, and the brief says to agree once two things have been dealt with. Haiku refused more often only because it repeated itself: 16 of 61 conversations came to a natural end, against 57 to 61 for the others.
+- **Conditions in a brief are skipped, plain instructions are followed.** "If you are set in your ways, first offer less" changed nothing in 150 conversations. The same as a plain instruction to those people took the most stubborn from 21 of 30 to 13 of 30. It is not in the engine yet, because it makes no sense for news, and half of the drafts were still too easy.
+- **Set a longest answer.** OpenRouter sets credit aside for the longest answer possible on every open request. Without `max_output_tokens`, a balance of 10 dollars was refused with a few dozen requests open.
+- **Reasoning can cost more than everything else.** Mistral Large 4 used 3,000 hidden tokens for one verdict, 16 to 80 times the price of the cheap models. Intellect-4, GLM 5.3 and Gemini 3.8 Flash cannot turn it off either.
+- **List prices are a lower bound.** DeepSeek 1214 was billed at 2 to 3 times its list price, about 0.09 dollars per 100 conversations.
+- **Free models are for judging at most.** They allow 20 requests a minute and 1,000 a day after buying 10 credits. A conversation takes about 15. Particle-1 was refused on 29 of 95 requests all the same.
+
 ## Reading the results
 
 - Eight tries per approach is too few to separate approaches. In the 32-run salary simulation the best two were 4 of 8 and 3 of 8, with intervals of 22 to 78 and 14 to 69 percent.

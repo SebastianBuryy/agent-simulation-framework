@@ -124,7 +124,7 @@ def test_structured_output_defaults_and_override(tmp_path: Path) -> None:
     configs = BUILTIN_PROVIDERS
     assert configs["ollama"].structured_output == "json_schema"
     assert configs["groq"].structured_output == "json_object"
-    assert configs["openrouter"].structured_output == "json_object"
+    assert configs["openrouter"].structured_output == "json_schema"
 
     path = tmp_path / "convosim.toml"
     path.write_text('[providers.groq]\nstructured_output = "json_schema"\n', encoding="utf-8")
@@ -144,14 +144,19 @@ async def test_reasoning_effort_is_sent_when_configured() -> None:
     assert seen[0]["reasoning_effort"] == "low"
 
 
-async def test_reasoning_effort_is_omitted_by_default() -> None:
+def test_the_default_hosted_model_has_a_price_so_costs_can_be_capped() -> None:
+    assert BUILTIN_PROVIDERS["openrouter"].is_priced
+
+
+async def test_reasoning_effort_is_omitted_when_not_set() -> None:
     seen: list[dict[str, Any]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(json.loads(request.content))
         return httpx.Response(200, json=OK_BODY)
 
-    await make_provider(handler, BUILTIN_PROVIDERS["openrouter"]).complete(MESSAGES)
+    config = BUILTIN_PROVIDERS["openrouter"].model_copy(update={"reasoning_effort": None})
+    await make_provider(handler, config).complete(MESSAGES)
 
     assert "reasoning_effort" not in seen[0]
 

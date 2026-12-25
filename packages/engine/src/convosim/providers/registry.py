@@ -20,7 +20,7 @@ _OLLAMA_SLOTS_ENV_VAR = "OLLAMA_NUM_PARALLEL"
 _LONGEST_ANSWER = 6000
 
 # The Ollama default was the fastest of three models tried on an 8 GB GPU, and tied for best
-# as judge. The hosted model names are placeholders until they are benchmarked too.
+# as judge. OpenRouter's was chosen by the comparison in docs/lessons.md. Groq's is untested.
 BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
     "ollama": ProviderConfig(
         name="ollama",
@@ -47,8 +47,12 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         kind="hosted",
         base_url="https://openrouter.ai/api/v1",
         api_key_env="OPENROUTER_API_KEY",
-        model="meta-llama/llama-3.1-8b-instruct",
-        structured_output="json_object",
+        # The best of five at playing people, and as good a judge as any of the others.
+        model="deepseek/deepseek-v4.1-flash-1214",
+        reasoning_effort="none",
+        # Above the list price, because requests also go to dearer hosts. This is what was billed.
+        input_usd_per_mtok=0.04,
+        output_usd_per_mtok=0.6,
         max_output_tokens=_LONGEST_ANSWER,
     ),
     "fake": FAKE_CONFIG,

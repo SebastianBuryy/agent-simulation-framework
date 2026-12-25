@@ -183,9 +183,9 @@ output_usd_per_mtok = 0.18
 
 The price fields feed the estimated cost shown after a run and the `--max-cost` cap, which is refused for a provider without prices. They default to zero.
 
-`structured_output` controls how the judge asks for JSON. The default, `json_schema`, sends the full schema to the server. Servers that ignore or reject it can use `json_object`, which requests plain JSON mode and describes the shape in the system message instead. Groq and OpenRouter default to `json_object`, Ollama to `json_schema`.
+`structured_output` controls how the judge asks for JSON. The default, `json_schema`, sends the full schema to the server. Servers that ignore or reject it can use `json_object`, which requests plain JSON mode and describes the shape in the system message instead. Groq defaults to `json_object`, OpenRouter and Ollama to `json_schema`.
 
-`reasoning_effort` (`none`, `low`, `medium` or `high`) is passed to the server when set. The built-in Ollama provider uses `none`, because reasoning models otherwise spend most of their time on hidden reasoning that never reaches the conversation. Leave it unset for servers that reject the field.
+`reasoning_effort` (`none`, `low`, `medium` or `high`) is passed to the server when set. The built-in Ollama and OpenRouter providers use `none`, because reasoning models otherwise spend most of their time on hidden reasoning that never reaches the conversation. Leave it unset for servers that reject the field.
 
 `max_output_tokens` is the longest answer to ask for. Hosted servers set credit aside for it, so without a limit a small balance runs out as soon as several requests are open. Groq and OpenRouter use 6000, which leaves room for hidden reasoning. Ollama has no limit.
 
