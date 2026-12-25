@@ -165,6 +165,16 @@ class Limits(_Model):
     max_turns: int = Field(default=12, ge=2, le=40)
 
 
+class Compromise(_Model):
+    """The least the protagonist would accept when the goal is out of reach.
+
+    `statement` is what the protagonist is told, and `rule` is how a conversation is scored.
+    """
+
+    statement: str = Field(min_length=1)
+    rule: SuccessRule
+
+
 class Scenario(_Model):
     schema_version: Literal[1] = 1
     id: str
@@ -177,6 +187,7 @@ class Scenario(_Model):
     strategies: list[Strategy] = Field(min_length=1, max_length=4)
     outcomes: list[OutcomeSpec] = Field(min_length=1)
     success_rule: SuccessRule
+    compromise: Compromise | None = None
     limits: Limits = Limits()
 
     def participants(self) -> list[Persona]:
@@ -220,22 +231,27 @@ class Scenario(_Model):
         return self
 
     @model_validator(mode="after")
-    def _check_rule(self) -> Self:
+    def _check_rules(self) -> Self:
+        self._check_rule("success_rule", self.success_rule)
+        if self.compromise:
+            self._check_rule("compromise", self.compromise.rule)
+        return self
+
+    def _check_rule(self, field: str, rule: SuccessRule) -> None:
         outcomes = {o.name: o for o in self.outcomes}
         params = {p.name for p in self.parameters}
-        for cond in self.success_rule.conditions:
+        for cond in rule.conditions:
             outcome = outcomes.get(cond.outcome)
             if outcome is None:
-                raise ValueError(f"success_rule: unknown outcome '{cond.outcome}'")
+                raise ValueError(f"{field}: unknown outcome '{cond.outcome}'")
             if outcome.type == "text":
-                raise ValueError(f"success_rule: text outcome '{cond.outcome}' cannot be tested")
+                raise ValueError(f"{field}: text outcome '{cond.outcome}' cannot be tested")
             if cond.op == "in" and not isinstance(cond.value, list):
-                raise ValueError("success_rule: 'in' requires a list value")
+                raise ValueError(f"{field}: 'in' requires a list value")
             if cond.op in _ORDERING_OPS and outcome.type != "number":
                 raise ValueError(
-                    f"success_rule: '{cond.op}' requires a number outcome, "
+                    f"{field}: '{cond.op}' requires a number outcome, "
                     f"but '{cond.outcome}' is {outcome.type}"
                 )
             if isinstance(cond.value, ParamRef) and cond.value.param not in params:
-                raise ValueError(f"success_rule: unknown parameter '{cond.value.param}'")
-        return self
+                raise ValueError(f"{field}: unknown parameter '{cond.value.param}'")

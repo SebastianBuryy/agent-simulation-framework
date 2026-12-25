@@ -72,6 +72,21 @@ export type Answer = {
 };
 
 /**
+ * Compromise
+ *
+ * The least the protagonist would accept when the goal is out of reach.
+ *
+ * `statement` is what the protagonist is told, and `rule` is how a conversation is scored.
+ */
+export type Compromise = {
+    /**
+     * Statement
+     */
+    statement: string;
+    rule: SuccessRule;
+};
+
+/**
  * Condition
  */
 export type Condition = {
@@ -602,6 +617,10 @@ export type Run = {
      * Success
      */
     success: boolean | null;
+    /**
+     * Compromise
+     */
+    compromise: boolean;
     analysis: RunAnalysis | null;
     usage: Usage;
     /**
@@ -698,6 +717,10 @@ export type RunSummary = {
      * Success
      */
     success: boolean | null;
+    /**
+     * Compromise
+     */
+    compromise: boolean;
     /**
      * Ended Naturally
      */
@@ -808,6 +831,7 @@ export type Scenario = {
      */
     outcomes: Array<OutcomeSpec>;
     success_rule: SuccessRule;
+    compromise: Compromise | null;
     limits: Limits;
 };
 
@@ -891,6 +915,10 @@ export type SimulationDetail = {
      */
     successes: number;
     /**
+     * Compromises
+     */
+    compromises: number;
+    /**
      * Created At
      */
     created_at: string;
@@ -968,6 +996,10 @@ export type SimulationSummary = {
      * Successes
      */
     successes: number;
+    /**
+     * Compromises
+     */
+    compromises: number;
     /**
      * Created At
      */
@@ -1103,6 +1135,10 @@ export type StrategyReport = {
     status_counts: {
         [key: string]: number;
     };
+    /**
+     * Compromises
+     */
+    compromises: number;
 };
 
 /**

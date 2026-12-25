@@ -19,6 +19,7 @@ async function chooseDemo(page: Page) {
   await page.getByRole('option', { name: /Demo/ }).click()
 }
 
+const FINISHED = /, try \d+, (goal met|compromise|not met)/
 const goalOf = (page: Page) => page.getByLabel('Goal', { exact: true })
 const saveStatus = (page: Page) => page.getByRole('status').first()
 const startButton = (page: Page) => page.getByRole('button', { name: 'Start simulation' })
@@ -56,7 +57,7 @@ test('rehearse a conversation from the home page to a replay', async ({ page }) 
   await expect(page.getByRole('heading', { name: /^It (worked|didn’t work)/ })).toBeVisible({
     timeout: 20_000,
   })
-  await expect(page.getByRole('link', { name: /, try \d+, goal/ })).toHaveCount(20)
+  await expect(page.getByRole('link', { name: FINISHED })).toHaveCount(20)
   await expect(page).toHaveTitle(/^It (worked|didn’t work)/)
   for (const tab of await page.getByRole('tab').all()) {
     await tab.click()
@@ -116,7 +117,7 @@ test('conversations can be added to a finished simulation', async ({ page }) => 
   await page.goto('/rehearse/salary_negotiation')
   await chooseDemo(page)
   await page.getByRole('button', { name: 'Start simulation' }).click()
-  const finished = page.getByRole('link', { name: /, try \d+, goal/ })
+  const finished = page.getByRole('link', { name: FINISHED })
   const more = page.getByRole('button', { name: 'Run more' })
   await more.click({ timeout: 20_000 })
   await expect(finished).toHaveCount(20)
@@ -163,14 +164,17 @@ test('edit a scenario of your own, run it and see who turned up', async ({ page,
   await expect(page.getByText(/they will agree to almost anything/)).toBeVisible()
   await tom.getByRole('slider', { name: 'Tom, cold to warm, lowest' }).press('Home')
   await page.getByLabel('Name of approach 1').fill('Show the bills')
+  await page.getByLabel('The least you would accept').fill('Tom agreed to pay half')
   await expect(page.getByRole('status').first()).toHaveText('Saved')
   await page.reload()
+  await expect(page.getByLabel('The least you would accept')).toHaveValue('Tom agreed to pay half')
   await expect(page.getByLabel('Name of approach 1')).toHaveValue('Show the bills')
 
   await chooseDemo(page)
   await page.getByRole('button', { name: 'Start simulation' }).click()
   await page.getByRole('tab', { name: 'What may have mattered' }).click({ timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'Which Tom you met' })).toBeVisible()
+  await expect(page.getByText('with a compromise you would accept').first()).toBeVisible()
   await expectSoundPage(page)
   await page.getByRole('link', { name: 'Edit and run again' }).click()
   await expect(page.getByLabel('Name of approach 1')).toHaveValue('Show the bills')

@@ -11,6 +11,7 @@ from convosim.models.run import (
     Usage,
 )
 from convosim.models.scenario import (
+    Compromise,
     Condition,
     Limits,
     OutcomeSpec,
@@ -27,6 +28,7 @@ from convosim.models.traits import TRAITS, TraitLevels, TraitName, TraitRange
 __all__ = [
     "TRAITS",
     "Agreement",
+    "Compromise",
     "Condition",
     "Limits",
     "OutcomeSpec",

@@ -4,6 +4,7 @@ import asyncio
 import re
 from dataclasses import dataclass
 
+from convosim.analysis.agreement import is_quoted
 from convosim.builder.assemble import to_convince, to_scenario, with_real_name
 from convosim.builder.figures import invented_figures
 from convosim.builder.form import DraftForm, field_guide
@@ -99,6 +100,7 @@ async def draft_scenario(
             form = with_real_name(
                 DraftForm.model_validate_json(strip_reasoning(completion.text).strip())
             )
+            _drop_unsaid_least(form, description)
             _check_figures(form, description)
             _check_language(form, description)
             # Finds what is wrong with the form while it can still be sent back.
@@ -118,11 +120,18 @@ async def draft_scenario(
     raise DraftFailed(f"no usable draft after {usage.calls} attempts: {error}", usage)
 
 
+def _drop_unsaid_least(form: DraftForm, description: str) -> None:
+    """Only the user can say what they would settle for. They can still add it to the draft."""
+    if not is_quoted(form.goal.settling_words or "", description):
+        form.goal.least = None
+
+
 def _check_figures(form: DraftForm, description: str) -> None:
     """Raises `ValueError` when the goal names a figure that the user did not."""
-    if invented := invented_figures(form.goal.statement, description):
+    wanted = f"{form.goal.statement} {form.goal.least or ''}"
+    if invented := invented_figures(wanted, description):
         raise ValueError(
-            f"goal.statement: the description never says {' or '.join(invented)}. Write figures "
+            f"goal: the description never says {' or '.join(invented)}. Write figures "
             "exactly as the description does, and leave out any that it does not give"
         )
 

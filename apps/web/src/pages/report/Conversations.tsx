@@ -5,14 +5,11 @@ import type { RunSummary, SimulationDetail } from '../../api/generated/types.gen
 import { Button, Segmented } from '../../components/Controls'
 import { Card, ResultBadge } from '../../components/Surface'
 import { runNumber } from '../../lib/format'
+import { RESULT_NAME, resultOf } from '../../lib/result'
 
 const FIRST = 6
 
-const RESULTS = [
-  { value: 'all', label: 'All' },
-  { value: 'met', label: 'Goal met' },
-  { value: 'unmet', label: 'Not met' },
-]
+const option = (value: 'met' | 'compromise' | 'missed') => ({ value, label: RESULT_NAME[value] })
 
 /** Every conversation behind the charts, with the line that decided it. */
 export function Conversations({
@@ -29,8 +26,14 @@ export function Conversations({
   const [result, setResult] = useState('all')
   const [showsAll, setShowsAll] = useState(false)
   const matching = runs
-    .filter((run) => result === 'all' || (run.success === true) === (result === 'met'))
+    .filter((run) => result === 'all' || resultOf(run) === result)
     .toSorted((a, b) => a.id.localeCompare(b.id))
+  const options = [
+    { value: 'all', label: 'All' },
+    option('met'),
+    ...(simulation.scenario.compromise ? [option('compromise')] : []),
+    option('missed'),
+  ]
   const visible = showsAll ? matching : matching.slice(0, FIRST)
   return (
     <Card
@@ -44,7 +47,7 @@ export function Conversations({
               <X className="size-4" aria-label="Clear" />
             </Button>
           )}
-          <Segmented label="Result" value={result} options={RESULTS} onChange={setResult} />
+          <Segmented label="Result" value={result} options={options} onChange={setResult} />
         </div>
       }
     >
@@ -62,7 +65,7 @@ export function Conversations({
                 <span className="block text-sm font-normal text-muted">Try {runNumber(run.id)}</span>
               </span>
               <span>
-                <ResultBadge success={run.success} status={run.status} />
+                <ResultBadge result={resultOf(run)} />
               </span>
               <span className="text-sm leading-relaxed max-lg:col-span-full">
                 {run.turning_line ? (

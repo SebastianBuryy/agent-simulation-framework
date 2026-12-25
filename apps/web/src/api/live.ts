@@ -41,6 +41,7 @@ export function applyEvent(
         runs_finished: runs.length,
         runs_scored: runs.filter((run) => run.success !== null).length,
         successes: runs.filter((run) => run.success).length,
+        compromises: runs.filter((run) => run.compromise).length,
         report: event.report,
       },
       active: rest,

@@ -28,7 +28,7 @@ export function Objections({
     <Card
       title="What they pushed back on"
       detail="Conversations in which each concern came up, and how many still met the goal. Click one to read them."
-      action={rows.length > 0 && <ResultLegend />}
+      action={rows.length > 0 && <ResultLegend hasCompromise={false} />}
     >
       {rows.length === 0 && (
         <p className="text-muted">

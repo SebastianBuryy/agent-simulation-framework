@@ -68,6 +68,8 @@ class Run(BaseModel):
     ended_naturally: bool | None = None
     outcome_values: dict[str, OutcomeValue] = {}
     success: bool | None = None
+    # The goal was missed, but the result is one the protagonist would accept.
+    compromise: bool = False
     analysis: RunAnalysis | None = None
     usage: Usage = Usage()
     error: str | None = None

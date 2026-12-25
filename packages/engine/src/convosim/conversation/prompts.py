@@ -19,6 +19,11 @@ _RULES = (
     "Most messages need no marker. Only when the whole conversation is finished, because an offer "
     f"was clearly accepted or refused and goodbyes are said, add {END_MARKER} after your goodbye.",
 )
+_LEAST = (
+    "The least you would accept: {statement} Ask for what you really want first, and argue for "
+    "it. If they plainly will not go that far, take this or anything better rather than leave "
+    "with nothing. Never say that it is your minimum."
+)
 _WRAP_UP_TURNS = 3
 _WRAP_UP = (
     "Time is nearly up. Settle it now: accept what is on the table, refuse it, or make your "
@@ -85,6 +90,9 @@ def _system_prompt(
         )
     if strategy:
         sections.append(f"Your approach: {strategy.instructions}")
+    if scenario.compromise and persona.name == scenario.protagonist.name:
+        statement = scenario.compromise.statement.rstrip(" .")
+        sections.append(_LEAST.format(statement=f"{statement}."))
     sections.append("\n".join(_RULES))
     return "\n\n".join(sections)
 

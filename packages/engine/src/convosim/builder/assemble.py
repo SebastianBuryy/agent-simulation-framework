@@ -10,6 +10,7 @@ from convosim.builder.form import DraftForm, Other
 from convosim.builder.lines import Lines
 from convosim.models import (
     TRAITS,
+    Compromise,
     Condition,
     Limits,
     OutcomeSpec,
@@ -22,6 +23,7 @@ from convosim.models import (
 from convosim.models.traits import TraitName
 
 GOAL = "goal_met"
+MINIMUM = "minimum_met"
 _JOINS_LATER_AT = 4
 # Room to object, answer, get to the real worry and decide. The templates need this many too.
 _MAX_TURNS = 20
@@ -79,6 +81,7 @@ def to_scenario(form: DraftForm, lines: Mapping[str, Lines]) -> Scenario:
     Raises `ValueError` when the form contradicts itself.
     """
     me = form.main_person
+    least = _least(form)
     # Someone has to be there from the start, whatever the form says.
     everyone_is_late = all(other.joins_later for other in form.others)
     return Scenario(
@@ -107,7 +110,8 @@ def to_scenario(form: DraftForm, lines: Mapping[str, Lines]) -> Scenario:
         ],
         outcomes=_outcomes(form),
         limits=Limits(max_turns=_MAX_TURNS),
-        success_rule=SuccessRule(all_of=[Condition(outcome=GOAL, op="==", value=True)]),
+        success_rule=_holds(GOAL),
+        compromise=Compromise(statement=_sentence(least), rule=_holds(MINIMUM)) if least else None,
     )
 
 
@@ -207,6 +211,16 @@ def _brief(other: Other, form: DraftForm, lines: Lines) -> str:
     )
 
 
+def _holds(outcome: str) -> SuccessRule:
+    return SuccessRule(all_of=[Condition(outcome=outcome, op="==", value=True)])
+
+
+def _least(form: DraftForm) -> str | None:
+    """What the user would settle for, unless that is the goal itself."""
+    least = form.goal.least
+    return least if least and _sentence(least) != _sentence(form.goal.statement) else None
+
+
 def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
     met = _options(form.endings_if_met)
     not_met = [
@@ -217,14 +231,20 @@ def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
     if not not_met:
         raise ValueError("ending_without_agreement: has to differ from endings_if_met")
     needs_yes = form.goal.needs_agreement
-    return [
-        OutcomeSpec(
-            name=GOAL,
-            description=f"{HOLDS}{_sentence(form.goal.statement)}",
+    said_by = _who_must_agree(form) if needs_yes else None
+
+    def holds(name: str, statement: str) -> OutcomeSpec:
+        return OutcomeSpec(
+            name=name,
+            description=f"{HOLDS}{_sentence(statement)}",
             type="boolean",
             without_agreement=[False] if needs_yes else None,
-            said_by=_who_must_agree(form) if needs_yes else None,
-        ),
+            said_by=said_by,
+        )
+
+    least = _least(form)
+    return [
+        holds(GOAL, form.goal.statement),
         OutcomeSpec(
             name="ending",
             description="The option that best describes how the conversation ended.",
@@ -242,6 +262,7 @@ def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
             type="category",
             categories=["positive", "neutral", "strained"],
         ),
+        *([holds(MINIMUM, least)] if least else []),
     ]
 
 

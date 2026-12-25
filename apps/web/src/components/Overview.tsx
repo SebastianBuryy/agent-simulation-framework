@@ -5,6 +5,7 @@ import { percent, runNumber } from '../lib/format'
 import { Tip } from './Controls'
 import { Figure } from './Figure'
 import { Card } from './Surface'
+import { RESULT_NAME, resultOf } from '../lib/result'
 
 const FEWEST_COLUMNS = 4
 const MOST_COLUMNS = 12
@@ -40,6 +41,9 @@ export function Overview({
         <Key fill="bg-ink">{scenario.protagonist.name} (you)</Key>
         <Key fill="bg-accent">{scenario.counterparts.map((p) => p.name).join(' and ')}</Key>
         <Key fill="navy">Goal met</Key>
+        {scenario.compromise && (
+          <Key fill="bg-surface ring-2 ring-ink ring-inset">A compromise you would accept</Key>
+        )}
         <span className="text-muted">
           Each figure is one conversation, from top to bottom. Open one to read it.
         </span>
@@ -84,7 +88,12 @@ function Lane({
       <div>
         <h2 className="leading-tight font-bold tracking-tight">{strategy}</h2>
         {odds && odds.runs_scored > 0 ? (
-          <Odds successes={odds.successes} scored={odds.runs_scored} interval={odds.interval} />
+          <Odds
+            successes={odds.successes}
+            compromises={scenario.compromise ? odds.compromises : null}
+            scored={odds.runs_scored}
+            interval={odds.interval}
+          />
         ) : (
           <p className="mt-2 text-sm text-muted">
             {active.length > 0
@@ -188,8 +197,9 @@ const Finished = memo(function Finished({
   rows: number
   height: string
 }) {
-  const isMet = run.success === true
-  const result = isMet ? 'goal met' : run.status === 'completed' ? 'goal not met' : 'not scored'
+  const outcome = resultOf(run)
+  const isMet = outcome === 'met'
+  const result = RESULT_NAME[outcome].toLowerCase()
   const name = `${run.strategy}, try ${runNumber(run.id)}`
   return (
     <Tip
@@ -204,7 +214,7 @@ const Finished = memo(function Finished({
         to="/simulations/$simulationId/$runId"
         params={{ simulationId, runId: run.id }}
         aria-label={`${name}, ${result}`}
-        className={`drawn block rounded-xl p-2.5 transition duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift ${isMet ? 'navy' : 'bg-sunken'} ${height}`}
+        className={`drawn block rounded-xl p-2.5 transition duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift ${isMet ? 'navy' : outcome === 'compromise' ? 'bg-surface ring-2 ring-ink ring-inset' : 'bg-sunken'} ${height}`}
       >
         <Figure
           turns={run.shape}
@@ -220,10 +230,13 @@ const Finished = memo(function Finished({
 
 function Odds({
   successes,
+  compromises,
   scored,
   interval: [low, high],
 }: {
   successes: number
+  /** Nothing if you did not say what you would accept. */
+  compromises: number | null
   scored: number
   interval: [number, number]
 }) {
@@ -241,6 +254,11 @@ function Odds({
       <p className="mt-1.5 text-xs text-muted">
         In simulation, likely {percent(low)} to {percent(high)}
       </p>
+      {compromises !== null && (
+        <p className="mt-1 text-xs text-ink">
+          Plus {compromises} with a compromise you would accept
+        </p>
+      )}
     </>
   )
 }

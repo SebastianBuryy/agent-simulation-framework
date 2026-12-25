@@ -41,6 +41,7 @@ describe('applyEvent', () => {
     expect(s?.active).toEqual({})
     expect(s?.simulation.runs_finished).toBe(1)
     expect(s?.simulation.successes).toBe(1)
+    expect(s?.simulation.compromises).toBe(0)
   })
 
   it('counts only the runs that got a result as scored', () => {

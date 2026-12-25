@@ -25,6 +25,8 @@ _DISCLAIMER = "Results are from simulated conversations, not predictions of real
 
 
 class StrategyReport(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     strategy: str
     runs_total: int
     runs_scored: int
@@ -36,6 +38,8 @@ class StrategyReport(BaseModel):
     top_objections: list[tuple[str, int]]
     failure_points: list[str]
     status_counts: dict[str, int]
+    # Missed the goal, but ended in something the user would accept.
+    compromises: int = 0
 
 
 class Report(BaseModel):
@@ -86,6 +90,7 @@ def _strategy_report(scenario: Scenario, name: str, runs: list[Run]) -> Strategy
         runs_total=len(runs),
         runs_scored=len(scored),
         successes=successes,
+        compromises=sum(run.compromise for run in scored),
         success_rate=successes / len(scored) if scored else None,
         interval=wilson_interval(successes, len(scored)),
         numeric=_numeric_summaries(scenario, scored),

@@ -11,6 +11,9 @@ export function headline(simulation: SimulationDetail): string {
   if (status === 'failed' && finished === 0) return 'This broke off'
   if (finished === 0) return 'Stopped before any conversation ended'
   if (scored === 0) return 'No conversation got a result'
+  if (successes === 0 && simulation.compromises) {
+    return `Never the full goal, but ${compromises(simulation.compromises)} in ${scored}`
+  }
   if (successes === 0) return `It didn’t work in any of ${scored}`
   if (successes === scored) return 'It worked every time'
   return successes === 1 ? `It worked once in ${scored}` : `It worked ${successes} times in ${scored}`
@@ -41,12 +44,17 @@ function sentence(text: string | null): string {
   return text ? `${text.replace(/[.\s]+$/, '')}. ` : ''
 }
 
+const compromises = (count: number) => `${count} compromise${count === 1 ? '' : 's'}`
+
 /** How a simulation went, in a few words for the list of past ones. */
 export function tally(simulation: SimulationSummary): string {
   const { status, successes, runs_finished: finished, runs_scored: scored } = simulation
   if (status === 'running') return `${finished} of ${simulation.runs_total} done`
   if (finished === 0) return 'None finished'
-  return scored === 0 ? 'No results' : `${successes} of ${scored} met`
+  if (scored === 0) return 'No results'
+  const met = `${successes} of ${scored} met`
+  if (!simulation.compromises) return met
+  return `${met}, ${compromises(simulation.compromises)}`
 }
 
 const MOST_TRIES = 100

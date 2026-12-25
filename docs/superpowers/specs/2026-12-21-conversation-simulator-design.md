@@ -238,6 +238,7 @@ Failure handling:
 
 For each strategy:
 - **Success rate** on the primary outcome, with a **Wilson 95% interval** and the sample size always shown.
+- **Compromises:** a scenario can say what the least is that you would accept (`compromise`: a sentence for your side and a rule for scoring). A conversation that misses the goal but reaches this counts as a compromise. It is shown next to the success rate and never added to it.
 - For numeric outcomes: median, interquartile range, and the distribution.
 - For category outcomes: frequency of each category.
 - **Top objections:** one summarisation call clusters all per-run objection lists into a ranked list with frequencies.

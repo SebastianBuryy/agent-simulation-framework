@@ -90,7 +90,7 @@ function Scenario({ template }: { template: TemplateSummary }) {
 }
 
 function Past({ simulation }: { simulation: SimulationSummary }) {
-  const { successes, runs_scored: scored, runs_total: total } = simulation
+  const { successes, compromises, runs_scored: scored, runs_total: total } = simulation
   return (
     <Link
       to="/simulations/$simulationId"
@@ -105,7 +105,7 @@ function Past({ simulation }: { simulation: SimulationSummary }) {
         {Array.from({ length: total }, (_, index) => (
           <span
             key={index}
-            className={`max-w-6 grow rounded-[3px] ${index < successes ? 'bg-ink' : index < scored ? 'bg-unmet' : 'bg-line'}`}
+            className={`max-w-6 grow rounded-[3px] ${index < successes ? 'bg-ink' : index < successes + compromises ? 'bg-surface ring-1 ring-ink ring-inset' : index < scored ? 'bg-unmet' : 'bg-line'}`}
           />
         ))}
       </span>

@@ -12,6 +12,7 @@ import { RunPanel } from '../setup/RunPanel'
 import { Hints, TextField } from './fields'
 import { More } from './More'
 import { PersonCard } from './PersonCard'
+import { withLeast } from './least'
 import { withPerson } from './people'
 import { nextName } from './problems'
 import { useDraft } from './useDraft'
@@ -92,6 +93,19 @@ function Form({ id }: { id: string }) {
                   change({ outcomes: [{ ...goal, description }, ...draft.outcomes.slice(1)] })
                 }}
               />
+              <div className="mt-5">
+                <TextField
+                  label="The least you would accept"
+                  rows={2}
+                  value={draft.compromise?.statement ?? ''}
+                  onChange={(least) => {
+                    change(withLeast(draft, least))
+                  }}
+                />
+              </div>
+              <p className="mt-1 text-sm text-muted">
+                Optional. Conversations that end here, short of the goal, count as a compromise.
+              </p>
             </Card>
           )}
           <More scenario={draft} onChange={change} onPersonChange={changePerson} />

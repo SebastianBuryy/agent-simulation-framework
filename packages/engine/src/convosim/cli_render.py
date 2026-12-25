@@ -23,6 +23,9 @@ def render_report(report: Report) -> Table:
     table.add_column("Strategy", style="bold", no_wrap=True)
     table.add_column("Success rate", justify="right", no_wrap=True)
     table.add_column("Scored", justify="right")
+    has_compromises = any(strategy.compromises for strategy in report.strategies)
+    if has_compromises:
+        table.add_column("Compromise", justify="right")
     for name in outcomes:
         table.add_column(f"{_humanise(name)} (median)", justify="right", overflow="fold")
     table.add_column("Top objection")
@@ -32,6 +35,7 @@ def render_report(report: Report) -> Table:
             escape(strategy.strategy),
             _success_rate(strategy),
             f"{strategy.runs_scored}/{strategy.runs_total}",
+            *([str(strategy.compromises)] if has_compromises else []),
             *medians,
             escape(strategy.top_objections[0][0]) if strategy.top_objections else "-",
         )

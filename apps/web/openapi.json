@@ -804,6 +804,26 @@
         "title": "Answer",
         "description": "A common objection. `exchange` is None when no good reply turned up."
       },
+      "Compromise": {
+        "properties": {
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/SuccessRule"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statement",
+          "rule"
+        ],
+        "title": "Compromise",
+        "description": "The least the protagonist would accept when the goal is out of reach.\n\n`statement` is what the protagonist is told, and `rule` is how a conversation is scored."
+      },
       "Condition": {
         "properties": {
           "outcome": {
@@ -1758,6 +1778,11 @@
             ],
             "title": "Success"
           },
+          "compromise": {
+            "type": "boolean",
+            "title": "Compromise",
+            "default": false
+          },
           "analysis": {
             "anyOf": [
               {
@@ -1806,6 +1831,7 @@
           "ended_naturally",
           "outcome_values",
           "success",
+          "compromise",
           "analysis",
           "usage",
           "error",
@@ -1962,6 +1988,10 @@
             ],
             "title": "Success"
           },
+          "compromise": {
+            "type": "boolean",
+            "title": "Compromise"
+          },
           "ended_naturally": {
             "anyOf": [
               {
@@ -2042,6 +2072,7 @@
           "strategy",
           "status",
           "success",
+          "compromise",
           "ended_naturally",
           "moods",
           "traits",
@@ -2165,6 +2196,16 @@
           "success_rule": {
             "$ref": "#/components/schemas/SuccessRule"
           },
+          "compromise": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Compromise"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "limits": {
             "$ref": "#/components/schemas/Limits",
             "default": {
@@ -2186,6 +2227,7 @@
           "strategies",
           "outcomes",
           "success_rule",
+          "compromise",
           "limits"
         ],
         "title": "Scenario"
@@ -2292,6 +2334,10 @@
             "type": "integer",
             "title": "Successes"
           },
+          "compromises": {
+            "type": "integer",
+            "title": "Compromises"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2359,6 +2405,7 @@
           "runs_finished",
           "runs_scored",
           "successes",
+          "compromises",
           "created_at",
           "finished_at",
           "scenario",
@@ -2434,6 +2481,10 @@
             "type": "integer",
             "title": "Successes"
           },
+          "compromises": {
+            "type": "integer",
+            "title": "Compromises"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2466,6 +2517,7 @@
           "runs_finished",
           "runs_scored",
           "successes",
+          "compromises",
           "created_at",
           "finished_at"
         ],
@@ -2666,6 +2718,11 @@
             },
             "type": "object",
             "title": "Status Counts"
+          },
+          "compromises": {
+            "type": "integer",
+            "title": "Compromises",
+            "default": 0
           }
         },
         "type": "object",
@@ -2680,7 +2737,8 @@
           "categorical",
           "top_objections",
           "failure_points",
-          "status_counts"
+          "status_counts",
+          "compromises"
         ],
         "title": "StrategyReport"
       },

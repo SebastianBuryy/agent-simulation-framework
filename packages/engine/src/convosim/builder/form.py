@@ -93,7 +93,18 @@ class Goal(_Form):
         "'Dana agreed to a raise of 10% or more', or for news 'Sam can say what changes in May "
         "and leaves willing to work with Kim'. It covers every part and nothing more. A reader "
         "must be able to check it. Use only figures from the description, written as they are "
-        "there. If it names no amount, name none."
+        "there. If it names no amount, name none. Write only what they really want: what they "
+        "would settle for belongs in least, so never write 'or' and the smaller result here."
+    )
+    # Without this, the model made up a minimum for people who had not given one.
+    settling_words: _Text | None = Field(
+        description="The words in the description in which main_person says what they would "
+        "settle for if they cannot get all of it, copied exactly. Null if there are none. What "
+        "they want is not what they would settle for."
+    )
+    least: _Text | None = Field(
+        description="What settling_words come to, as a statement like the one above. Null if "
+        "there are none."
     )
     needs_agreement: bool = Field(
         description="True if main_person asks for something that the other side has to say yes to. "

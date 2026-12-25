@@ -108,6 +108,9 @@ async def test_simulation_runs_to_a_report(client: httpx.AsyncClient) -> None:
     assert plan["openings"][0]["run_id"] in {r["id"] for r in body["runs"] if r["success"]}
     listed = (await client.get("/api/simulations")).json()
     assert [s["id"] for s in listed] == [simulation_id]
+    for key, result in (("successes", "success"), ("compromises", "compromise")):
+        expected = sum(run[result] is True for run in body["runs"])
+        assert body[key] == listed[0][key] == expected
 
 
 async def test_run_detail_has_the_transcript(client: httpx.AsyncClient) -> None:

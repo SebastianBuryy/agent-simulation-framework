@@ -109,6 +109,8 @@ def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenari
             "outcomes": [
                 o.model_copy(update={"description": fill(o.description)}) for o in s.outcomes
             ],
+            "compromise": s.compromise
+            and s.compromise.model_copy(update={"statement": fill(s.compromise.statement)}),
             "parameter_values": resolved,
         }
     )
@@ -136,6 +138,8 @@ def _substituted_texts(s: Scenario) -> Iterator[str]:
         yield strategy.instructions
     for outcome in s.outcomes:
         yield outcome.description
+    if s.compromise:
+        yield s.compromise.statement
 
 
 def _check_value(p: Parameter, value: ParamValue) -> ParamValue:

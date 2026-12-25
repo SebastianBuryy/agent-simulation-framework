@@ -37,7 +37,7 @@ export function Distribution({
           ? 'One dot is one conversation.'
           : `One dot is one conversation. The dashed line is your goal of ${target}.`
       }
-      action={<ResultLegend />}
+      action={<ResultLegend hasCompromise={simulation.scenario.compromise !== null} />}
     >
       <ul className="space-y-4">
         {strategies.map((strategy) => {

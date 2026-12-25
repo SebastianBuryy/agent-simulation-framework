@@ -170,3 +170,6 @@ Still open:
 - **An English goal for a description in another language** is sent back. Quoted English examples in the form's instructions had turned 3 of 4 German drafts into English. Without them it was 2 of 8, and with the check 0 of 8.
 - **Everyone whose yes is needed has to give it** (`said_by`). The judge quotes each of them from their own messages, and code decides. On 15 labelled conversations with two people to convince it is right on all 15, in five runs of five. Without the check it was 12. Three of these were made by cutting a conversation short before the second yes.
 - The form asks about each person whether their yes is needed. Asked for a list of names in the goal, the model wrote "Mum and Dad" and then called them Sarah and David.
+- **The least you would accept** is only filled in if the description says it. The model has to copy the words, and code checks that they are there. Before, it made up a minimum in both drafts whose description had none. Now it did so in neither, but it left out 3 of 8 that were stated. The user can add it in the editor.
+
+Still open: in German, the goal sometimes takes in the smaller result as well ("repairs the heating or brings a heater"), so a compromise counts as the goal. This happened in both German drafts of the last test and in none of the six English ones.

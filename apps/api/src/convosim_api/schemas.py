@@ -133,6 +133,7 @@ class RunSummary(BaseModel):
     strategy: str
     status: RunStatus
     success: bool | None
+    compromise: bool
     ended_naturally: bool | None
     moods: dict[str, str]
     traits: dict[str, TraitLevels]
@@ -155,6 +156,7 @@ class SimulationSummary(BaseModel):
     runs_finished: int
     runs_scored: int = Field(description="Those with a result. The others failed.")
     successes: int
+    compromises: int
     created_at: datetime
     finished_at: datetime | None
 

@@ -3,7 +3,7 @@
 import operator
 from collections.abc import Callable, Mapping
 
-from convosim.models import Condition, OutcomeValue, ParamRef, SuccessRule
+from convosim.models import Condition, OutcomeValue, ParamRef, Scenario, SuccessRule
 
 _ORDERING: dict[str, Callable[[float, float], bool]] = {
     ">=": operator.ge,
@@ -11,6 +11,17 @@ _ORDERING: dict[str, Callable[[float, float], bool]] = {
     ">": operator.gt,
     "<": operator.lt,
 }
+
+
+def judge_result(
+    scenario: Scenario, outcome_values: Mapping[str, OutcomeValue]
+) -> tuple[bool, bool]:
+    """Returns whether the goal was met and, if not, whether it is an acceptable compromise."""
+    given = scenario.parameter_values
+    if evaluate_rule(scenario.success_rule, outcome_values, given):
+        return True, False
+    least = scenario.compromise
+    return False, least is not None and evaluate_rule(least.rule, outcome_values, given)
 
 
 def evaluate_rule(

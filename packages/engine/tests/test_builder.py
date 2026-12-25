@@ -69,6 +69,8 @@ def form() -> dict[str, Any]:
         "goal": {
             "parts": ["A date"],
             "statement": "Tom agreed to pay and to do it by January",
+            "settling_words": None,
+            "least": None,
             "needs_agreement": True,
         },
         "endings_if_met": ["Agreed a date"],
@@ -452,3 +454,41 @@ async def test_new_writes_a_draft_and_never_overwrites(
     assert await asyncio.to_thread(invoke) == 0
     assert load_scenario(path) == scenario
     assert await asyncio.to_thread(invoke) == cli.EXIT_USAGE
+
+
+async def test_what_you_would_settle_for_is_scored_apart(form: dict[str, Any]) -> None:
+    assert (await draft(form)).compromise is None
+
+    form["goal"] |= {"least": "Tom agreed to pay half by January", "settling_words": "owes me"}
+    scenario = await draft(form)
+    minimum = scenario.outcomes[-1]
+    assert scenario.compromise is not None
+    assert scenario.compromise.statement == "Tom agreed to pay half by January."
+    assert scenario.compromise.rule.conditions[0].outcome == minimum.name == "minimum_met"
+    assert "Tom agreed to pay half by January." in minimum.description
+    assert minimum.without_agreement == [False]
+
+
+async def test_settling_for_the_goal_itself_is_no_compromise(form: dict[str, Any]) -> None:
+    form["goal"] |= {"least": f"{form['goal']['statement']}.", "settling_words": "owes me"}
+    assert (await draft(form)).compromise is None
+
+
+async def test_the_least_may_not_name_an_amount_you_did_not(form: dict[str, Any]) -> None:
+    wrong = form | {
+        "goal": form["goal"]
+        | {"least": "Tom agreed to pay 75 euro", "settling_words": "Tom owes me"}
+    }
+    provider = replies(json.dumps(wrong), json.dumps(form))
+    await draft_scenario("Tom owes me money", provider)
+    assert "75" in forms_sent(provider)[1][-1]["content"]
+
+
+@pytest.mark.parametrize("words", [None, "half would do"], ids=["none", "never-said"])
+async def test_the_least_is_dropped_unless_you_said_it(
+    form: dict[str, Any], words: str | None
+) -> None:
+    form["goal"] |= {"least": "Tom agreed to pay in 3 parts", "settling_words": words}
+    provider = replies(json.dumps(form))
+    assert (await draft_scenario("Tom owes me money", provider)).scenario.compromise is None
+    assert len(forms_sent(provider)) == 1

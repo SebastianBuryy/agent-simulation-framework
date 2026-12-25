@@ -20,6 +20,13 @@ parameters:
     unit: "%"
     min: 1
     max: 100
+  - name: least_raise_percent
+    label: Least you would accept
+    type: number
+    default: 6
+    unit: "%"
+    min: 0
+    max: 100
   - name: leverage
     label: Your leverage
     type: text
@@ -163,5 +170,16 @@ success_rule:
       op: ">="
       value:
         param: target_raise_percent
+compromise:
+  statement: A firm raise of {{least_raise_percent}}% or more now.
+  rule:
+    all_of:
+      - outcome: agreement_reached
+        op: "=="
+        value: true
+      - outcome: final_raise_percent
+        op: ">="
+        value:
+          param: least_raise_percent
 limits:
   max_turns: 24

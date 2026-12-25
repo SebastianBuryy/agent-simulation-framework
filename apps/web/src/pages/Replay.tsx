@@ -11,6 +11,7 @@ import { Emphasis } from '../components/Emphasis'
 import { Bar } from '../components/Figure'
 import { Page } from '../components/Page'
 import { Card, ResultBadge } from '../components/Surface'
+import { resultOf } from '../lib/result'
 import { runNumber, words } from '../lib/format'
 
 const route = getRouteApi('/simulations/$simulationId/$runId')
@@ -35,7 +36,7 @@ export function Replay() {
         <h1 className="voice text-[clamp(2rem,3.2vw,3.25rem)]">
           {run.strategy}, try {runNumber(run.id)}
         </h1>
-        <ResultBadge success={run.success} status={run.status} />
+        <ResultBadge result={resultOf(run)} />
         <Neighbours run={run} simulation={simulation} />
       </div>
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_22rem]">

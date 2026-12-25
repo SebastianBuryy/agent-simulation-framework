@@ -32,6 +32,9 @@ from convosim_api.tables import RunRow, ScenarioRow, SimulationRow
 _MIGRATIONS = Path(__file__).parent / "migrations"
 _HISTORY_LIMIT = 50
 
+# Whether the goal was met, and whether it was a compromise. Runs from before have no compromise.
+type _Result = tuple[bool | None, bool | None]
+
 # How long a write waits while another program has the database locked.
 BUSY_TIMEOUT_MS = 30_000
 
@@ -151,13 +154,17 @@ class Store:
                     .limit(_HISTORY_LIMIT)
                 )
             ).all()
-            columns = (RunRow.simulation_id, RunRow.data["success"].as_boolean())
+            columns = (
+                RunRow.simulation_id,
+                RunRow.data["success"].as_boolean(),
+                RunRow.data["compromise"].as_boolean(),
+            )
             ids = [row.id for row in rows]
             results = await session.execute(select(*columns).where(RunRow.simulation_id.in_(ids)))
-            successes: dict[str, list[bool | None]] = {row.id: [] for row in rows}
-            for simulation_id, success in results:
-                successes[simulation_id].append(success)
-        return [SimulationSummary(**_summary(row, successes[row.id])) for row in rows]
+            found: dict[str, list[_Result]] = {row.id: [] for row in rows}
+            for simulation_id, success, compromise in results:
+                found[simulation_id].append((success, compromise))
+        return [SimulationSummary(**_summary(row, found[row.id])) for row in rows]
 
     async def get(self, simulation_id: str) -> SimulationDetail | None:
         async with self._session() as session:
@@ -171,7 +178,7 @@ class Store:
         themes = [ObjectionTheme.model_validate(theme) for theme in row.objection_themes or ()]
         advice = Advice.model_validate(row.advice) if row.advice else None
         return SimulationDetail(
-            **_summary(row, [run.success for run in runs]),
+            **_summary(row, [(run.success, run.compromise) for run in runs]),
             scenario=scenario,
             max_cost_usd=row.max_cost_usd,
             error=row.error,
@@ -255,7 +262,7 @@ def _scenario_summary(row: ScenarioRow) -> ScenarioSummary:
     )
 
 
-def _summary(row: SimulationRow, successes: Sequence[bool | None]) -> dict[str, Any]:
+def _summary(row: SimulationRow, results: Sequence[_Result]) -> dict[str, Any]:
     return {
         "id": row.id,
         "template_id": row.template_id,
@@ -266,9 +273,10 @@ def _summary(row: SimulationRow, successes: Sequence[bool | None]) -> dict[str, 
         "status": row.status,
         "runs_per_strategy": row.runs_per_strategy,
         "runs_total": row.runs_per_strategy * len(row.scenario["strategies"]),
-        "runs_finished": len(successes),
-        "runs_scored": sum(success is not None for success in successes),
-        "successes": sum(success is True for success in successes),
+        "runs_finished": len(results),
+        "runs_scored": sum(success is not None for success, _ in results),
+        "successes": sum(success is True for success, _ in results),
+        "compromises": sum(compromise is True for _, compromise in results),
         "created_at": row.created_at.replace(tzinfo=UTC),
         "finished_at": row.finished_at and row.finished_at.replace(tzinfo=UTC),
     }

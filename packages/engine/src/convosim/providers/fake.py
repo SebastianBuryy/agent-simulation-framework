@@ -63,6 +63,8 @@ _DRAFT: dict[str, Any] = {
     "goal": {
         "parts": ["A date for the money"],
         "statement": "Tom agreed to a date for paying Alex back",
+        "settling_words": None,
+        "least": None,
         "needs_agreement": True,
     },
     "endings_if_met": ["Date agreed"],

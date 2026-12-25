@@ -21,7 +21,7 @@ from convosim.conversation.loop import run_conversation
 from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import Run, Scenario, Strategy, TraitLevels, Turn
 from convosim.providers.base import Provider, ProviderError
-from convosim.rules import evaluate_rule
+from convosim.rules import judge_result
 from convosim.scenario_io import is_resolved
 from convosim.stopping import (
     MAX_RUNS_PER_STRATEGY,
@@ -315,9 +315,7 @@ class _Simulation:
         )
         run.outcome_values = judged.outcome_values
         run.analysis = judged.analysis
-        run.success = evaluate_rule(
-            self._scenario.success_rule, judged.outcome_values, self._scenario.parameter_values
-        )
+        run.success, run.compromise = judge_result(self._scenario, judged.outcome_values)
         run.status = "completed"
 
 
