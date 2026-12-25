@@ -48,6 +48,24 @@ def test_earliest_addressed_wins() -> None:
     assert _next(state, "Alex", "Dana, then Priya, your view?") == "Dana"
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Dana, I hear you. Priya, what is holding you back?",
+        "Dana, I hear you. Priya, you have not said much. What is holding you back?",
+        "Thank you, Dana. Priya, I need a yes from you too.",
+        "Dana, that helps, and I won't push. So Priya, I'll ask you plainly: will you agree?",
+    ],
+)
+def test_whoever_is_asked_last_answers(text: str) -> None:
+    assert _next(SpeakerState(), "Alex", text) == "Priya"
+
+
+def test_a_question_without_a_name_goes_to_whoever_was_named_before_it() -> None:
+    text = "Priya has a point. Dana, you run the budget. Is there room?"
+    assert _next(SpeakerState(), "Alex", text) == "Dana"
+
+
 def test_self_mention_ignored() -> None:
     assert _next(SpeakerState(), "Dana", "As Dana, I disagree.") == "Alex"
 
