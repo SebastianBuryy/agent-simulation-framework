@@ -156,6 +156,23 @@ async def test_reasoning_effort_is_omitted_by_default() -> None:
     assert "reasoning_effort" not in seen[0]
 
 
+@pytest.mark.parametrize(
+    ("name", "limited"), [("openrouter", True), ("groq", True), ("ollama", False)]
+)
+async def test_hosted_answers_have_a_longest_length(name: str, limited: bool) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=OK_BODY)
+
+    config = BUILTIN_PROVIDERS[name]
+    await make_provider(handler, config).complete(MESSAGES)
+
+    assert ("max_tokens" in seen[0]) is limited
+    assert seen[0].get("max_tokens") == config.max_output_tokens
+
+
 def test_ollama_runs_without_reasoning_by_default() -> None:
     assert BUILTIN_PROVIDERS["ollama"].reasoning_effort == "none"
 

@@ -187,6 +187,8 @@ The price fields feed the estimated cost shown after a run and the `--max-cost` 
 
 `reasoning_effort` (`none`, `low`, `medium` or `high`) is passed to the server when set. The built-in Ollama provider uses `none`, because reasoning models otherwise spend most of their time on hidden reasoning that never reaches the conversation. Leave it unset for servers that reject the field.
 
+`max_output_tokens` is the longest answer to ask for. Hosted servers set credit aside for it, so without a limit a small balance runs out as soon as several requests are open. Groq and OpenRouter use 6000, which leaves room for hidden reasoning. Ollama has no limit.
+
 ## Development
 
 ```sh

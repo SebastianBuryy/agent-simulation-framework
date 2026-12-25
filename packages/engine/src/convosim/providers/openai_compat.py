@@ -173,6 +173,7 @@ class OpenAICompatProvider:
                         temperature=temperature,
                         response_format=response_format,
                         reasoning_effort=reasoning_effort,
+                        max_tokens=self.config.max_output_tokens or openai.omit,
                     )
                     self._has_answered = True
                     return _parse(response)

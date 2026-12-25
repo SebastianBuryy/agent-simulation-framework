@@ -16,6 +16,8 @@ DEFAULT_CONFIG_FILE = Path("convosim.toml")
 # Ollama reads this itself and answers one request at a time without it. Reading it here too
 # makes one setting enough to play that many conversations side by side.
 _OLLAMA_SLOTS_ENV_VAR = "OLLAMA_NUM_PARALLEL"
+# Twice what the longest answer, a drafted scenario, needs.
+_LONGEST_ANSWER = 6000
 
 # The Ollama default was the fastest of three models tried on an 8 GB GPU, and tied for best
 # as judge. The hosted model names are placeholders until they are benchmarked too.
@@ -36,6 +38,7 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         api_key_env="GROQ_API_KEY",
         model="openai/gpt-oss-20b",
         structured_output="json_object",
+        max_output_tokens=_LONGEST_ANSWER,
         # This model always reasons. "low" is the least it accepts.
         reasoning_effort="low",
     ),
@@ -46,6 +49,7 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
         api_key_env="OPENROUTER_API_KEY",
         model="meta-llama/llama-3.1-8b-instruct",
         structured_output="json_object",
+        max_output_tokens=_LONGEST_ANSWER,
     ),
     "fake": FAKE_CONFIG,
 }

@@ -38,6 +38,9 @@ class ProviderConfig(BaseModel):
     timeout_s: float = Field(default=120.0, gt=0)
     structured_output: Literal["json_schema", "json_object"] = "json_schema"
     reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
+    # Hosted servers set credit aside for the longest answer a request may get. Without a limit
+    # that is the model's own, and a handful of requests at once use up a small balance.
+    max_output_tokens: int | None = Field(default=None, ge=1)
 
     @property
     def concurrency(self) -> int:
