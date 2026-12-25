@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from convosim.analysis.agreement import evidence_needed
+from convosim.analysis.statements import speakers_needed
 from convosim.conversation.prompts import transcript_line
 from convosim.models import OutcomeSpec, Scenario, Turn
 from convosim.providers.base import ChatMessage
@@ -49,6 +50,17 @@ _EVIDENCE_INSTRUCTIONS = {
     "last_answer": _ANSWER_INSTRUCTIONS,
 }
 
+_STATEMENT_INSTRUCTIONS = (
+    "Fill in statements for these outcomes. Each is true only if every person listed for it said "
+    "so themselves:\n{needed}\n"
+    "For each person give the # and the key words, copied exactly, of the last message in which "
+    "they themselves speak to it. Use only messages that start with that person's name. "
+    "shows_it is true if those words are enough by the outcome's own description, given below. "
+    "Where it asks for a yes, a yes that also says how it should be done is still a yes, but "
+    "wanting to consider it or see something first is not. Nobody can speak for someone else, "
+    "and silence is not enough."
+)
+
 _FINDINGS_INSTRUCTIONS = (
     "For turning_point, give the # of the message that decided how this conversation ended, and "
     "one sentence on why it did. For objections, list the reasons the others gave for resisting "
@@ -72,6 +84,9 @@ def build_judge_messages(scenario: Scenario, transcript: Sequence[Turn]) -> list
     if evidence := evidence_needed(scenario):
         instructions = _EVIDENCE_INSTRUCTIONS[evidence]
         sections.append(instructions.format(protagonist=scenario.protagonist.name))
+    if people := speakers_needed(scenario):
+        needed = "\n".join(f"- {outcome}: {', '.join(names)}" for outcome, names in people.items())
+        sections.append(_STATEMENT_INSTRUCTIONS.format(needed=needed))
     sections.append(f"Outcomes to report:\n{outcomes}")
     sections.append(_FINDINGS_INSTRUCTIONS.format(protagonist=scenario.protagonist.name))
     lines = "\n".join(_judge_line(turn) for turn in transcript) or "(No one spoke.)"

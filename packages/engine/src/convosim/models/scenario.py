@@ -70,6 +70,9 @@ class OutcomeSpec(_Model):
     `without_agreement` lists the values the outcome may take when the two sides
     did not agree on anything. Any other value then becomes the first one listed.
 
+    `said_by` names the counterparts who must each say so in their own words. Without words
+    from every one of them the outcome is false, whatever the judge thinks.
+
     `percent_above` names a number parameter and makes the outcome a percentage above it.
     The judge then reports the figure people named and code works out the percentage.
     """
@@ -79,6 +82,7 @@ class OutcomeSpec(_Model):
     type: Literal["boolean", "number", "category", "text"]
     categories: list[str] | None = None
     without_agreement: list[bool | float | str] | None = None
+    said_by: list[str] | None = None
     percent_above: str | None = None
     min: float | None = None
     max: float | None = None
@@ -99,6 +103,12 @@ class OutcomeSpec(_Model):
             raise ValueError(f"outcome '{self.name}': min is above max")
         if self.type != "number" and self.percent_above is not None:
             raise ValueError(f"outcome '{self.name}': percent_above is only valid for number type")
+        return self
+
+    @model_validator(mode="after")
+    def _check_said_by(self) -> Self:
+        if self.said_by is not None and self.type != "boolean":
+            raise ValueError(f"outcome '{self.name}': said_by is only valid for boolean type")
         return self
 
     @model_validator(mode="after")

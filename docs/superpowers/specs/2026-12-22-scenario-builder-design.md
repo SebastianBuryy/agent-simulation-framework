@@ -161,7 +161,12 @@ The final version was not run on the first eight descriptions again, so there is
 
 Still open:
 - How hard a draft is still swings from one to the next, from never to always. One offer that fits too well settles it at once.
-- The goal can get an amount nobody asked for. The neighbour had to accept 100 euro when half was 200. On the hedge alone, 12 of 18 agreed.
-- The ways it could end often leave out "no agreement", so refusals get a wrong label.
 - The hardest thing the user mentions can get lost, such as a stepdaughter saying "you're not my dad".
-- When several people have to agree, the judge can take one person's yes for all of them.
+
+## Checks by code (2026-12-25, `gemma4:e4b-it-qat`)
+
+- **Figures in the goal** have to be in the description, or the form goes back with the reason. Before, a neighbour had to accept 100 euro when half was 200. Amounts written as words are not caught.
+- **Every draft has an ending without a deal.** It has a field of its own, because in a list with the other bad endings it was missing in 2 of 12 drafts. If the goal was not met, code keeps the judge from choosing one of the good endings.
+- **An English goal for a description in another language** is sent back. Quoted English examples in the form's instructions had turned 3 of 4 German drafts into English. Without them it was 2 of 8, and with the check 0 of 8.
+- **Everyone whose yes is needed has to give it** (`said_by`). The judge quotes each of them from their own messages, and code decides. On 15 labelled conversations with two people to convince it is right on all 15, in five runs of five. Without the check it was 12. Three of these were made by cutting a conversation short before the second yes.
+- The form asks about each person whether their yes is needed. Asked for a list of names in the goal, the model wrote "Mum and Dad" and then called them Sarah and David.

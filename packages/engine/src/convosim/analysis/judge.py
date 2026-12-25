@@ -16,6 +16,12 @@ from convosim.analysis.agreement import (
     without_agreement,
 )
 from convosim.analysis.judge_prompts import build_judge_messages
+from convosim.analysis.statements import (
+    Statement,
+    speakers_needed,
+    statements_schema,
+    without_unsaid,
+)
 from convosim.conversation.cleaning import strip_reasoning
 from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import (
@@ -41,6 +47,7 @@ class _Reply(BaseModel):
     objections: list[str]
     final_proposal: FinalProposal | None = None
     last_answer: LastAnswer | None = None
+    statements: dict[str, dict[str, Statement]] = {}
 
 
 class JudgeFailed(RuntimeError):
@@ -58,8 +65,8 @@ class JudgeResult:
     usage: Usage
 
 
-def judge_schema(scenario: Scenario) -> dict[str, Any]:
-    """Builds the JSON Schema that constrains the judge's reply."""
+def judge_schema(scenario: Scenario, turns: Sequence[Turn] = ()) -> dict[str, Any]:
+    """Builds the JSON Schema that constrains the judge's reply about `turns`."""
     names = [outcome.name for outcome in scenario.outcomes]
     schema: dict[str, Any] = {
         "type": "object",
@@ -88,8 +95,11 @@ def judge_schema(scenario: Scenario) -> dict[str, Any]:
         "required": ["outcomes", "turning_point", "objections"],
         "additionalProperties": False,
     }
+    # Models fill fields in order, so the evidence comes before the verdicts built on it.
+    if statements := statements_schema(speakers_needed(scenario), turns):
+        schema["properties"] = {"statements": statements, **schema["properties"]}
+        schema["required"] = ["statements", *schema["required"]]
     if evidence := evidence_needed(scenario):
-        # Models fill fields in order, so the evidence comes before the verdicts built on it.
         schema["properties"] = {evidence: EVIDENCE_SCHEMAS[evidence], **schema["properties"]}
         schema["required"] = [evidence, *schema["required"]]
     return schema
@@ -129,7 +139,7 @@ async def judge_run(
     Makes at most `1 + max_repairs` calls at temperature 0. Raises `JudgeFailed`
     when none of them yields a valid reply.
     """
-    schema = judge_schema(scenario)
+    schema = judge_schema(scenario, turns)
     messages = build_judge_messages(scenario, turns)
     usage = Usage()
     error = "no attempt was made"
@@ -163,6 +173,7 @@ def _parse(
     """Parses one reply. Raises `ValueError` (including JSON errors) when it is unusable."""
     reply = _Reply.model_validate_json(strip_reasoning(text).strip())
     values = validate_outcome_values(scenario.outcomes, reply.outcomes, scenario.parameter_values)
+    values = without_unsaid(values, reply.statements, scenario, turns)
     agreement = None
     match evidence_needed(scenario):
         case "final_proposal":

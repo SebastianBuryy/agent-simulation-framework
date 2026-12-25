@@ -1,9 +1,11 @@
 """Drafts a scenario from a plain description."""
 
 import asyncio
+import re
 from dataclasses import dataclass
 
 from convosim.builder.assemble import to_convince, to_scenario, with_real_name
+from convosim.builder.figures import invented_figures
 from convosim.builder.form import DraftForm, field_guide
 from convosim.builder.lines import Lines, write_lines
 from convosim.conversation.cleaning import strip_reasoning
@@ -35,6 +37,14 @@ _INSTRUCTIONS = (
 # Said last. Anywhere earlier, the English examples turned a Spanish draft into English.
 _LANGUAGE = "(Fill in every field in the language that the description above is written in.)"
 
+
+# Common words that are not also words of German, Spanish, French or Italian.
+_ENGLISH = {
+    *("the", "and", "to", "of", "with", "for", "my", "is", "it", "that", "this"),
+    *("she", "they", "have", "want", "by", "agrees", "agreed"),
+}
+# Fewer words than this can be English without any of those, as in "Tom owes me money".
+_ENOUGH_WORDS = 8
 
 _NO_LINES = Lines(fact="-", offer="-")
 
@@ -89,6 +99,8 @@ async def draft_scenario(
             form = with_real_name(
                 DraftForm.model_validate_json(strip_reasoning(completion.text).strip())
             )
+            _check_figures(form, description)
+            _check_language(form, description)
             # Finds what is wrong with the form while it can still be sent back.
             to_scenario(form, {other.name: _NO_LINES for other in to_convince(form)})
         except ValueError as exc:
@@ -104,6 +116,33 @@ async def draft_scenario(
             continue
         return await _finished(description, form, provider, model, usage)
     raise DraftFailed(f"no usable draft after {usage.calls} attempts: {error}", usage)
+
+
+def _check_figures(form: DraftForm, description: str) -> None:
+    """Raises `ValueError` when the goal names a figure that the user did not."""
+    if invented := invented_figures(form.goal.statement, description):
+        raise ValueError(
+            f"goal.statement: the description never says {' or '.join(invented)}. Write figures "
+            "exactly as the description does, and leave out any that it does not give"
+        )
+
+
+def _check_language(form: DraftForm, description: str) -> None:
+    """Raises `ValueError` for an English goal when the description is not in English.
+
+    Small models slip into the language of their instructions, and into no other.
+    """
+    words = _words(description)
+    is_foreign = len(words) >= _ENOUGH_WORDS and _ENGLISH.isdisjoint(words)
+    if is_foreign and len(_ENGLISH.intersection(_words(form.goal.statement))) > 1:
+        raise ValueError(
+            "goal.statement: is in English, but the description is not. Write every field in "
+            "the language of the description"
+        )
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold())
 
 
 async def _finished(

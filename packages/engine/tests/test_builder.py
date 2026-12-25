@@ -31,6 +31,7 @@ def person(name: str, *, joins_later: bool = False) -> dict[str, Any]:
         "first_objection": f"{name} thinks it can wait",
         "real_worry": f"{name} is afraid of having to move out",
         "on_main_persons_side": False,
+        "has_to_agree": True,
         "moods": ["tired after work", "in a good mood"],
         "warmth": 5,
         "patience": 1,
@@ -67,10 +68,12 @@ def form() -> dict[str, Any]:
         ],
         "goal": {
             "parts": ["A date"],
-            "statement": "Tom agreed to pay by January",
+            "statement": "Tom agreed to pay and to do it by January",
             "needs_agreement": True,
         },
-        "endings": ["Agreed a date", "Put off", "put off"],
+        "endings_if_met": ["Agreed a date"],
+        "ending_without_agreement": "No agreement",
+        "endings_if_not": ["Put off", "put off"],
     }
 
 
@@ -127,7 +130,8 @@ async def test_your_side_is_given_the_facts_and_what_to_say(form: dict[str, Any]
         "- When Tom objects, this counts most: Tom could pay 170 euro now and 170 in February.",
         '- When it is clear what really worries Tom, Alex can offer: "You can stay here."',
         NO_REPEATS,
-        "Alex's goal: Tom agreed to pay by January. Ask for it in plain words before the end.",
+        "Alex's goal: Tom agreed to pay and to do it by January. "
+        "Ask for it in plain words before the end.",
     ]
 
 
@@ -147,7 +151,7 @@ async def test_someone_always_has_to_be_convinced(form: dict[str, Any]) -> None:
 
 async def test_a_limit_never_rules_out_the_goal(form: dict[str, Any]) -> None:
     brief = (await draft(form)).counterparts[0].private_brief
-    assert f"Tom's limit: {LIMIT}Tom agreed to pay by January.\n" in brief
+    assert f"Tom's limit: {LIMIT}Tom agreed to pay and to do it by January.\n" in brief
 
 
 async def test_your_lines_are_written_from_your_own_words(form: dict[str, Any]) -> None:
@@ -208,11 +212,90 @@ async def test_drafted_people_vary_around_their_usual_character(form: dict[str, 
 async def test_the_goal_decides_success(form: dict[str, Any]) -> None:
     goal, ending, _ = (await draft(form)).outcomes
     assert goal.without_agreement == [False]
-    assert "Tom agreed to pay by January." in goal.description
-    assert ending.categories == ["agreed_a_date", "put_off"]
+    assert "Tom agreed to pay and to do it by January." in goal.description
+    assert ending.categories == ["agreed_a_date", "no_agreement", "put_off"]
+    assert ending.without_agreement == ["no_agreement", "put_off"]
 
     form["goal"]["needs_agreement"] = False
-    assert (await draft(form)).outcomes[0].without_agreement is None
+    goal, ending, _ = (await draft(form)).outcomes
+    assert goal.without_agreement is None
+    assert ending.without_agreement is None
+
+
+async def test_an_ending_cannot_be_both_good_and_bad(form: dict[str, Any]) -> None:
+    form["endings_if_not"] = ["agreed a date"]
+    ending = (await draft(form)).outcomes[1]
+    assert ending.categories == ["agreed_a_date", "no_agreement"]
+    assert ending.without_agreement == ["no_agreement"]
+
+
+async def test_a_draft_needs_an_ending_without_the_goal(form: dict[str, Any]) -> None:
+    same = form | {"ending_without_agreement": "agreed a date", "endings_if_not": []}
+    provider = replies(json.dumps(same), json.dumps(form))
+    await draft_scenario("Tom owes me money", provider)
+    assert "ending_without_agreement" in forms_sent(provider)[1][-1]["content"]
+
+
+async def test_a_draft_in_the_wrong_language_is_sent_back(form: dict[str, Any]) -> None:
+    german = form | {"goal": form["goal"] | {"statement": "Tom stimmt einem Plan zu"}}
+    provider = replies(json.dumps(form), json.dumps(german))
+    result = await draft_scenario(
+        "Tom schuldet mir seit Monaten Geld und weicht mir aus.", provider
+    )
+    assert "language" in forms_sent(provider)[1][-1]["content"]
+    assert "Tom stimmt einem Plan zu" in result.scenario.outcomes[0].description
+
+
+@pytest.mark.parametrize(
+    ("needed", "said_by"),
+    [([True, False], None), ([True, True], ["Tom", "Mia"]), ([False, False], None)],
+    ids=["one", "both", "nobody"],
+)
+async def test_everyone_whose_yes_is_needed_has_to_give_it(
+    form: dict[str, Any], needed: list[bool], said_by: list[str] | None
+) -> None:
+    for other, has_to_agree in zip(form["others"], needed, strict=True):
+        other["has_to_agree"] = has_to_agree
+    assert (await draft(form)).outcomes[0].said_by == said_by
+
+
+async def test_news_needs_nobodys_yes(form: dict[str, Any]) -> None:
+    form["goal"]["needs_agreement"] = False
+    assert (await draft(form)).outcomes[0].said_by is None
+
+
+@pytest.mark.parametrize(
+    ("description", "statement"),
+    [
+        ("Tom owes me 340 euro", "Tom agreed to pay 340 euro"),
+        ("Tom owes me \u20ac1,200", "Tom agreed to pay 1200 euro"),
+        ("Tom me debe 1.200 euros", "Tom acepta pagar 1200 euros"),
+        ("Tom owes me 340.00", "Tom agreed to pay 340"),
+        ("It is 1.5 percent", "Tom agreed to 1.5 percent"),
+        ("Tom owes me money", "Tom agreed to pay half"),
+    ],
+)
+async def test_a_goal_may_use_the_figures_you_gave(
+    form: dict[str, Any], description: str, statement: str
+) -> None:
+    form["goal"]["statement"] = statement
+    result = await draft_scenario(description, provider := replies(json.dumps(form)))
+    assert len(forms_sent(provider)) == 1
+    assert statement in result.scenario.outcomes[0].description
+
+
+@pytest.mark.parametrize(
+    ("description", "invented"),
+    [("Tom owes me money", "100"), ("We split 400 euro in half", "100"), ("It is 1.5 km", "15")],
+)
+async def test_an_amount_you_never_named_is_sent_back(
+    form: dict[str, Any], description: str, invented: str
+) -> None:
+    wrong = form | {"goal": form["goal"] | {"statement": f"Tom agreed to pay {invented} euro"}}
+    provider = replies(json.dumps(wrong), json.dumps(form))
+    result = await draft_scenario(description, provider)
+    assert invented in forms_sent(provider)[1][-1]["content"]
+    assert "by January" in result.scenario.outcomes[0].description
 
 
 async def test_the_forms_own_name_for_you_never_reaches_the_scenario(form: dict[str, Any]) -> None:
@@ -266,7 +349,8 @@ async def test_a_figure_in_the_name_of_an_approach_is_kept(form: dict[str, Any],
 async def test_endings_stay_readable_and_apart_in_any_language(
     form: dict[str, Any], endings: list[str], options: list[str]
 ) -> None:
-    form["endings"] = endings
+    form["endings_if_met"], form["endings_if_not"] = endings[:1], []
+    form["ending_without_agreement"] = endings[1]
     assert (await draft(form)).outcomes[1].categories == options
 
 

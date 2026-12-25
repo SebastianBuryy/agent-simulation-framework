@@ -47,6 +47,7 @@ _DRAFT: dict[str, Any] = {
             "first_objection": "Tom thinks the bills were higher than they should be.",
             "real_worry": "Tom is afraid that Alex wants him to move out.",
             "on_main_persons_side": False,
+            "has_to_agree": True,
             "moods": ["tired after a late shift", "cheerful, with friends coming over"],
             "warmth": 4,
             "patience": 2,
@@ -64,7 +65,9 @@ _DRAFT: dict[str, Any] = {
         "statement": "Tom agreed to a date for paying Alex back",
         "needs_agreement": True,
     },
-    "endings": ["Date agreed", "Put off", "Argument"],
+    "endings_if_met": ["Date agreed"],
+    "ending_without_agreement": "No agreement",
+    "endings_if_not": ["Put off", "Argument"],
 }
 """What the scripted provider drafts, whatever the description says."""
 
@@ -117,6 +120,17 @@ def _fake_answer(transcript: str) -> dict[str, Any]:
     return {"turn": turn, "quote": quote}
 
 
+def _fake_statement(transcript: str, name: str) -> dict[str, Any]:
+    """Cites the last line by `name`."""
+    lines = [
+        (int(turn), text)
+        for turn, speaker, text in _JUDGE_LINE.findall(transcript)
+        if speaker == name
+    ]
+    turn, quote = lines[-1] if lines else (0, "")
+    return {"turn": turn, "quote": quote, "shows_it": True}
+
+
 def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str:
     properties = schema.get("properties", {})
     if "approaches" in properties:
@@ -150,6 +164,11 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
     }
     if "final_proposal" in properties:
         reply["final_proposal"] = _fake_proposal(transcript) if seed % 2 == 0 else None
+    if "statements" in properties:
+        reply["statements"] = {
+            outcome: {name: _fake_statement(transcript, name) for name in people["properties"]}
+            for outcome, people in properties["statements"]["properties"].items()
+        }
     if "last_answer" in properties:
         reply["last_answer"] = _fake_answer(transcript)
     return json.dumps(reply)

@@ -208,19 +208,29 @@ def _brief(other: Other, form: DraftForm, lines: Lines) -> str:
 
 
 def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
-    endings = list(dict.fromkeys(_identifier(ending) or ending for ending in form.endings))
+    met = _options(form.endings_if_met)
+    not_met = [
+        ending
+        for ending in _options([form.ending_without_agreement, *form.endings_if_not])
+        if ending not in met
+    ]
+    if not not_met:
+        raise ValueError("ending_without_agreement: has to differ from endings_if_met")
+    needs_yes = form.goal.needs_agreement
     return [
         OutcomeSpec(
             name=GOAL,
             description=f"{HOLDS}{_sentence(form.goal.statement)}",
             type="boolean",
-            without_agreement=[False] if form.goal.needs_agreement else None,
+            without_agreement=[False] if needs_yes else None,
+            said_by=_who_must_agree(form) if needs_yes else None,
         ),
         OutcomeSpec(
             name="ending",
             description="The option that best describes how the conversation ended.",
             type="category",
-            categories=endings,
+            categories=[*met, *not_met],
+            without_agreement=list(not_met) if needs_yes else None,
         ),
         OutcomeSpec(
             name="relationship_tone",
@@ -233,6 +243,16 @@ def _outcomes(form: DraftForm) -> list[OutcomeSpec]:
             categories=["positive", "neutral", "strained"],
         ),
     ]
+
+
+def _options(endings: list[str]) -> list[str]:
+    return list(dict.fromkeys(_identifier(ending) or ending for ending in endings))
+
+
+def _who_must_agree(form: DraftForm) -> list[str] | None:
+    """Everyone whose yes is needed, if there are several. One yes is checked anyway."""
+    people = [other.name for other in form.others if other.has_to_agree]
+    return people if len(people) > 1 else None
 
 
 def _spoken(text: str) -> str:

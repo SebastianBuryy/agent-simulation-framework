@@ -45,6 +45,10 @@ class Other(_Form):
         description="True if they want the same result as main_person, such as a partner who is "
         "angry about the same bill. False if main_person has to tell, ask or convince them."
     )
+    has_to_agree: bool = Field(
+        description="True if the goal is only reached once this person has said yes themselves. "
+        "False if it is enough that someone else does."
+    )
     wants: _Text = Field(
         description="By name: what this person wants for themselves. It differs from what "
         "main_person wants, or there would be nothing to discuss."
@@ -88,7 +92,8 @@ class Goal(_Form):
         description="What is true by the end if it went well for main_person, by name, such as "
         "'Dana agreed to a raise of 10% or more', or for news 'Sam can say what changes in May "
         "and leaves willing to work with Kim'. It covers every part and nothing more. A reader "
-        "must be able to check it."
+        "must be able to check it. Use only figures from the description, written as they are "
+        "there. If it names no amount, name none."
     )
     needs_agreement: bool = Field(
         description="True if main_person asks for something that the other side has to say yes to. "
@@ -120,10 +125,20 @@ class DraftForm(_Form):
     goal: Goal
     others: list[Other] = Field(min_length=1, max_length=3)
     approaches: list[Approach] = Field(min_length=2, max_length=3)
-    endings: list[_Text] = Field(
-        min_length=2,
-        max_length=4,
-        description="Different ways it could end, two or three words each, good and bad.",
+    endings_if_met: list[_Text] = Field(
+        min_length=1,
+        max_length=2,
+        description="Ways it could end if the goal is met, two or three words each.",
+    )
+    # On its own, because in a list with the others it was sometimes left out.
+    ending_without_agreement: _Text = Field(
+        description="Two or three words that say only that they did not agree, or for news that "
+        "it was not accepted."
+    )
+    endings_if_not: list[_Text] = Field(
+        max_length=2,
+        description="Other ways it could end if the goal is not met, two or three words each, "
+        "such as a delay or only a part of the goal.",
     )
 
 

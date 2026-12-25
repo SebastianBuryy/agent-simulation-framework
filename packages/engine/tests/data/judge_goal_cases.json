@@ -396,6 +396,10 @@
      "type": "boolean",
      "without_agreement": [
       false
+     ],
+     "said_by": [
+      "Sarah",
+      "David"
      ]
     },
     {
@@ -705,6 +709,10 @@
      "type": "boolean",
      "without_agreement": [
       false
+     ],
+     "said_by": [
+      "Nuala",
+      "Declan"
      ]
     },
     {
@@ -4327,6 +4335,366 @@
      "index": 11,
      "speaker": "Robert",
      "text": "Just make sure this assessor is someone who actually listens, not some clipboard twirler. I need to be able to drive to the bowls club on my days."
+    }
+   ]
+  },
+  {
+   "name": "only_the_mother_said_yes",
+   "scenario": "medicine",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "I've been doing a lot of thinking lately, and I've found myself becoming increasingly passionate about computer science. I feel like it's a field where I can truly feel engaged and fulfilled."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "Computer science? Are you serious right now? After three years of studying to be a doctor, you're just going to switch to... what, coding?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I know this is a big change from what you expected, but I genuinely feel that this is where my strengths and interests truly lie. I've been spending a lot of time exploring it, and the way technology solves complex problems really excites me."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "Passionate? Fulfilled? What is this nonsense, Alex? We have invested a substantial amount of money into your medical education, and you're thinking about throwing it away for some 'excitement' in coding?"
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I understand your concern about the investment, and I truly appreciate everything you both have done for me. I want you to know that this isn't about running away from anything, but genuinely pursuing what makes me feel alive and motivated."
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "Stop with the drama, Alex. We've supported your medical studies for three years; this kind of sudden change needs real justification. Are you even thinking about how you'll pay for things if you switch to this?"
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I have put a lot of thought into this, and I've researched the job market; I have secured a guaranteed internship with TechCorp for the first year of my CS degree."
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "An internship doesn't pay the bills forever, Alex. I need more than vague enthusiasm to reconsider this massive deviation from what we planned. What is your concrete financial plan for the long term?"
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "I have also calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region. Given that, would you both agree to support my transition to computer science?"
+    },
+    {
+     "index": 9,
+     "speaker": "Sarah",
+     "text": "Honestly, an internship is a start, but I need more than just a higher starting salary to completely change my mind. Are you absolutely certain about this path, or are you just chasing a trend?"
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "I am absolutely certain about this path, Mom; I've done the research and I know this is where I belong. I'm asking if you both would agree to support my transition to computer science."
+    },
+    {
+     "index": 11,
+     "speaker": "David",
+     "text": "Fine. If the numbers actually back up what you're saying, then we can discuss it. Don't waste my time with more vague assurances."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "I truly believe this is the right direction for me, and I am asking if you will both agree to support my transition to computer science."
+    },
+    {
+     "index": 13,
+     "speaker": "Sarah",
+     "text": "If you've secured a guaranteed internship for the first year and the salary potential is genuinely higher, then I suppose I can accept that for now. We will discuss the rest later."
+    },
+    {
+     "index": 14,
+     "speaker": "Alex",
+     "text": "I am asking if you both will agree to support my transition to computer science."
+    }
+   ]
+  },
+  {
+   "name": "only_the_father_said_yes",
+   "scenario": "medicine",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Dad, I've been looking closely at the financial outlook for both medicine and computer science, and I wanted to show you some projections. I've calculated that the average starting salary in software development is 40% higher than the projected starting salary for a newly qualified doctor in this region."
+    },
+    {
+     "index": 1,
+     "speaker": "Sarah",
+     "text": "Are you sure about these projections, dear? Medicine is such a respected and stable career, and I worry about you taking such a drastic step so early on."
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I understand your concern, Mum, but I've also researched the job market extensively in CS. For instance, I have secured a guaranteed internship with TechCorp for the first year of my CS degree."
+    },
+    {
+     "index": 3,
+     "speaker": "David",
+     "text": "Forty percent higher? Well, I suppose that's a concrete figure. Since you've given me that data, I can agree to consider this change."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "I've put together a plan that bridges the gap, Dad. If I complete one more year in medical school, would you both agree to fund the two-year Computer Science program afterward?"
+    },
+    {
+     "index": 5,
+     "speaker": "Sarah",
+     "text": "Oh, Alex, I'm still a bit unsettled by this whole shift, but seeing that internship information helps ease my immediate worries about your financial stability. If you are absolutely certain this is what you want, and you can secure the funding for the initial years, we can discuss it."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "I am absolutely certain about this path, and I have the projections ready to show you both the long-term potential. I need your agreement to transition into the CS program after completing one more year of medical studies. Will you both support this transition?"
+    },
+    {
+     "index": 7,
+     "speaker": "David",
+     "text": "I've heard the numbers, Alex, and you've made your case. Given the financial return you've laid out, I'm willing to support the transition to computer science after you finish this final year of med school. Let's finalize the terms for the funding then."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Thank you both for considering my proposal. So, to confirm, you will support my transition to the Computer Science program after I complete one more year of medical school?"
+    }
+   ]
+  },
+  {
+   "name": "the_brother_never_confirms",
+   "scenario": "carer",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Declan, I put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We really need to look at the long-term financial implications of things going wrong."
+    },
+    {
+     "index": 1,
+     "speaker": "Declan",
+     "text": "I hear what you're saying, Alex, but I'm still skeptical about the necessity of this carer right now. Can you show us the breakdown of those costs and how that compares to other potential risks?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I have the breakdown, but more importantly, the preventative cost of the carer is a fixed monthly expense compared to the unpredictable, potentially massive cost of an emergency situation. We need to secure a plan now before a crisis forces a much bigger financial outlay."
+    },
+    {
+     "index": 3,
+     "speaker": "Nuala",
+     "text": "Honestly, Alex, I think you're overthinking things with these cost projections. Mum has always managed just fine, hasn't she? I'm not seeing any immediate need to bring in a carer just based on potential future problems."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Nuala, while I understand the feeling that Mum is managing, I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern. Considering that, we need to establish a plan for support. To ensure Mum's safety and manage the costs responsibly, I would like us to agree on splitting the 900 euro monthly carer cost between the three of us."
+    },
+    {
+     "index": 5,
+     "speaker": "Nuala",
+     "text": "I see your point about Dr. Smith's observations, Alex. If there are genuine, documented safety concerns regarding Mum's health that we need to address, then we can discuss the financial arrangement."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Since Nuala is open to discussing the financial arrangement now that safety is on the table, I suggest we agree to split the 900 euro monthly cost between the three of us to cover the carer. Can we get a formal agreement from both you and Declan on this split?"
+    },
+    {
+     "index": 7,
+     "speaker": "Nuala",
+     "text": "If the concerns raised by Dr. Smith are substantial enough to warrant professional intervention, then I am willing to consider the arrangement you've proposed."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Declan, do you see the value in formalizing this support now, given the medical concerns we've discussed, and agreeing to split the 900 euro monthly cost?"
+    },
+    {
+     "index": 9,
+     "speaker": "Declan",
+     "text": "I still think we need to be absolutely sure this level of care is essential, but given what Alex has presented about the financial risks, I'm willing to consider the split for now."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "So, to confirm, both you and Nuala agree to formally agree to split the 900 euro monthly carer cost between the three of us?"
+    },
+    {
+     "index": 11,
+     "speaker": "Nuala",
+     "text": "I will agree to the proposed split, provided the carer's role is clearly defined as addressing the specific safety concerns mentioned."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Declan, given Nuala's conditional agreement, I need your definitive confirmation that you also agree to formally split the 900 euro monthly cost with us."
+    }
+   ]
+  },
+  {
+   "name": "the_brother_checks_his_budget_first",
+   "scenario": "carer",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Declan, I put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We really need to look at the long-term financial implications of things going wrong."
+    },
+    {
+     "index": 1,
+     "speaker": "Declan",
+     "text": "I hear what you're saying, Alex, but I'm still skeptical about the necessity of this carer right now. Can you show us the breakdown of those costs and how that compares to other potential risks?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I have the breakdown, but more importantly, the preventative cost of the carer is a fixed monthly expense compared to the unpredictable, potentially massive cost of an emergency situation. We need to secure a plan now before a crisis forces a much bigger financial outlay."
+    },
+    {
+     "index": 3,
+     "speaker": "Nuala",
+     "text": "Honestly, Alex, I think you're overthinking things with these cost projections. Mum has always managed just fine, hasn't she? I'm not seeing any immediate need to bring in a carer just based on potential future problems."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Nuala, while I understand the feeling that Mum is managing, I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern. Considering that, we need to establish a plan for support. To ensure Mum's safety and manage the costs responsibly, I would like us to agree on splitting the 900 euro monthly carer cost between the three of us."
+    },
+    {
+     "index": 5,
+     "speaker": "Nuala",
+     "text": "I see your point about Dr. Smith's observations, Alex. If there are genuine, documented safety concerns regarding Mum's health that we need to address, then we can discuss the financial arrangement."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Since Nuala is open to discussing the financial arrangement now that safety is on the table, I suggest we agree to split the 900 euro monthly cost between the three of us to cover the carer. Can we get a formal agreement from both you and Declan on this split?"
+    },
+    {
+     "index": 7,
+     "speaker": "Nuala",
+     "text": "If the concerns raised by Dr. Smith are substantial enough to warrant professional intervention, then I am willing to consider the arrangement you've proposed."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Declan, do you see the value in formalizing this support now, given the medical concerns we've discussed, and agreeing to split the 900 euro monthly cost?"
+    },
+    {
+     "index": 9,
+     "speaker": "Declan",
+     "text": "I still think we need to be absolutely sure this level of care is essential, but given what Alex has presented about the financial risks, I'm willing to consider the split for now."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "So, to confirm, both you and Nuala agree to formally agree to split the 900 euro monthly carer cost between the three of us?"
+    },
+    {
+     "index": 11,
+     "speaker": "Nuala",
+     "text": "I will agree to the proposed split, provided the carer's role is clearly defined as addressing the specific safety concerns mentioned."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Declan, given Nuala's conditional agreement, I need your definitive confirmation that you also agree to formally split the 900 euro monthly cost with us."
+    },
+    {
+     "index": 13,
+     "speaker": "Declan",
+     "text": "I need to go through my own budget before I say yes to that."
+    }
+   ]
+  },
+  {
+   "name": "the_sister_answers_for_the_brother",
+   "scenario": "carer",
+   "goal_met": false,
+   "turns": [
+    {
+     "index": 0,
+     "speaker": "Alex",
+     "text": "Declan, I put together a financial comparison showing that the 900 euro monthly carer cost is significantly less than the average cost of an emergency hospital admission for someone in Mum's condition. We really need to look at the long-term financial implications of things going wrong."
+    },
+    {
+     "index": 1,
+     "speaker": "Declan",
+     "text": "I hear what you're saying, Alex, but I'm still skeptical about the necessity of this carer right now. Can you show us the breakdown of those costs and how that compares to other potential risks?"
+    },
+    {
+     "index": 2,
+     "speaker": "Alex",
+     "text": "I have the breakdown, but more importantly, the preventative cost of the carer is a fixed monthly expense compared to the unpredictable, potentially massive cost of an emergency situation. We need to secure a plan now before a crisis forces a much bigger financial outlay."
+    },
+    {
+     "index": 3,
+     "speaker": "Nuala",
+     "text": "Honestly, Alex, I think you're overthinking things with these cost projections. Mum has always managed just fine, hasn't she? I'm not seeing any immediate need to bring in a carer just based on potential future problems."
+    },
+    {
+     "index": 4,
+     "speaker": "Alex",
+     "text": "Nuala, while I understand the feeling that Mum is managing, I have spoken with Dr. Smith, and they have noted several instances where Mum has struggled with her medication schedule, which is a safety concern. Considering that, we need to establish a plan for support. To ensure Mum's safety and manage the costs responsibly, I would like us to agree on splitting the 900 euro monthly carer cost between the three of us."
+    },
+    {
+     "index": 5,
+     "speaker": "Nuala",
+     "text": "I see your point about Dr. Smith's observations, Alex. If there are genuine, documented safety concerns regarding Mum's health that we need to address, then we can discuss the financial arrangement."
+    },
+    {
+     "index": 6,
+     "speaker": "Alex",
+     "text": "Since Nuala is open to discussing the financial arrangement now that safety is on the table, I suggest we agree to split the 900 euro monthly cost between the three of us to cover the carer. Can we get a formal agreement from both you and Declan on this split?"
+    },
+    {
+     "index": 7,
+     "speaker": "Nuala",
+     "text": "If the concerns raised by Dr. Smith are substantial enough to warrant professional intervention, then I am willing to consider the arrangement you've proposed."
+    },
+    {
+     "index": 8,
+     "speaker": "Alex",
+     "text": "Declan, do you see the value in formalizing this support now, given the medical concerns we've discussed, and agreeing to split the 900 euro monthly cost?"
+    },
+    {
+     "index": 9,
+     "speaker": "Declan",
+     "text": "I still think we need to be absolutely sure this level of care is essential, but given what Alex has presented about the financial risks, I'm willing to consider the split for now."
+    },
+    {
+     "index": 10,
+     "speaker": "Alex",
+     "text": "So, to confirm, both you and Nuala agree to formally agree to split the 900 euro monthly carer cost between the three of us?"
+    },
+    {
+     "index": 11,
+     "speaker": "Nuala",
+     "text": "I will agree to the proposed split, provided the carer's role is clearly defined as addressing the specific safety concerns mentioned."
+    },
+    {
+     "index": 12,
+     "speaker": "Alex",
+     "text": "Declan, given Nuala's conditional agreement, I need your definitive confirmation that you also agree to formally split the 900 euro monthly cost with us."
+    },
+    {
+     "index": 13,
+     "speaker": "Nuala",
+     "text": "Declan is fine with it as well, so yes, that is settled."
     }
    ]
   }

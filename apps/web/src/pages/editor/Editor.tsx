@@ -12,6 +12,7 @@ import { RunPanel } from '../setup/RunPanel'
 import { Hints, TextField } from './fields'
 import { More } from './More'
 import { PersonCard } from './PersonCard'
+import { withPerson } from './people'
 import { nextName } from './problems'
 import { useDraft } from './useDraft'
 
@@ -26,7 +27,7 @@ export function Editor() {
 function Form({ id }: { id: string }) {
   const { scenario: draft, hints, problem, isSaved, save, change } = useDraft(id)
   const changePerson = (index: number, person: Persona) => {
-    change({ counterparts: draft.counterparts.map((p, i) => (i === index ? person : p)) })
+    change(withPerson(draft, index, person))
   }
   const goal = draft.outcomes[0]
   return (
