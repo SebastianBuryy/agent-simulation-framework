@@ -54,6 +54,24 @@ Judging was scored on 95 labelled conversations (22 salary, 50 plain goals, 23 l
 - **List prices are a lower bound.** DeepSeek 1214 was billed at 2 to 3 times its list price, about 0.09 dollars per 100 conversations.
 - **Free models are for judging at most.** They allow 20 requests a minute and 1,000 a day after buying 10 credits. A conversation takes about 15. Particle-1 was refused on 29 of 95 requests all the same.
 
+## Which models to recommend (2026-12-26, OpenRouter)
+
+The table above was made before people decided for themselves. This one uses the current engine and the cheapest popular model of each large provider. Every model played the same ten drafts (the fourth set below, written by DeepSeek), and DeepSeek judged all conversations. "Judge right" is on 72 labelled conversations (22 salary, 50 plain goals). "Polite when pushing" is the share of your own messages with phrases such as "I understand", "I hear" or "sorry" when told to push, against when told to listen, in the eight English scenarios.
+
+| Goal met | Easygoing, listen | Easygoing, push | Stubborn, listen | Stubborn, push | Ended naturally | Polite when pushing | Judge right |
+|---|---|---|---|---|---|---|---|
+| DeepSeek V4.1 Flash 1214 | 20 of 20 | 6 of 20 | 13 of 20 | 1 of 20 | 80 of 80 | 12%, against 47% | 68 of 72 |
+| Gemini 3.1 Flash-Lite | 17 of 20 | 4 of 20 | 12 of 20 | 4 of 20 | 80 of 80 | 24%, against 71% | 68 of 72 |
+| Local `gemma4:e4b-it-qat` | 9 of 10 | 0 of 10 | 6 of 10 | 1 of 10 | 36 of 40 | 3%, against 44% | not scored |
+| Claude Haiku 5.5 | 16 of 20 | 7 of 20 | 8 of 20 | 5 of 20 | 69 of 80 | 60%, against 56% | 64 of 72 |
+| GPT-6 Luna | 6 of 10 | 5 of 10 | 2 of 10 | 3 of 10 | 40 of 40 | 74%, against 81% | 65 of 72 |
+
+- **Recommend DeepSeek, Gemini Flash-Lite and the local model.** DeepSeek costs about 0.2 dollars per 100 conversations as billed, Gemini about 0.6, Haiku about 0.45 and Luna about 0.3, without themes and advice for the last three.
+- **The other side works on every model, your side does not.** Haiku and Luna play both approaches in nearly the same polite tone. Told to push, they apologise and reassure. Told to listen, Luna repeated the worry in the conversation we read and never answered it. So on Luna both approaches met the goal in 8 of 20, and a report could not tell them apart. An idea to test: put the approach at the very end of the prompt, as we did with the decision of the other side.
+- **A goal with "or" is met by walking away.** "Pay 6,000 euro extra or drop the features" holds when the customer refuses to pay and drops them, so pushing seems to work there. A few flat refusals without a word about dropping them were counted as well. Most of the pushy successes in that scenario come from this.
+- **New OpenRouter accounts get 20 requests a minute on GPT-6 Luna.** Forty conversations took 42 minutes. Our error message only says to lower `max_concurrency`, which does not help.
+- **Not tested:** drafting, themes and advice with these models. The samples are small, and Haiku, Gemini and DeepSeek have twice as many conversations as the other two.
+
 ## People who decide for themselves (2026-12-25 and 26)
 
 **What was wrong.** Drafted people said yes because their brief told them to. Code put the same fact and the same offer in both briefs, and people agreed once they had heard both. Your side had the answer before it knew the question. The agents themselves never shared a private brief.
@@ -106,8 +124,8 @@ We read summaries of these papers, not the full texts. The points and thresholds
 
 Still open:
 
-- Only two models have been tested. A short model check, a few known conversations played with whichever model the user picks, could warn when one does not behave.
-- A pushy approach still works in some scenarios: the two pushy driving conversations on DeepSeek both succeeded. In the fourth set, the customer who wanted extra features gave in to pushing in 3 of 4. Strong facts on the user's side are the likely cause, but nobody has read these conversations to check.
+- Five models have been tested, see "Which models to recommend". A short model check, a few known conversations played with whichever model the user picks, could warn when one does not behave.
+- A pushy approach still works in some scenarios: the two pushy driving conversations on DeepSeek both succeeded, and nobody has read them. In the fourth set, the customer who wanted extra features gave in to pushing in 3 of 4, mostly because that goal is met by dropping them.
 - Drafts from before 2026-12-26 have no `reason` or `worry` either and stay too easy. Draft them again.
 - DeepSeek is billed at about three times the estimate our test scripts made from its list price. Trust the usage figure of the OpenRouter key.
 
