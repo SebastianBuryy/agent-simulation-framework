@@ -91,6 +91,22 @@ async def test_a_yes_needs_no_more_reading(minimal_scenario: Scenario) -> None:
     assert sum(schema is not None for _, schema in provider.calls) == 2
 
 
+async def test_your_approach_is_done_once_they_have_agreed(minimal_scenario: Scenario) -> None:
+    convincing = reading(
+        understands_reason=True, answers_reason=True, understands_worry=True, answers_worry=True
+    )
+    provider = answering(convincing, convincing)
+    scenario = with_dana(minimal_scenario, max_turns=8)
+    await play(scenario, provider)
+
+    spoken = [m[-1]["content"] for m, schema in provider.calls if not schema]
+    first, second, *later = [text for text in spoken if "Write Alex's next message" in text]
+    approach = scenario.strategies[0].instructions
+    assert approach in first and approach in second
+    assert later and all(approach not in text for text in later)
+    assert all("have agreed" in text for text in later)
+
+
 async def test_a_reading_that_never_fits_ends_the_run(minimal_scenario: Scenario) -> None:
     provider = answering("{}", "{}", "{}")
     with pytest.raises(ProviderError):

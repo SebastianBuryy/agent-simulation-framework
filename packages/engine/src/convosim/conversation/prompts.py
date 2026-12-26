@@ -34,6 +34,14 @@ _LAST_MESSAGE = (
     "question or make a new offer. Say plainly whether you accept or refuse the latest offer, or "
     "that there is no deal today."
 )
+_APPROACH = (
+    "Your approach: {} Follow it in what you do and in how you sound, even where you would "
+    "rather be gentler or firmer. Do not repeat a step you have already taken: go on to the next."
+)
+_AGREED = (
+    "They have agreed, so your approach is done and there is nothing left to plan. Answer what "
+    "they still ask, thank them and say goodbye."
+)
 _NOT_STARTED = "(The conversation is about to begin.)"
 
 
@@ -51,24 +59,29 @@ def build_participant_messages(
     character: str = "",
     transcript: Sequence[Turn],
     turns_left: int | None = None,
+    is_agreed: bool = False,
 ) -> list[ChatMessage]:
     """Builds the system and user messages that ask `persona` for its next turn.
 
     `turns_left` counts this turn. Near zero, the persona is told to bring things to a close.
+    `is_agreed` says that everyone who had something against it has come round.
     """
-    system = _system_prompt(scenario, persona, strategy, mood, character, transcript)
+    system = _system_prompt(scenario, persona, mood, character, transcript)
     if turns_left is not None and turns_left <= _WRAP_UP_TURNS:
         system = f"{system}\n\n{_LAST_MESSAGE if turns_left == 1 else _WRAP_UP}"
+    # At the very end, because some models played every approach alike when it came earlier.
+    closing = ""
+    if strategy:
+        closing = _AGREED if is_agreed else _APPROACH.format(strategy.instructions)
     return [
         {"role": "system", "content": system},
-        {"role": "user", "content": _user_prompt(persona, transcript)},
+        {"role": "user", "content": _user_prompt(persona, transcript, closing)},
     ]
 
 
 def _system_prompt(
     scenario: Scenario,
     persona: Persona,
-    strategy: Strategy | None,
     mood: str | None,
     character: str,
     transcript: Sequence[Turn],
@@ -95,8 +108,6 @@ def _system_prompt(
         sections.append(
             "Others in the conversation:\n" + "\n".join(_describe_other(p) for p in others)
         )
-    if strategy:
-        sections.append(f"Your approach: {strategy.instructions}")
     if scenario.compromise and persona.name == scenario.protagonist.name:
         statement = scenario.compromise.statement.rstrip(" .")
         sections.append(_LEAST.format(statement=f"{statement}."))
@@ -120,12 +131,13 @@ def _describe_other(persona: Persona) -> str:
     return f"- {persona.name}, {persona.role}. {persona.public_profile}"
 
 
-def _user_prompt(persona: Persona, transcript: Sequence[Turn]) -> str:
+def _user_prompt(persona: Persona, transcript: Sequence[Turn], closing: str) -> str:
     if transcript:
         body = "Conversation so far:\n" + "\n".join(transcript_line(turn) for turn in transcript)
     else:
         body = _NOT_STARTED
-    return f"{body}\n\nWrite {persona.name}'s next message."
+    request = f"{body}\n\nWrite {persona.name}'s next message."
+    return f"{request}\n\n{closing}" if closing else request
 
 
 def transcript_line(turn: Turn) -> str:

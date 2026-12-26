@@ -67,10 +67,25 @@ The table above was made before people decided for themselves. This one uses the
 | GPT-6 Luna | 6 of 10 | 5 of 10 | 2 of 10 | 3 of 10 | 40 of 40 | 74%, against 81% | 65 of 72 |
 
 - **Recommend DeepSeek, Gemini Flash-Lite and the local model.** DeepSeek costs about 0.2 dollars per 100 conversations as billed, Gemini about 0.6, Haiku about 0.45 and Luna about 0.3, without themes and advice for the last three.
-- **The other side works on every model, your side does not.** Haiku and Luna play both approaches in nearly the same polite tone. Told to push, they apologise and reassure. Told to listen, Luna repeated the worry in the conversation we read and never answered it. So on Luna both approaches met the goal in 8 of 20, and a report could not tell them apart. An idea to test: put the approach at the very end of the prompt, as we did with the decision of the other side.
+- **The other side works on every model, your side does not.** Haiku and Luna play both approaches in nearly the same polite tone. Told to push, they apologise and reassure. Told to listen, Luna repeated the worry in the conversation we read and never answered it. So on Luna both approaches met the goal in 8 of 20, and a report could not tell them apart. The next section is about what helped.
 - **A goal with "or" is met by walking away.** "Pay 6,000 euro extra or drop the features" holds when the customer refuses to pay and drops them, so pushing seems to work there. A few flat refusals without a word about dropping them were counted as well. Most of the pushy successes in that scenario come from this.
 - **New OpenRouter accounts get 20 requests a minute on GPT-6 Luna.** Forty conversations took 42 minutes. Our error message only says to lower `max_concurrency`, which does not help.
 - **Not tested:** drafting, themes and advice with these models. The samples are small, and Haiku, Gemini and DeepSeek have twice as many conversations as the other two.
+
+### Making your side follow its approach (2026-12-26)
+
+The approach used to stand in the middle of the system prompt. It is now the last thing your side reads, with the request to follow it in what it does and how it sounds. Once everyone who had something against it has agreed, code replaces it with "answer what they still ask, thank them and say goodbye".
+
+| Goal met, all people | Listen, before | Push, before | Listen, now | Push, now | Polite when pushing |
+|---|---|---|---|---|---|
+| Claude Haiku 5.5 | 24 of 40 | 12 of 40 | 13 of 20 | 1 of 20 | 60% to 35% |
+| Claude Haiku 5.5, six other scenarios | 8 of 12 | 3 of 12 | 7 of 12 | 1 of 12 | 49% to 31% |
+| DeepSeek V4.1 Flash 1214 | 33 of 40 | 7 of 40 | 17 of 20 | 4 of 20 | 12% to 15% |
+| Local `gemma4:e4b-it-qat` | 15 of 20 | 1 of 20 | 13 of 20 | 1 of 20 | 3% to 9% |
+| GPT-6 Luna, five scenarios | 6 of 10 | 5 of 10 | 7 of 10 | 3 of 10 | 70% to 68% |
+
+- **It clearly helps Haiku and hardly helps Luna**, which stays polite whatever it is told. The other two were fine and stay so. Haiku and Luna played a version without the switch after a yes, which only changes what comes after the agreement.
+- **"Go on to the next step" keeps people planning after a yes.** Natural endings on the local model fell from 36 to 31 of 40. Asking the model to stop once there is an answer gave 33. Letting code switch the instruction gave 37, and 39 of 40 on DeepSeek.
 
 ## People who decide for themselves (2026-12-25 and 26)
 

@@ -155,6 +155,7 @@ class _Conversation:
             transcript=self._turns,
             # Someone with a belief is told when to settle it, see `_decide`.
             turns_left=None if belief else turns_left,
+            is_agreed=bool(self._beliefs) and all(b.has_agreed for b in self._beliefs.values()),
         )
         move = await self._decide(persona, belief, turns_left) if belief else None
         if belief and move:

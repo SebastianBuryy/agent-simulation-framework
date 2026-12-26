@@ -9,7 +9,7 @@ import pytest
 from convosim.analysis.game_plan import Advice
 from convosim.analysis.game_plan import max_calls as max_advice_calls
 from convosim.models import Limits, Scenario, Strategy
-from convosim.providers.base import ChatMessage, ProviderConfig, ProviderError
+from convosim.providers.base import ChatMessage, Completion, ProviderConfig, ProviderError
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider, default_fake_responder
 from convosim.scenario_io import resolve_parameters
 from convosim.simulation import (
@@ -251,21 +251,30 @@ async def test_every_strategy_gets_the_same_seeds(resolved: Scenario) -> None:
     assert [run.turns for run in first.runs] == [run.turns for run in second.runs]
 
 
+class CountingProvider(FakeProvider):
+    """Remembers every completion it gave, including those for the report."""
+
+    async def complete(self, *args: Any, **kwargs: Any) -> Completion:
+        completion = await super().complete(*args, **kwargs)
+        self.given = [*getattr(self, "given", []), completion]
+        return completion
+
+
 async def test_cost_is_computed_from_provider_pricing(resolved: Scenario) -> None:
     config = FAKE_CONFIG.model_copy(update={"input_usd_per_mtok": 1.0, "output_usd_per_mtok": 2.0})
     budget = Budget(max_calls=1_000)
+    provider = CountingProvider(config=config)
     result = await run_simulation(
-        single_strategy(resolved),
-        FakeProvider(config=config),
-        runs_per_strategy=2,
-        budget=budget,
+        single_strategy(resolved), provider, runs_per_strategy=2, budget=budget
     )
 
     for run in result.runs:
         expected = config.cost(run.usage.input_tokens, run.usage.output_tokens)
         assert run.usage.cost_usd == pytest.approx(expected)
         assert run.usage.cost_usd > 0
-    assert budget.cost_usd == pytest.approx(sum(run.usage.cost_usd for run in result.runs))
+    # The report makes calls of its own, which belong to no conversation.
+    every_call = sum(config.cost(c.input_tokens, c.output_tokens) for c in provider.given)
+    assert budget.cost_usd == pytest.approx(every_call)
 
 
 def test_budget_limits() -> None:

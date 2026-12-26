@@ -118,14 +118,18 @@ async def test_only_end_marker_ends_without_turn(minimal_scenario: Scenario) -> 
     assert result.ended_naturally
 
 
-async def test_protagonist_prompt_has_strategy_others_do_not(minimal_scenario: Scenario) -> None:
+async def test_only_the_protagonist_gets_the_approach_and_reads_it_last(
+    minimal_scenario: Scenario,
+) -> None:
     provider = FakeProvider(scripted({}))
     scenario = with_limit(minimal_scenario, 2)
     await run_conversation(scenario, scenario.strategies[1], provider, seed=1)
 
-    alex, dana = (system_prompt(c) for c in provider.calls)
-    assert "Your approach: Build rapport before asking." in alex
-    assert "Your approach" not in dana
+    (alex, _), (dana, _) = provider.calls
+    request, approach = alex[-1]["content"].split("Write Alex's next message.")
+    assert "Build rapport before asking." in approach
+    assert "Build rapport before asking." not in request + alex[0]["content"]
+    assert all("Build rapport" not in message["content"] for message in dana)
 
 
 async def test_persona_model_override_used(minimal_scenario: Scenario) -> None:
