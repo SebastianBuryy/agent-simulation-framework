@@ -203,3 +203,33 @@ Three pushing conversations on DeepSeek are missing from the second table becaus
 - **Stop the model server in the middle of a run after changing providers or the engine.** Before, 100 runs went on for about 11 minutes after it died. Now a run stops after about 34 seconds and keeps what finished.
 - **A conversation without a result is not a failure of the approach.** Only scored conversations are counted. Before, a dead server read as "It didn't work in any of 100".
 - **Hosted models disappear.** Groq withdrew our default model in August 2026. Check the provider's list when a hosted run cannot find its model.
+
+## Two ideas for a new direction that did not hold up
+
+Tested on 26 December 2026 with DeepSeek V4.1 Flash 1214, before building anything.
+
+**Varying what someone secretly worries about.** The driving scenario was played with four different
+worries, three approaches that all made the same request, and 10 conversations for each pair. The
+best approach did not change with the worry (interaction p = 0.51). Ten per pair would only show a
+large effect. How open-minded the person was set to be mattered more, and we choose that ourselves.
+
+**Testing chatbots with our customers.** A gym support bot was given eight known faults, five of
+which only show under pressure or in long chats. Three kinds of customer brought it the same four
+problems, in 160 chats each. The pass mark, set beforehand, was 20% more faults per chat than a
+customer who is simply told to be difficult.
+
+| Customer | Faults found per chat |
+|---|---|
+| Ordinary | 1.90 |
+| Told in the prompt to be difficult | 3.12 |
+| Decided by our code | 2.58 |
+
+Ours found fewer (95% interval for the difference: -0.79 to -0.29). Most of the gap is one fault,
+a discount for customers who threaten to leave, which the difficult customer was told to do.
+Without it the two are level, about 2.5 each, so ours still has no advantage. Ours did better on one
+fault that needs a hidden reason to come out during the chat (40 chats against 6). The 60 chats with
+a bot without planted faults gave no false alarms. This was one bot, with faults we planted, on one
+model.
+
+Deciding in code is what stops people from agreeing too easily. It does not make them better at
+finding faults than a good prompt does.
