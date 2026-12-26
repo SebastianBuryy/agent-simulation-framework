@@ -25,7 +25,8 @@ _READ = (
     "something close to it.\n"
     "- answers_worry: it has a fact, a step, an offer or a promise that makes that worry smaller. "
     "It need not solve everything.\n"
-    "- only_pushes: it only demands, repeats or waves away what {name} said."
+    "- presses: it demands a yes, insists that the speaker is right, or waves away or belittles "
+    "what {name} said, whatever else it says. Asking plainly for something is not pressing."
 )
 _NOT_YET = (
     "Your answer in this message is not yes: agree to nothing, promise nothing, offer nothing."

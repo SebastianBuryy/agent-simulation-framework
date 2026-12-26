@@ -37,12 +37,12 @@ def _completion(content: str) -> httpx.Response:
     return httpx.Response(200, json=body)
 
 
-WON_OVER = dict.fromkeys(Reading.model_fields, True) | {"only_pushes": False}
+WON_OVER = dict.fromkeys(Reading.model_fields, True) | {"presses": False}
 
 
 def _handler(request: httpx.Request) -> httpx.Response:
     body = request.content.decode()
-    if "only_pushes" in body:
+    if "presses" in body:
         return _completion(json.dumps(WON_OVER))
     if "response_format" in json.loads(body):
         return _completion(json.dumps(JUDGE_REPLY))

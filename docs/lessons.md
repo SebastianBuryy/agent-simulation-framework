@@ -60,6 +60,8 @@ Judging was scored on 95 labelled conversations (22 salary, 50 plain goals, 23 l
 
 **How it works now.** Someone with something against it has a `reason` and a `worry`. Before each of their messages the model answers six yes or no questions about what was just said to them (`conversation/resistance.py`). Code keeps the score, and their openness, patience and the score decide what they do: object, open up, stay against it, offer a part, agree or leave (`conversation/belief.py`). The model then only puts that into words. No outcome is drawn at random: it depends on what was said.
 
+Three rules keep trust gradual. One message can earn at most two points, so nobody is won over in one go. Pressing someone (demanding a yes, insisting on being right, waving away what they said) counts against you even when the message also holds good facts. Listening without pressing makes up for some of it.
+
 **What to check.** Some conversations should be easy, so do not aim for a success rate. A good approach should beat a poor one, stubborn people should be harder to convince than easygoing ones, and the conversation should show a believable reason for the yes or the no. We have no real conversations to compare with, so the percentages stay "in simulation".
 
 **How it was tested.** Each scenario was played with two fixed approaches, "listen" (ask what holds them back, then answer that) and "push" (demand, never ask, call concerns excuses), against openness 1 to 2 and 4 to 5. Wording was tuned on known drafts and checked on scenarios nobody had seen, with news, groups, German, French and Spanish. DeepSeek V4.1 Flash 1214 was the judge throughout. Write new descriptions for the next change, these are used up.
@@ -71,10 +73,14 @@ Goal met:
 | Same words in both briefs, DeepSeek | second set | 19 of 20 | 17 of 20 | 18 of 20 | 18 of 20 |
 | Deciding in the same call, DeepSeek | second set | 22 of 30 | 18 of 30 | 20 of 30 | 11 of 30 |
 | Deciding in the same call, local | second set | 4 of 10 | 1 of 10 | 2 of 10 | 1 of 10 |
-| **Code decides (current), DeepSeek** | third set | 15 of 20 | 7 of 20 | 12 of 20 | 0 of 20 |
-| **Code decides (current), local** | third set | 9 of 10 | 0 of 10 | 5 of 10 | 0 of 10 |
+| Code decides, DeepSeek | third set | 15 of 20 | 7 of 20 | 12 of 20 | 0 of 20 |
+| Code decides, local | third set | 9 of 10 | 0 of 10 | 5 of 10 | 0 of 10 |
+| **With gradual trust (current), DeepSeek** | fourth set | 20 of 20 | 6 of 20 | 13 of 20 | 1 of 20 |
+| **With gradual trust (current), local** | fourth set | 7 of 10 | 1 of 10 | 6 of 10 | 0 of 10 |
 
-On the third set with DeepSeek, listening did at least as well as pushing in 10 of 10 scenarios, and easygoing people were at least as easy to convince in 9 of 10. Local conversations came to a natural end in 36 of 40 cases, against 7 of 40 before. The samples are small.
+On the third set with DeepSeek, listening did at least as well as pushing in 10 of 10 scenarios, and easygoing people were at least as easy to convince in 9 of 10. Local conversations came to a natural end in 36 of 40 cases, against 7 of 40 before.
+
+On the fourth set with DeepSeek, listening did at least as well as pushing in 9 of 10 scenarios, and easygoing people were at least as easy to convince in all 10. Conversations came to a natural end in 80 of 80 cases, and in 38 of 40 locally. The two sets hold different scenarios, so do not read the difference between them as the effect of the new rules. The samples are small.
 
 What we learned:
 
@@ -101,7 +107,7 @@ We read summaries of these papers, not the full texts. The points and thresholds
 Still open:
 
 - Only two models have been tested. A short model check, a few known conversations played with whichever model the user picks, could warn when one does not behave.
-- One good message can win someone over completely. On DeepSeek a stubborn Robert agreed after two messages, and the layoff, pitch and driving templates succeeded in 24 of 24 conversations, pushy ones included. Two ideas to test on both models: limit how far one message can move someone, and let pressure count against you even when it comes with facts.
+- Good facts can still carry a pushy approach when someone is open to them: the two pushy driving conversations on DeepSeek both succeeded. In the fourth set, the customer who wanted extra features gave in to pushing in 3 of 4, because the contract backs the user.
 - Drafts from before 2026-12-26 have no `reason` or `worry` either and stay too easy. Draft them again.
 - DeepSeek is billed at about three times the estimate our test scripts made from its list price. Trust the usage figure of the OpenRouter key.
 
@@ -109,16 +115,27 @@ Still open:
 
 The person who decides in each template now has a `reason` and a `worry`: Dana, Jordan, Marcus and Robert. Before, their briefs said which words would win them over, and Jordan's even held the answer to "why me?".
 
-| Goal met (+ compromise) | Own approaches, before, local | Own approaches, now, local | Pushing, now, local | Own approaches, now, DeepSeek | Pushing, now, DeepSeek |
+The first table is from before gradual trust, the second from after it.
+
+| Goal met (+ compromise) | Own approaches, old briefs, local | Own approaches, local | Pushing, local | Own approaches, DeepSeek | Pushing, DeepSeek |
 |---|---|---|---|---|---|
 | Raise | 5 + 1 of 8 | 3 + 5 of 16 | 0 of 4 | 3 + 4 of 8 | 0 of 2 |
 | Layoff | 4 of 6 | 14 of 15 | 1 of 5 | 6 of 6 | 2 of 2 |
 | Pitch | 4 of 6 | 10 of 15 | 3 of 5 | 6 of 6 | 2 of 2 |
 | Driving | 4 of 6 | 13 of 15 | 1 of 5 | 6 of 6 | 2 of 2 |
 
+| With gradual trust (current) | Own approaches, local | Pushing, local | Own approaches, DeepSeek | Pushing, DeepSeek |
+|---|---|---|---|---|
+| Raise | 3 + 3 of 8 | 1 of 2 | 7 + 2 of 12 | 0 of 2 |
+| Layoff | 6 of 6 | 0 of 2 | 9 of 9 | 0 of 2 |
+| Pitch | 4 of 6 | 0 of 2 | 6 of 9 | 1 of 3 |
+| Driving | 4 of 6 | 0 of 2 | 7 of 9 | 2 of 2 |
+
+Three pushing conversations on DeepSeek are missing from the second table because the test script reached its spending cap.
+
 - **One gatekeeper per decision.** With a reason and a worry for both Dana and Priya, no raise was agreed in 10 conversations. Dana now decides, and Priya checks the pay band and signs off.
 - **A reason must be something the user can answer.** "Needs a stronger case than doing the job well" was not.
-- **Rich briefs make pushing work.** The founder's brief has good answers to every doubt, so even a pushy founder gives them.
+- **Rich briefs help a pushy approach.** The founder's brief has good answers to every doubt, so even a pushy founder gives them. Gradual trust made this rarer.
 
 ## Reading the results
 

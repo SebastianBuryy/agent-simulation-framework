@@ -9,7 +9,7 @@ def heard(**answers: bool) -> Reading:
 
 
 NOTHING = heard()
-PUSH = heard(only_pushes=True)
+PUSH = heard(presses=True)
 ASKS = heard(asks_what_is_wrong=True)
 REASON = heard(understands_reason=True, answers_reason=True)
 WORRY = heard(understands_worry=True, answers_worry=True)
@@ -34,16 +34,26 @@ def test_the_worry_comes_out_once_the_reason_is_answered() -> None:
 
 @pytest.mark.parametrize("openness", [1, 2, 3, 4, 5])
 def test_answering_both_wins_anyone_over(openness: int) -> None:
-    assert "agree" in moves(REASON, WORRY, openness=openness)
+    assert "agree" in moves(*[REASON, WORRY] * 2, openness=openness)
 
 
 def test_progress_is_remembered() -> None:
     assert moves(REASON, NOTHING, WORRY)[-1] == "agree"
 
 
+def test_one_message_never_wins_anyone_over() -> None:
+    everything = heard(
+        understands_reason=True, answers_reason=True, understands_worry=True, answers_worry=True
+    )
+    assert moves(everything, openness=5) == ["open_up"]
+    assert moves(everything, everything, openness=5)[-1] == "agree"
+    assert "agree" not in moves(everything, everything, openness=1)
+    assert moves(*[everything] * 3, openness=1)[-1] == "agree"
+
+
 def test_stubborn_people_need_more() -> None:
     half = heard(answers_reason=True), heard(answers_worry=True)
-    assert moves(*half, openness=5)[-1] == "agree"
+    assert "agree" in moves(*half, openness=5)
     assert moves(*half, openness=1)[-1] != "agree"
 
 
@@ -54,8 +64,21 @@ def test_pressure_never_wins_and_sets_people_back() -> None:
     assert moves(PUSH, *nearly, openness=3)[-1] != "agree"
 
 
+def test_pressure_costs_something_even_with_good_facts() -> None:
+    facts = heard(answers_reason=True), heard(answers_worry=True)
+    pushy = heard(answers_reason=True, presses=True), heard(answers_worry=True, presses=True)
+    assert moves(*facts, openness=4)[-1] == "agree"
+    assert "agree" not in moves(*pushy, openness=4)
+
+
+def test_listening_makes_up_for_pressure() -> None:
+    facts = heard(answers_reason=True), heard(answers_worry=True)
+    assert "agree" not in moves(PUSH, *facts, NOTHING)
+    assert moves(PUSH, *facts, ASKS)[-1] == "agree"
+
+
 def test_repeating_a_point_while_pushing_adds_nothing() -> None:
-    again = heard(answers_reason=True, only_pushes=True)
+    again = heard(answers_reason=True, presses=True)
     assert "agree" not in moves(*[again] * 8, openness=4, patience=5)
 
 
@@ -65,7 +88,8 @@ def test_people_leave_when_nothing_new_comes() -> None:
 
 
 def test_people_who_were_nearly_won_over_offer_a_part_before_they_leave() -> None:
-    assert moves(REASON, *[NOTHING] * 4, patience=1)[1:] == [
+    close = heard(understands_worry=True)
+    assert moves(REASON, close, *[NOTHING] * 4, patience=1)[2:] == [
         "still_against",
         "offer_a_part",
         "leave",
@@ -87,4 +111,5 @@ def test_time_running_out_forces_an_answer() -> None:
 
 def test_someone_with_a_reason_but_no_worry_can_be_won_over() -> None:
     belief = Belief(openness=1, patience=3, has_worry=False)
+    assert belief.take(REASON) != "agree"
     assert belief.take(REASON) == "agree"

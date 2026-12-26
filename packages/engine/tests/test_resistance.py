@@ -83,16 +83,12 @@ async def test_the_talk_ends_when_nothing_new_comes(minimal_scenario: Scenario) 
 
 
 async def test_a_yes_needs_no_more_reading(minimal_scenario: Scenario) -> None:
-    provider = answering(
-        reading(
-            understands_reason=True,
-            answers_reason=True,
-            understands_worry=True,
-            answers_worry=True,
-        )
+    convincing = reading(
+        understands_reason=True, answers_reason=True, understands_worry=True, answers_worry=True
     )
-    await play(with_dana(minimal_scenario, max_turns=6), provider)
-    assert sum(schema is not None for _, schema in provider.calls) == 1
+    provider = answering(convincing, convincing)
+    await play(with_dana(minimal_scenario, max_turns=10), provider)
+    assert sum(schema is not None for _, schema in provider.calls) == 2
 
 
 async def test_a_reading_that_never_fits_ends_the_run(minimal_scenario: Scenario) -> None:

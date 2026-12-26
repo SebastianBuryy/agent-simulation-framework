@@ -16,7 +16,10 @@ Move = Literal["object", "open_up", "still_against", "offer_a_part", "agree", "k
 
 # Points for taking in a reason and for answering it. A reason or a worry has three at most.
 _UNDERSTOOD, _ANSWERED, _MOST = 1, 2, 3
-_MOST_PRESSURE = 2
+# Nobody is won over by a single message, however good it is.
+_MOST_AT_ONCE = 2
+# Pressure takes a point each time, even next to a good argument. Listening gives it back.
+_MOST_PRESSURE = 3
 # The points it takes to win someone over, out of six, by how open they are.
 _NEEDED = {1: 6, 2: 5, 3: 4, 4: 3, 5: 3}
 # How many messages in a row may bring nothing new, by how patient they are.
@@ -33,7 +36,7 @@ class Reading(BaseModel):
     answers_reason: bool
     understands_worry: bool
     answers_worry: bool
-    only_pushes: bool
+    presses: bool
 
 
 class Belief:
@@ -71,19 +74,29 @@ class Belief:
         return self._reason + self._worry - self._pressure
 
     def _weigh(self, reading: Reading) -> None:
-        before = self._reason, self._worry
-        pushes = reading.only_pushes
-        self._reason = _add(
-            self._reason, reading.understands_reason, reading.answers_reason, pushes=pushes
+        before = self._reason, self._worry, self._pressure
+        pressed = reading.presses
+        reason = _after(
+            self._reason, reading.understands_reason, reading.answers_reason, pressed=pressed
         )
-        self._worry = _add(
-            self._worry, reading.understands_worry, reading.answers_worry, pushes=pushes
+        worry = _after(
+            self._worry, reading.understands_worry, reading.answers_worry, pressed=pressed
         )
-        has_moved = (self._reason, self._worry) != before
-        if pushes and not has_moved:
+        # The reason comes first: it is what they said out loud.
+        for_reason = min(_MOST_AT_ONCE, reason - self._reason)
+        self._reason += for_reason
+        self._worry += min(_MOST_AT_ONCE - for_reason, worry - self._worry)
+        listens = (
+            reading.asks_what_is_wrong or reading.understands_reason or reading.understands_worry
+        )
+        if pressed:
             self._pressure = min(_MOST_PRESSURE, self._pressure + 1)
-        is_news = has_moved or (reading.asks_what_is_wrong and not self._is_open)
-        self._nothing_new = 0 if is_news else self._nothing_new + 1
+        elif listens:
+            self._pressure = max(0, self._pressure - 1)
+        has_gained = self._reason + self._worry > before[0] + before[1]
+        has_calmed = self._pressure < before[2]
+        opens_up = reading.asks_what_is_wrong and not self._is_open
+        self._nothing_new = 0 if has_gained or has_calmed or opens_up else self._nothing_new + 1
 
     def _decide(self, reading: Reading, *, is_last_chance: bool) -> Move:
         if self._points >= self._needed:
@@ -98,8 +111,8 @@ class Belief:
         return "object"
 
 
-def _add(points: int, is_understood: bool, is_answered: bool, *, pushes: bool) -> int:
-    """The points after a message. Another answer adds to the first, saying it again does not."""
+def _after(points: int, is_understood: bool, is_answered: bool, *, pressed: bool) -> int:
+    """The points a message is worth. Another answer adds to the first, saying it again does not."""
     heard = _UNDERSTOOD * is_understood + _ANSWERED * is_answered
-    more = points + 1 if points and is_answered and not pushes else points
+    more = points + 1 if points and is_answered and not pressed else points
     return min(_MOST, max(points, heard, more))

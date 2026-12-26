@@ -138,10 +138,10 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
         return json.dumps(_DRAFT)
     if "fact" in properties:
         return json.dumps(_LINES)
-    if "only_pushes" in properties:
+    if "presses" in properties:
         # Nobody in a demo is only pushy, and every other answer comes up half of the time.
         answers = {name: (seed >> place) % 2 == 0 for place, name in enumerate(properties)}
-        return json.dumps(answers | {"only_pushes": False})
+        return json.dumps(answers | {"presses": False})
     if "themes" in properties:
         return json.dumps({"themes": []})
     if "exchange" in properties:
