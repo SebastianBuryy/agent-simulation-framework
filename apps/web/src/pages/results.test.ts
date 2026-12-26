@@ -12,6 +12,7 @@ const simulation = (part: Partial<SimulationDetail>) =>
     successes: 0,
     error: null,
     runs: [],
+    report: { strategies: [] },
     ...part,
   }) as SimulationDetail
 
@@ -26,6 +27,28 @@ describe('results', () => {
     expect(tally({ ...some, compromises: 5 })).toBe('10 of 40 met, 5 compromises')
     expect(caveat(some)).toContain('60 conversations got no result and are not counted.')
     expect(headline(simulation({ runs_scored: 40, successes: 40 }))).toBe('It worked every time')
+  })
+
+  it('opens with the approach that did best, unless there is none', () => {
+    const compared = (...rates: [string, number, number][]) =>
+      simulation({
+        successes: 47,
+        runs_scored: 60,
+        report: {
+          strategies: rates.map(([strategy, successes, runs_scored]) => ({
+            strategy,
+            successes,
+            runs_scored,
+          })),
+        } as SimulationDetail['report'],
+      })
+    expect(headline(compared(['Transport', 28, 30], ['Facts', 19, 30]))).toBe('Transport: 28 of 30')
+    expect(headline(compared(['Transport', 14, 15], ['Facts', 28, 30]))).toBe(
+      'It worked 47 times in 60',
+    )
+    expect(headline(compared(['Transport', 28, 30], ['Facts', 0, 0]))).toBe(
+      'It worked 47 times in 60',
+    )
   })
 
   it('does not call it a failure of yours when nothing got a result', () => {
@@ -45,9 +68,13 @@ describe('results', () => {
   })
 
   it('says why when every conversation broke off', () => {
-    const runs = [{ error: 'Provider returned HTTP 500: out of memory' }] as SimulationDetail['runs']
+    const runs = [
+      { error: 'Provider returned HTTP 500: out of memory' },
+    ] as SimulationDetail['runs']
     const text = caveat(simulation({ runs_scored: 0, runs }))
-    expect(text).toMatch(/^The first one broke off\. Provider returned HTTP 500: out of memory\. In/)
+    expect(text).toMatch(
+      /^The first one broke off\. Provider returned HTTP 500: out of memory\. In/,
+    )
     const stopped = simulation({ status: 'failed', runs_scored: 0, runs, error: 'Stopped early.' })
     expect(caveat(stopped)).not.toContain('The first one')
   })
@@ -91,7 +118,10 @@ it('lists each reason for a missed goal once', () => {
     run(null, 'Unclear'),
     run(false, 'Alex gave up'),
   ]
-  expect(setbacks(runs).map((r) => r.turning_line.reason)).toEqual(['Budget came up', 'Alex gave up'])
+  expect(setbacks(runs).map((r) => r.turning_line.reason)).toEqual([
+    'Budget came up',
+    'Alex gave up',
+  ])
 })
 
 describe('missed goals at the message limit', () => {
@@ -109,7 +139,9 @@ describe('missed goals at the message limit', () => {
       '1 of the 3 that missed the goal reached the limit of 12 messages before the conversation came to an end.',
     )
     expect(cutOff(report([missed(false), missed(false)]))).toMatch(/^Both that missed/)
-    expect(cutOff(report([missed(false), missed(false), missed(false)]))).toMatch(/^All 3 that missed/)
+    expect(cutOff(report([missed(false), missed(false), missed(false)]))).toMatch(
+      /^All 3 that missed/,
+    )
     expect(cutOff(report([missed(false)]))).toMatch(/^The one that missed/)
   })
 

@@ -1,6 +1,7 @@
 """Cuts conversations into exchanges and picks the ones worth repeating."""
 
 import asyncio
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import pairwise
@@ -19,6 +20,10 @@ _MAX_ATTEMPTS = 3
 _MAX_CHOICES = 8
 # Ollama gives each request 4096 tokens by default and silently cuts off the rest.
 _MAX_WORDS = 1500
+
+# How many sentences may be put in front of a key that is not clear on its own.
+_MAX_LEAD_IN = 2
+_SENTENCE_START = re.compile(r"(?<=[.?!…])\s+")
 
 _PICK_INSTRUCTIONS = (
     "exchange: its number.\n"
@@ -64,6 +69,15 @@ class Check:
     """Which of the three messages it is about."""
 
 
+_CLEAR = Check(
+    question="Someone reads only this one sentence from a conversation. Can they tell what it is "
+    "about? clear: it names the thing it talks about. unclear: it leans on a word such as it, "
+    "that, they or those for something that is only named in another sentence.",
+    verdicts=("clear", "unclear"),
+    good=("clear",),
+)
+
+
 class _Verdict(BaseModel):
     verdict: str
 
@@ -87,7 +101,7 @@ def find_exchanges(run: Run, me: str) -> list[Exchange]:
 
 def max_calls(checks: Sequence[Check]) -> int:
     """The most calls that one choice can take."""
-    return _MAX_CHOICES * len(checks) + _MAX_ATTEMPTS
+    return _MAX_CHOICES * len(checks) + _MAX_ATTEMPTS + _MAX_LEAD_IN
 
 
 async def choose_exchange(
@@ -144,8 +158,27 @@ async def choose_exchange(
                 ChatMessage(role="user", content=f"Invalid: {exc}. Return corrected JSON only."),
             ]
             continue
-        return chosen.model_copy(update={"key": pick.key.strip()})
+        key = await _with_lead_in(pick.key.strip(), chosen.said.text, provider, model)
+        return chosen.model_copy(update={"key": key})
     return None
+
+
+async def _with_lead_in(key: str, text: str, provider: Provider, model: str | None) -> str:
+    """Puts the sentences before `key` in front of it for as long as it is not clear without them.
+
+    A question of its own, because the model picks unclear sentences even when told not to.
+    """
+    start = text.find(key)
+    if start == -1:
+        return key
+    end = start + len(key)
+    starts = [0, *(match.end() for match in _SENTENCE_START.finditer(text))]
+    earlier = [position for position in starts if position < start]
+    for position in earlier[: -_MAX_LEAD_IN - 1 : -1]:
+        if await _is_good(_CLEAR, _CLEAR.question, text[start:end], provider, model):
+            break
+        start = position
+    return text[start:end]
 
 
 async def _passes(
@@ -161,27 +194,32 @@ async def _passes(
     last = f"{reaction.speaker}: {reaction.text}"
     texts = {"first": first, "last": last, "all": f"{first}\n\nAnswer: {said.text}\n\n{last}"}
     for check in checks:
-        messages: list[ChatMessage] = [
-            ChatMessage(role="system", content=check.question.format(person=before.speaker)),
-            ChatMessage(role="user", content=texts[check.reads]),
-        ]
-        schema: dict[str, Any] = {
-            "type": "object",
-            "properties": {"verdict": {"type": "string", "enum": list(check.verdicts)}},
-            "required": ["verdict"],
-            "additionalProperties": False,
-        }
+        question = check.question.format(person=before.speaker)
         async with slots:
-            completion = await provider.complete(
-                messages, model=model, temperature=0.0, json_schema=schema
-            )
-        try:
-            reply = _Verdict.model_validate_json(strip_reasoning(completion.text).strip())
-        except ValueError:
-            return False
-        if reply.verdict not in check.good:
-            return False
+            if not await _is_good(check, question, texts[check.reads], provider, model):
+                return False
     return True
+
+
+async def _is_good(
+    check: Check, question: str, text: str, provider: Provider, model: str | None
+) -> bool:
+    messages: list[ChatMessage] = [
+        ChatMessage(role="system", content=question),
+        ChatMessage(role="user", content=text),
+    ]
+    schema: dict[str, Any] = {
+        "type": "object",
+        "properties": {"verdict": {"type": "string", "enum": list(check.verdicts)}},
+        "required": ["verdict"],
+        "additionalProperties": False,
+    }
+    completion = await provider.complete(messages, model=model, temperature=0.0, json_schema=schema)
+    try:
+        reply = _Verdict.model_validate_json(strip_reasoning(completion.text).strip())
+    except ValueError:
+        return False
+    return reply.verdict in check.good
 
 
 def spoken_turns(run: Run) -> list[Turn]:

@@ -6,8 +6,9 @@ from typing import Any
 
 import pytest
 from convosim import cli
+from convosim.analysis.advice import Answer
 from convosim.analysis.exchanges import Exchange, Moment
-from convosim.analysis.game_plan import Answer, GamePlan
+from convosim.analysis.game_plan import GamePlan
 from convosim.analysis.report import Report, StrategyReport
 from convosim.analysis.stats import NumericSummary
 from convosim.cli_render import render_failures, render_plan, render_report, render_usage
@@ -397,7 +398,7 @@ def test_render_plan_says_what_to_say_and_what_nothing_answered() -> None:
         caution="Few met the goal.",
         openings=[moment("Can we talk?")],
         answers=[
-            Answer(concern="Bad timing", run_ids=["a", "b"], exchange=exchange),
+            Answer(concern="Bad timing", also=["No time"], run_ids=["a", "b"], exchange=exchange),
             Answer(concern="Too expensive", run_ids=["c"]),
         ],
         request=exchange,
@@ -411,7 +412,7 @@ def test_render_plan_says_what_to_say_and_what_nothing_answered() -> None:
     assert lines == [
         "Few met the goal.",
         "Open with Direct: \u201cCan we talk?\u201d",
-        "Bad timing (came up in 2).",
+        "Bad timing / No time (came up in 2).",
         "  They say: \u201cWhy [b]now[/b]?\u201d",
         "  You say: \u201cThe review is due.\u201d",
         "Too expensive (came up in 1). No good reply turned up.",

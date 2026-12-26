@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from functools import partial
 
 from convosim import simulation as engine
-from convosim.analysis.game_plan import Advice
+from convosim.analysis.advice import Advice
 from convosim.analysis.report import build_report
 from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario

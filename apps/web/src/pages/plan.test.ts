@@ -20,7 +20,7 @@ function simulation(plan: Partial<GamePlan>): SimulationDetail {
     title: 'Ask for a raise',
     scenario: { protagonist: { name: 'Alex' }, success_rule: { all_of: [], any_of: [] } },
     runs: [
-      { id: 'direct-000', success: true, status: 'completed' },
+      { id: 'direct-000', strategy: 'Direct', success: true, status: 'completed' },
       { id: 'direct-001', success: false, status: 'completed' },
       { id: 'direct-002', success: null, status: 'failed' },
     ],
@@ -47,6 +47,7 @@ describe('the game plan', () => {
       answers: [
         {
           concern: 'Bad timing',
+          also: ['No time'],
           run_ids: ['direct-000', 'direct-001', 'direct-002'],
           exchange,
         },
@@ -55,7 +56,7 @@ describe('the game plan', () => {
     })
     expect(steps(plan).map(({ title, summary }) => [title, summary])).toEqual([
       ['Open like this', 'Direct'],
-      ['Expect: Bad timing', 'Answer: “The review is due.”'],
+      ['Expect: Bad timing / No time', 'Answer: “The review is due.”'],
       ['Then ask for it', '“The review is due.”'],
     ])
     expect(steps(plan)[0]?.note).toBe(
@@ -65,7 +66,7 @@ describe('the game plan', () => {
   })
 
   it('is honest about an objection without a good reply', () => {
-    const answer = { concern: 'Too expensive', run_ids: ['direct-001'], exchange: null }
+    const answer = { concern: 'Too expensive', also: [], run_ids: ['direct-001'], exchange: null }
     const [, step] = steps(simulation({ answers: [answer] }))
     expect(step?.summary).toBe('No good reply turned up')
     expect(step?.messages).toEqual([])
@@ -74,7 +75,9 @@ describe('the game plan', () => {
 
   it('ends with what to settle for, and counts the compromises', () => {
     const plan = simulation({
-      answers: [{ concern: 'Bad timing', run_ids: ['direct-000', 'direct-001'], exchange }],
+      answers: [
+        { concern: 'Bad timing', also: [], run_ids: ['direct-000', 'direct-001'], exchange },
+      ],
       request: exchange,
       fallback: exchange,
     })
@@ -101,14 +104,21 @@ describe('the game plan', () => {
       findings(
         simulation({
           contrasts: [
-            { person: 'Alex', trait: 'directness', ...contrast },
-            { person: 'Dana', trait: 'patience', ...contrast },
+            { trait: 'directness', ...contrast },
+            {
+              trait: 'patience',
+              ...contrast,
+              low_met: 2,
+              low_runs: 12,
+              high_met: 9,
+              high_runs: 10,
+            },
           ],
         }),
       ),
     ).toEqual([
       'You did better when you were diplomatic. The goal was met in 9 of 10, against 2 of 12 when you were direct.',
-      'It went better when Dana was impatient. The goal was met in 9 of 10, against 2 of 12 when Dana was patient.',
+      'You did better when you were patient. The goal was met in 9 of 10, against 2 of 12 when you were impatient.',
     ])
   })
 
@@ -121,6 +131,20 @@ describe('the game plan', () => {
     expect(findings(simulation({ targets: { final_raise_percent: same } }))).toEqual([
       'Final raise percent was 11 where the goal was met.',
     ])
+  })
+
+  it('says when a quote is from another approach than the one it recommends', () => {
+    const borrowed = simulation({ request: exchange })
+    borrowed.runs = borrowed.runs.map((run) => ({ ...run, strategy: 'Soft' }))
+    expect(steps(borrowed).at(-1)?.note).toBe('This is from a conversation with “Soft”.')
+    expect(steps(simulation({ request: exchange })).at(-1)?.note).toBeUndefined()
+  })
+
+  it('offers two openings as a choice', () => {
+    const openings = [moment('Alex', 'Can we talk?'), moment('Alex', 'Do you have a minute?')]
+    expect(asText(simulation({ openings }))).toContain(
+      'You: Can we talk?\nor\nYou: Do you have a minute?',
+    )
   })
 
   it('can be taken along as plain text', () => {
@@ -142,9 +166,13 @@ describe('the game plan', () => {
   })
 
   it('gives news before it answers what they say to it', () => {
-    const answer = { concern: 'Why me', run_ids: ['direct-000'], exchange }
+    const answer = { concern: 'Why me', also: [], run_ids: ['direct-000'], exchange }
     const news = { needs_agreement: false, answers: [answer], request: exchange }
-    expect(steps(simulation(news)).map(({ title }) => title)).toEqual(['Open like this', 'Say it early', 'Expect: Why me'])
+    expect(steps(simulation(news)).map(({ title }) => title)).toEqual([
+      'Open like this',
+      'Say it early',
+      'Expect: Why me',
+    ])
   })
 
   it('takes the caution along', () => {

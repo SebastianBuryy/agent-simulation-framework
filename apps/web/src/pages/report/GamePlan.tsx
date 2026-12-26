@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Check, Copy, Printer } from 'lucide-react'
 import { Tabs } from 'radix-ui'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { SimulationDetail } from '../../api/generated/types.gen'
 import { Bubble } from '../../components/Chat'
@@ -55,7 +55,7 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
               </span>
               <span className="min-w-0">
                 <span className="block leading-snug font-semibold">{title}</span>
-                <span className="mt-0.5 block text-sm text-ink/75">{summary}</span>
+                <span className="mt-0.5 line-clamp-3 text-sm text-ink/75">{summary}</span>
               </span>
             </Tabs.Trigger>
           ))}
@@ -81,21 +81,23 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
 }
 
 function Words({ step, simulation }: { step: Step; simulation: SimulationDetail }) {
-  const { note, messages } = step
+  const { note, messages, isChoice } = step
   const you = simulation.scenario.protagonist.name
   const sources = [...new Map(messages.map((message) => [message.run_id, message])).values()]
   return (
     <>
       {note && <p className="mb-5 text-sm text-muted">{note}</p>}
       <ol className="space-y-5">
-        {messages.map(({ run_id: run, turn_index: index, speaker, text }) => (
-          <Bubble
-            key={`${run} ${index}`}
-            turn={{ index, speaker, text }}
-            isYou={speaker === you}
-            levels={simulation.runs.find(({ id }) => id === run)?.traits[speaker]}
-            isNew={false}
-          />
+        {messages.map(({ run_id: run, turn_index: index, speaker, text }, position) => (
+          <Fragment key={`${run} ${index}`}>
+            {isChoice && position > 0 && <li className="text-center text-sm text-muted">or</li>}
+            <Bubble
+              turn={{ index, speaker, text }}
+              isYou={speaker === you}
+              levels={simulation.runs.find(({ id }) => id === run)?.traits[speaker]}
+              isNew={false}
+            />
+          </Fragment>
         ))}
       </ol>
       <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
@@ -167,7 +169,7 @@ function Sheet({ simulation }: { simulation: SimulationDetail }) {
     <div className="sheet hidden text-xs leading-snug">
       <p className="mb-4 text-xl font-bold">{simulation.title}: game plan</p>
       {simulation.report.plan?.caution && <p className="mb-4">{simulation.report.plan.caution}</p>}
-      {steps(simulation).map(({ title, summary, messages }, index) => (
+      {steps(simulation).map(({ title, summary, messages, isChoice }, index) => (
         <div key={title} className="mb-3 break-inside-avoid">
           <p className="mb-1 text-sm">
             <strong>
@@ -175,8 +177,9 @@ function Sheet({ simulation }: { simulation: SimulationDetail }) {
             </strong>{' '}
             {summary}
           </p>
-          {messages.map(({ run_id: run, turn_index: index, speaker, text }) => (
+          {messages.map(({ run_id: run, turn_index: index, speaker, text }, position) => (
             <p key={`${run} ${index}`} className="pl-4">
+              {isChoice && position > 0 && 'or '}
               <strong>{speakerName(speaker, simulation)}:</strong> {text}
             </p>
           ))}

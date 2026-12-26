@@ -7,6 +7,7 @@ import { Overview } from '../../components/Overview'
 import { Banner, Page } from '../../components/Page'
 import { isScored } from '../../lib/chart'
 import { addition, caveat, headline } from '../results'
+import { expectation } from '../tradeoffs'
 import { Characters } from './Characters'
 import { Conversations } from './Conversations'
 import { Distribution } from './Distribution'
@@ -52,9 +53,11 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
           </div>
         }
       >
-        <p className="mt-5 max-w-[60ch] text-lg leading-snug font-medium">
-          {report.comparison_note}
-        </p>
+        <div className="mt-5 max-w-[60ch] space-y-2 text-lg leading-snug font-medium">
+          {[expectation(simulation), report.comparison_note].filter(Boolean).map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </div>
         <p className="mt-3 max-w-[70ch] text-sm">{caveat(simulation)}</p>
       </Banner>
       {more && isAdding && (

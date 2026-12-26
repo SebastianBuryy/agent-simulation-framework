@@ -203,16 +203,16 @@ def test_comparison_note_opens_with_the_best_and_says_when_its_lead_is_unclear(
 ) -> None:
     runs = [*batch("direct", 6, 10), *batch("soft", 5, 10)]
     assert build_report(minimal_scenario, runs).comparison_note == (
-        "direct did best in simulation: it met the goal in 6 of 10 conversations. "
-        "That is not clearly different from soft (5 of 10). Run more to separate them."
+        "direct met the goal most often in simulation, but its lead over soft (5 of 10) is too "
+        "small to be sure of. Run more to separate them."
     )
 
 
 def test_comparison_note_clear(minimal_scenario: Scenario) -> None:
     runs = [*batch("direct", 95, 100), *batch("soft", 10, 100), *batch("vague", 5, 100)]
     assert build_report(minimal_scenario, runs).comparison_note == (
-        "direct did best in simulation: it met the goal in 95 of 100 conversations. "
-        "It was clearly better than soft (10 of 100) and vague (5 of 100)."
+        "direct met the goal most often in simulation, clearly more than soft (10 of 100) and "
+        "vague (5 of 100)."
     )
 
 
@@ -221,15 +221,14 @@ def test_comparison_note_reports_a_clear_loser_behind_a_close_second(
 ) -> None:
     runs = [*batch("direct", 16, 20), *batch("soft", 15, 20), *batch("vague", 1, 20)]
     assert build_report(minimal_scenario, runs).comparison_note == (
-        "direct did best in simulation: it met the goal in 16 of 20 conversations. "
-        "That is not clearly different from soft (15 of 20). Run more to separate them. "
-        "It was clearly better than vague (1 of 20)."
+        "direct met the goal most often in simulation, clearly more than vague (1 of 20). "
+        "Its lead over soft (15 of 20) is too small to be sure of. Run more to separate them."
     )
 
 
 def test_comparison_note_does_not_ask_for_more_than_the_limit(minimal_scenario: Scenario) -> None:
     runs = [*batch("direct", 60, 100), *batch("soft", 58, 100)]
-    assert build_report(minimal_scenario, runs).comparison_note.endswith("soft (58 of 100).")
+    assert build_report(minimal_scenario, runs).comparison_note.endswith("to be sure of.")
 
 
 def test_comparison_note_does_not_name_a_best_among_equals(minimal_scenario: Scenario) -> None:

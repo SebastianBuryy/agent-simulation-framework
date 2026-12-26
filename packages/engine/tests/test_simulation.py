@@ -6,8 +6,8 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
-from convosim.analysis.game_plan import Advice
-from convosim.analysis.game_plan import max_calls as max_advice_calls
+from convosim.analysis.advice import Advice
+from convosim.analysis.advice import max_calls as max_advice_calls
 from convosim.models import Limits, Scenario, Strategy
 from convosim.providers.base import ChatMessage, Completion, ProviderConfig, ProviderError
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider, default_fake_responder

@@ -10,8 +10,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from convosim.analysis.game_plan import Advice, find_advice
-from convosim.analysis.game_plan import max_calls as max_advice_calls
+from convosim.analysis.advice import Advice, find_advice
+from convosim.analysis.advice import max_calls as max_advice_calls
 from convosim.analysis.judge import JudgeFailed, judge_run
 from convosim.analysis.report import Report, build_report
 from convosim.analysis.themes import ObjectionTheme, group_objections

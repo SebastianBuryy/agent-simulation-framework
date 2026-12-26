@@ -9,7 +9,7 @@ from typing import Any
 from alembic import command
 from alembic.config import Config
 from alembic.util import CommandError
-from convosim.analysis.game_plan import Advice
+from convosim.analysis.advice import Advice
 from convosim.analysis.report import build_report
 from convosim.analysis.themes import ObjectionTheme
 from convosim.builder import find_hints

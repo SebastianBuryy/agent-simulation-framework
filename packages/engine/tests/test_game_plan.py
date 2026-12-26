@@ -3,10 +3,12 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
-from convosim.analysis.game_plan import Advice, build_plan, find_advice, max_calls
+from convosim.analysis.advice import Advice, Answer, find_advice, max_calls
+from convosim.analysis.exchanges import find_exchanges
+from convosim.analysis.game_plan import build_plan
 from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Agreement, Compromise, Run, RunAnalysis, Scenario, Turn
-from convosim.models.traits import TraitRange
+from convosim.models.traits import TraitLevels, TraitRange
 from convosim.providers.base import ChatMessage
 from convosim.providers.fake import FakeProvider
 
@@ -72,7 +74,9 @@ def answering(*picks: str, **verdicts: str) -> FakeProvider:
 def good_verdict(schema: dict[str, Any]) -> str:
     verdicts = schema["properties"]["verdict"]["enum"]
     return next(
-        v for v in ("raised", "gives_ground", "settles", "calm", "not_yet") if v in verdicts
+        v
+        for v in ("raised", "gives_ground", "settles", "calm", "not_yet", "clear")
+        if v in verdicts
     )
 
 
@@ -137,6 +141,23 @@ async def test_the_key_sentence_must_be_your_own(minimal_scenario: Scenario) -> 
     [answer] = (await advise(minimal_scenario, [make_run()], *replies)).answers
 
     assert answer.exchange and answer.exchange.key == "It can start in April."
+
+
+async def test_a_key_sentence_that_leans_on_others_brings_them_along(
+    minimal_scenario: Scenario,
+) -> None:
+    said = "Let us try April. The budget is new then. If it works, we keep it. Agreed?"
+    run = make_run(texts=(*TEXTS[:2], said, TEXTS[3]))
+    key = "If it works, we keep it."
+
+    [clear] = (await advise(minimal_scenario, [run], pick(key=key))).answers
+    [unclear] = (await advise(minimal_scenario, [run], pick(key=key), leans="unclear")).answers
+
+    assert clear.exchange and clear.exchange.key == key
+    # Two sentences more at most, so that it stays short.
+    assert unclear.exchange and unclear.exchange.key == (
+        "Let us try April. The budget is new then. If it works, we keep it."
+    )
 
 
 async def test_the_reaction_comes_from_the_person_who_objected(minimal_scenario: Scenario) -> None:
@@ -303,6 +324,34 @@ async def test_a_reply_may_come_from_a_compromise_if_no_better_one_exists(
     assert both.exchange and both.exchange.said.run_id == "direct-000"
 
 
+async def test_quotes_come_from_the_recommended_approach(minimal_scenario: Scenario) -> None:
+    longer = ("Hi Dana.", "Hi.", *TEXTS)
+    runs = [
+        make_run("direct-000", accepted_at=3),
+        make_run("direct-001", success=False),
+        make_run("soft-000", texts=longer, accepted_at=5),
+        make_run("soft-001", texts=longer, accepted_at=5),
+    ]
+
+    advice = await advise(minimal_scenario, runs, pick(1), pick())
+
+    # On its own, direct-000 is the better example, because it is shorter.
+    assert advice.request and advice.request.said.run_id == "soft-000"
+    [answer] = advice.answers
+    assert answer.exchange and answer.exchange.said.run_id == "soft-001"
+
+
+async def test_a_quote_is_borrowed_when_the_recommended_approach_has_none(
+    minimal_scenario: Scenario,
+) -> None:
+    runs = [make_run("direct-000"), make_run("direct-001", success=False)]
+    runs += [make_run(f"soft-{n:03d}", texts=("A raise?", "Yes.")) for n in range(2)]
+
+    [answer] = (await advise(minimal_scenario, runs, pick())).answers
+
+    assert answer.exchange and answer.exchange.said.run_id == "direct-000"
+
+
 async def test_the_prompts_stay_short_enough_for_a_local_model(minimal_scenario: Scenario) -> None:
     texts = ["word " * 80] * 20
     runs = [make_run(f"direct-{n:03d}", texts=texts, accepted_at=19) for n in range(10)]
@@ -333,6 +382,47 @@ def test_the_plan_opens_with_the_best_approach(minimal_scenario: Scenario) -> No
     assert [m.text for m in plan.openings] == ["I would like a raise.", "Quick question."]
 
 
+def test_openings_that_say_the_same_are_shown_once(minimal_scenario: Scenario) -> None:
+    again = ("I would really like a raise.", *TEXTS[1:])
+    runs = [
+        make_run("direct-000"),
+        make_run("direct-001", texts=again),
+        make_run("direct-002", texts=("Quick question.", *TEXTS[1:])),
+    ]
+
+    plan = build_plan(minimal_scenario, runs)
+
+    assert plan and [m.text for m in plan.openings] == ["I would like a raise.", "Quick question."]
+
+
+def test_objections_with_the_same_answer_become_one(minimal_scenario: Scenario) -> None:
+    def answer(concern: str, run_id: str, said: str) -> Answer:
+        run = make_run(run_id, texts=(*TEXTS[:2], said, TEXTS[3]))
+        return Answer(
+            concern=concern, run_ids=[run_id, "both"], exchange=find_exchanges(run, "Alex")[0]
+        )
+
+    advice = Advice(
+        answers=[
+            answer("No budget", "direct-000", "It could start in April, after the budget round."),
+            answer("Bad timing", "direct-001", "And it could start after the April budget round."),
+            answer("Fairness", "direct-002", "Two colleagues left and nobody replaced them."),
+            Answer(concern="Too much", run_ids=["direct-003"]),
+        ]
+    )
+
+    plan = build_plan(minimal_scenario, [make_run()], advice)
+
+    assert plan
+    assert [(a.concern, a.also) for a in plan.answers] == [
+        ("No budget", ["Bad timing"]),
+        ("Fairness", []),
+        ("Too much", []),
+    ]
+    assert plan.answers[0].run_ids == ["direct-000", "both", "direct-001"]
+    assert advice.answers[0].also == []
+
+
 def test_the_plan_aims_for_what_people_got_when_it_worked(minimal_scenario: Scenario) -> None:
     runs = [
         make_run("direct-000", raise_percent=10),
@@ -360,7 +450,8 @@ def test_a_plan_without_successes_still_warns(minimal_scenario: Scenario) -> Non
 def test_conversations_that_came_to_an_end_are_the_first_examples(
     minimal_scenario: Scenario,
 ) -> None:
-    cut_short, complete = make_run("direct-000"), make_run("direct-001")
+    cut_short = make_run("direct-000")
+    complete = make_run("direct-001", texts=("Quick question.", *TEXTS[1:]))
     complete.ended_naturally = True
 
     plan = build_plan(minimal_scenario, [cut_short, complete])
@@ -368,21 +459,23 @@ def test_conversations_that_came_to_an_end_are_the_first_examples(
     assert plan and [m.run_id for m in plan.openings] == ["direct-001", "direct-000"]
 
 
-def test_only_a_clear_difference_between_traits_is_reported(minimal_scenario: Scenario) -> None:
+def test_only_what_you_can_change_about_yourself_is_reported(minimal_scenario: Scenario) -> None:
     varies = {"warmth": TraitRange(low=1, high=5), "patience": TraitRange(low=1, high=5)}
+    alex = minimal_scenario.protagonist.model_copy(update={"traits": varies})
     dana = minimal_scenario.counterparts[0].model_copy(update={"traits": varies})
-    scenario = minimal_scenario.model_copy(update={"counterparts": [dana]})
+    scenario = minimal_scenario.model_copy(update={"protagonist": alex, "counterparts": [dana]})
     runs: list[Run] = []
     for n in range(40):
         run = make_run(f"direct-{n:03d}", success=n % 2 == 0)
-        run.traits = {dana.name: {"warmth": 5 if n % 2 == 0 else 1, "patience": 1 + 4 * (n // 20)}}
+        levels: TraitLevels = {"warmth": 5 if n % 2 == 0 else 1, "patience": 1 + 4 * (n // 20)}
+        run.traits = {alex.name: levels, dana.name: levels}
         runs.append(run)
 
     plan = build_plan(scenario, runs)
 
     assert plan
     [contrast] = plan.contrasts
-    assert (contrast.person, contrast.trait) == (dana.name, "warmth")
+    assert contrast.trait == "warmth"
     assert (contrast.low_met, contrast.low_runs) == (0, 20)
     assert (contrast.high_met, contrast.high_runs) == (20, 20)
 

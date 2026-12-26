@@ -8,11 +8,18 @@ The report said what happened: how often each approach worked, how conversations
 
 ## What it holds
 
-The report opens with the answer (added 2026-12-26). The banner names the approach that did best and
-says how sure its lead is. Below it, "What each approach gets you" gives for each approach how often
-it met the goal, how the rest ended, and any result it led to clearly more often than the others
+The report opens with the answer (added 2026-12-26). The headline is the approach that did best, and
+the text below it says what meeting the goal meant with that approach and how sure its lead is.
+"What each approach gets you" shows how the conversations of each approach ended, one block per
+conversation, with any result it led to clearly more often than the others
 (`analysis/distinctions.py`, with the same strict test as the comparison). The game plan follows as
-numbered steps, and the charts come last. A mood that made no clear difference gets one line.
+numbered steps, and the other charts come last. A mood that made no clear difference gets one line.
+
+A plan has to hold together, so its quotes come from the approach it recommends
+(`analysis/advice.py`). Another approach is only used where that one has no good quote, and the step
+says so. Objections with the same answer become one step. When the key sentence of an answer is not
+clear on its own, the sentences before it come along. Only your own traits are reported as having
+made a difference, because how easy the other person was is a setting.
 
 For a fair comparison every approach has to ask for the same thing. "Ask a parent to stop driving"
 did not at first: only one approach asked him to stop, so only that one ever got him to.

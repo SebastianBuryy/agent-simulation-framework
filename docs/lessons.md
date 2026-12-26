@@ -173,6 +173,8 @@ Three pushing conversations on DeepSeek are missing from the second table becaus
 
 ## What the first full run by the user showed (2026-12-26)
 
+- **A plan made of good quotes can still be a bad plan.** Each quote was picked on its own, from any approach. For the driving scenario that recommended solving the transport first and then asking "Will you stop driving?", which came from another approach. All 28 successes of the recommended one were assessments. Quotes now come from the recommended approach, and any other source is named.
+- **Ask about a sentence instead of asking for a good one.** Told to pick a key sentence that makes sense on its own, the local model still picked "If it comes back fine, I'll drop it". Asked separately whether a sentence is clear by itself, it was right on all 22 that we labelled.
 - **Check the question as well as the answer.** The game plan checked that a reply helped, but not that anyone had raised the objection it stood under. With the extra check, the same layoff conversations gave "why my role?" and the real reason.
 - **A draft repeated itself.** The step that finds your best arguments often restates facts from the list. Code now drops a fact when less than a quarter of its words are new, unless it holds a new figure.
 - **Pictures of random people have to be tested for being different.** Two traits with the same range moved in step, so the setup page showed three versions twice. The simulation draws its people another way and was not affected.

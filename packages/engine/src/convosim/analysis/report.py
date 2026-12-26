@@ -8,8 +8,9 @@ from itertools import groupby
 
 from pydantic import BaseModel, ConfigDict
 
+from convosim.analysis.advice import Advice
 from convosim.analysis.distinctions import Distinction, find_distinctions, find_telling_moods
-from convosim.analysis.game_plan import Advice, GamePlan, build_plan
+from convosim.analysis.game_plan import GamePlan, build_plan
 from convosim.analysis.stats import (
     NumericSummary,
     differs_clearly,
@@ -191,18 +192,22 @@ def _comparison_note(strategies: Sequence[StrategyReport]) -> str:
             f"No approach did best in simulation: {_with_counts([best, *level])} came out level, "
             "so they are not clearly different."
         ]
-    else:
+    elif beaten:
         notes = [
-            f"{best.strategy} did best in simulation: it met the goal in {best.successes} of "
-            f"{best.runs_scored} conversations."
+            f"{best.strategy} met the goal most often in simulation, clearly more than "
+            f"{_with_counts(beaten)}."
         ]
         if close:
-            notes.append(f"That is not clearly different from {_with_counts(close)}.")
+            notes.append(f"Its lead over {_with_counts(close)} is too small to be sure of.")
+    else:
+        notes = [
+            f"{best.strategy} met the goal most often in simulation, but its lead over "
+            f"{_with_counts(close)} is too small to be sure of."
+        ]
     if close and best.runs_total < MAX_RUNS_PER_STRATEGY:
         notes.append("Run more to separate them.")
-    if beaten:
-        who = best.strategy if level else "It"
-        notes.append(f"{who} was clearly better than {_with_counts(beaten)}.")
+    if level and beaten:
+        notes.append(f"{best.strategy} was clearly better than {_with_counts(beaten)}.")
     return " ".join(notes)
 
 

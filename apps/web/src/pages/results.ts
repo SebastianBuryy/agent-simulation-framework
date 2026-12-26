@@ -15,13 +15,31 @@ export function headline(simulation: SimulationDetail): string {
     return `Never the full goal, but ${compromises(simulation.compromises)} in ${scored}`
   }
   if (successes === 0) return `It didn’t work in any of ${scored}`
+  const best = winner(simulation)
+  if (best) return `${best.strategy}: ${best.successes} of ${best.runs_scored}`
   if (successes === scored) return 'It worked every time'
-  return successes === 1 ? `It worked once in ${scored}` : `It worked ${successes} times in ${scored}`
+  return successes === 1
+    ? `It worked once in ${scored}`
+    : `It worked ${successes} times in ${scored}`
+}
+
+/** The approach that met the goal most often, if there was a choice and no tie. */
+function winner({ report }: SimulationDetail) {
+  const [best, second] = report.strategies.filter(({ runs_scored: scored }) => scored > 0)
+  if (!best || !second) return undefined
+  const isTied = best.successes * second.runs_scored === second.successes * best.runs_scored
+  return isTied ? undefined : best
 }
 
 export function caveat(simulation: SimulationDetail): string {
-  const { status, model, runs_finished: finished, runs_scored: scored, runs_total: total, error } =
-    simulation
+  const {
+    status,
+    model,
+    runs_finished: finished,
+    runs_scored: scored,
+    runs_total: total,
+    error,
+  } = simulation
   const early = {
     running: '',
     finished: '',
@@ -78,8 +96,9 @@ export function setbacks(runs: RunSummary[]): Decided[] {
   const missed = runs.filter(
     (run): run is Decided => run.success === false && run.turning_line !== null,
   )
-  return [...new Map(missed.toReversed().map((run) => [run.turning_line.reason, run])).values()]
-    .toReversed()
+  return [
+    ...new Map(missed.toReversed().map((run) => [run.turning_line.reason, run])).values(),
+  ].toReversed()
 }
 
 /** How many missed goals may only have needed more time, if any did. */

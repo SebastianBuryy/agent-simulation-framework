@@ -65,6 +65,10 @@ export type Answer = {
      */
     concern: string;
     /**
+     * Also
+     */
+    also: Array<string>;
+    /**
      * Run Ids
      */
     run_ids: Array<string>;
@@ -107,13 +111,9 @@ export type Condition = {
 /**
  * Contrast
  *
- * A trait that made a clear difference: goals met at its lower and at its upper levels.
+ * A trait of yours that made a clear difference: goals met at its lower and upper levels.
  */
 export type Contrast = {
-    /**
-     * Person
-     */
-    person: string;
     /**
      * Trait
      */

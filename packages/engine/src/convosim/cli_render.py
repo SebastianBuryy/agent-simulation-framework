@@ -50,7 +50,8 @@ def render_plan(plan: GamePlan) -> list[str]:
     for answer in plan.answers:
         missing = "" if answer.exchange else " No good reply turned up."
         count = len(answer.run_ids)
-        lines.append(f"[bold]{escape(answer.concern)}[/bold] (came up in {count}).{missing}")
+        concern = escape(" / ".join([answer.concern, *answer.also]))
+        lines.append(f"[bold]{concern}[/bold] (came up in {count}).{missing}")
         if answer.exchange:
             lines.append(f"  They say: {_quote(answer.exchange.before)}")
             lines.append(f"  You say: {_quote(answer.exchange.said)}")

@@ -777,6 +777,14 @@
             "type": "string",
             "title": "Concern"
           },
+          "also": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Also",
+            "default": []
+          },
           "run_ids": {
             "items": {
               "type": "string"
@@ -798,6 +806,7 @@
         "type": "object",
         "required": [
           "concern",
+          "also",
           "run_ids",
           "exchange"
         ],
@@ -878,10 +887,6 @@
       },
       "Contrast": {
         "properties": {
-          "person": {
-            "type": "string",
-            "title": "Person"
-          },
           "trait": {
             "type": "string",
             "enum": [
@@ -911,7 +916,6 @@
         },
         "type": "object",
         "required": [
-          "person",
           "trait",
           "low_met",
           "low_runs",
@@ -919,7 +923,7 @@
           "high_runs"
         ],
         "title": "Contrast",
-        "description": "A trait that made a clear difference: goals met at its lower and at its upper levels."
+        "description": "A trait of yours that made a clear difference: goals met at its lower and upper levels."
       },
       "DescribeScenario": {
         "properties": {

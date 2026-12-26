@@ -151,8 +151,8 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
     if "verdict" in properties:
         verdicts = properties["verdict"]["enum"]
         # An exchange is always good enough for a demo.
-        good = next(v for v in ("raised", "agrees", "accepts", "calm", "not_yet") if v in verdicts)
-        return json.dumps({"verdict": good})
+        good = ("raised", "agrees", "accepts", "calm", "not_yet", "clear")
+        return json.dumps({"verdict": next(v for v in good if v in verdicts)})
     outcome_specs = properties.get("outcomes", {}).get("properties", {})
     outcomes = {
         name: _fake_value(spec, seed + index)

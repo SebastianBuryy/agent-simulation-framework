@@ -1,48 +1,41 @@
-import type { ReactNode } from 'react'
 import type { SimulationDetail } from '../../api/generated/types.gen'
 import { Card } from '../../components/Surface'
 import { tradeoffs } from '../tradeoffs'
+import { EndingBar } from './EndingBar'
 
-/** The choice between the approaches in words, before any chart. */
+/** The choice between the approaches, before anything else. */
 export function Tradeoffs({ simulation }: { simulation: SimulationDetail }) {
   const rows = tradeoffs(simulation)
   if (rows.length === 0) return null
   return (
-    <Card title="What each approach gets you" detail="And what it risks, in these conversations.">
+    <Card
+      title={rows.length > 1 ? 'What each approach gets you' : 'What this approach gets you'}
+      detail="How the conversations ended. One block is one conversation."
+    >
       <ul className="divide-y divide-line">
-        {rows.map(({ strategy, gets, settles, risk, apart }) => (
+        {rows.map(({ strategy, met, rest, parts, apart }) => (
           <li
             key={strategy}
-            className="grid gap-x-8 gap-y-3 py-5 first:pt-0 last:pb-0 md:grid-cols-[12.5rem_1fr_1fr]"
+            className="grid gap-x-8 gap-y-4 py-6 first:pt-0 last:pb-0 md:grid-cols-[15rem_minmax(0,1fr)]"
           >
-            <h3 className="leading-tight font-bold tracking-tight">{strategy}</h3>
-            <Side label="You get">
-              <p className="font-semibold">{gets}</p>
-              {settles && <p>{settles}</p>}
-            </Side>
-            <Side label="The risk">
-              <p>{risk}</p>
-            </Side>
-            {apart.length > 0 && (
-              <div className="rounded-xl bg-sunken px-4 py-3 text-sm md:col-span-2 md:col-start-2">
-                <p className="font-semibold">Clearly more often than with the others</p>
-                {apart.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </div>
-            )}
+            <div>
+              <h3 className="text-lg leading-tight font-bold tracking-tight">{strategy}</h3>
+              <p className="mt-1.5 text-sm font-semibold">{met}</p>
+              {rest && <p className="mt-0.5 text-sm text-muted">{rest}</p>}
+            </div>
+            <div className="min-w-0">
+              <EndingBar parts={parts} scored={parts.reduce((sum, part) => sum + part.count, 0)} />
+              {apart.length > 0 && (
+                <ul className="mt-3 space-y-1 border-l-2 border-accent pl-3 text-sm">
+                  {apart.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </li>
         ))}
       </ul>
     </Card>
-  )
-}
-
-function Side({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="text-sm">
-      <p className="mb-1 text-muted">{label}</p>
-      {children}
-    </div>
   )
 }

@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import type { SavedScenario, Scenario, SimulationDetail } from '../src/api/generated/types.gen'
 
+/** The headline of a report. It names the best approach, unless there is a tie. */
+const RESULT = /^It (worked|didn’t work)|: \d+ of \d+/
 const TEMPLATES = ['salary_negotiation', 'layoff_notice', 'investor_pitch', 'parent_driving']
 
 /** Fails on accessibility violations and on content wider than the screen. */
@@ -54,11 +56,11 @@ test('rehearse a conversation from the home page to a replay', async ({ page }) 
   await expect(page.getByRole('list', { name: /messages/ }).first()).toBeVisible()
   // Messages are faint while they fade in.
   await expectSoundPage(page, { except: '[aria-label$="messages"]' })
-  await expect(page.getByRole('heading', { name: /^It (worked|didn’t work)/ })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: RESULT })).toBeVisible({
     timeout: 20_000,
   })
   await expect(page.getByRole('link', { name: FINISHED })).toHaveCount(20)
-  await expect(page).toHaveTitle(/^It (worked|didn’t work)/)
+  await expect(page).toHaveTitle(RESULT)
   for (const tab of await page.getByRole('tab').all()) {
     await tab.click()
     await expectSoundPage(page)
