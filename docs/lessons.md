@@ -107,7 +107,7 @@ We read summaries of these papers, not the full texts. The points and thresholds
 Still open:
 
 - Only two models have been tested. A short model check, a few known conversations played with whichever model the user picks, could warn when one does not behave.
-- Good facts can still carry a pushy approach when someone is open to them: the two pushy driving conversations on DeepSeek both succeeded. In the fourth set, the customer who wanted extra features gave in to pushing in 3 of 4, because the contract backs the user.
+- A pushy approach still works in some scenarios: the two pushy driving conversations on DeepSeek both succeeded. In the fourth set, the customer who wanted extra features gave in to pushing in 3 of 4. Strong facts on the user's side are the likely cause, but nobody has read these conversations to check.
 - Drafts from before 2026-12-26 have no `reason` or `worry` either and stay too easy. Draft them again.
 - DeepSeek is billed at about three times the estimate our test scripts made from its list price. Trust the usage figure of the OpenRouter key.
 
