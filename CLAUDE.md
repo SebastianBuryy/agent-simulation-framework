@@ -26,7 +26,7 @@ The authoritative design is `docs/superpowers/specs/2026-12-21-conversation-simu
 
 - **Python 3.13** managed with **uv** (workspace). Pydantic v2, fully async.
   - `packages/engine`: the `convosim` package (engine and Typer CLI). It must not depend on the API or the DB.
-  - `apps/api`: FastAPI, SQLAlchemy 2 (async), Alembic. SQLite locally, Postgres in production. Live updates use SSE.
+  - `apps/api`: FastAPI, SQLAlchemy 2 (async), Alembic. SQLite only. Live updates use SSE.
 - **Web** (`apps/web`): React 19, TypeScript (strict), Vite, TanStack Router and Query, Tailwind v4 and shadcn/ui, Motion. The API client is generated from FastAPI's OpenAPI schema; don't hand-write API types.
 - **Tests:** pytest (with the engine's `FakeProvider`, never real models, in unit tests), Vitest and Playwright. Integration tests against Ollama are opt-in with `-m ollama`.
 - **Lint and types:** Ruff, Pyright (strict on the engine), ESLint/TS strict.

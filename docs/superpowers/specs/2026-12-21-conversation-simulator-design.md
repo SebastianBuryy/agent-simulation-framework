@@ -55,7 +55,7 @@ The three supporting features:
 - Live rehearsal where the user types or speaks against the personas.
 - User accounts, auth, teams, payments, public hosting.
 - Voice/TTS, 3D rendering.
-- Supabase integration (it's a likely future host, since it's Postgres).
+- Supabase integration.
 - A marketing site.
 - Users reporting real-world outcomes back (the future data moat).
 
@@ -84,7 +84,7 @@ The three supporting features:
 
 We use **libraries** (the `openai` SDK, Pydantic, SQLAlchemy) but **no agent frameworks**.
 
-The database is **SQL**: SQLite locally and Postgres in production.
+The database is **SQL**: SQLite, both locally and wherever it is hosted.
 - The data is relational.
 - The odds report is aggregation.
 - `JSONB` covers the document-shaped data.
@@ -99,7 +99,7 @@ MongoDB had no advantage for this data.
 - Python 3.13, `uv` workspace, Pydantic v2 everywhere, fully async.
 - The official `openai` SDK pointed at any OpenAI-compatible `base_url`: Ollama, Groq, OpenRouter, Gemini's compatibility endpoint, or a user's own key.
 - FastAPI, SQLAlchemy 2.x (async), Alembic for migrations.
-- SQLite via `aiosqlite` locally; Postgres via `asyncpg` in production.
+- SQLite via `aiosqlite`.
 - Typer for the CLI, Rich for terminal output.
 - Ruff (lint and format), Pyright (strict on the engine package), pytest with pytest-asyncio.
 
@@ -113,7 +113,7 @@ MongoDB had no advantage for this data.
 - ESLint and Prettier (or Biome; builder's call), Vitest, Playwright.
 
 **Ops**
-- Docker Compose for one-command startup (API + web; Postgres optional).
+- Docker Compose for one-command startup (API + web).
 - GitHub Actions CI: lint, type-check and test for both halves.
 
 ## 7. Repository layout
@@ -311,7 +311,7 @@ FastAPI, async. The API holds no LLM logic of its own; it calls the engine.
 ### Job execution (v1)
 
 - An in-process async worker pool, started with the API's lifespan.
-- Runs are rows with `status = queued`. Workers claim them with an atomic `UPDATE ... WHERE status='queued' ... RETURNING`, which works on both SQLite ≥ 3.35 and Postgres.
+- Runs are rows with `status = queued`. Workers claim them with an atomic `UPDATE ... WHERE status='queued' ... RETURNING`, which works on SQLite ≥ 3.35.
 - On startup, runs stuck in `running` from a crashed process are reset to `queued`.
 - A separate worker process or service is a later concern; the claim design already allows it.
 
@@ -393,10 +393,6 @@ The persona names are placeholders; the builder may change them.
 - **Web:** Vitest for logic and hooks; a Playwright smoke test (template → run with the fake provider → report renders).
 - **Fake mode:** the API supports `CONVOSIM_PROVIDER=fake`, so the whole UI can be developed and tested with no model at all.
 - **CI:** Ruff, Pyright, pytest, ESLint, `tsc`, Vitest and Playwright (fake provider) on every PR.
-- **Postgres** *(my call)*: v1 is "Postgres-ready and tested", not deployed.
-  - CI runs the API test suite against both SQLite and a Postgres service container.
-  - Alembic migrations run on both.
-  - One test runs concurrent claims on Postgres to prove no run is claimed twice.
 
 ## 13. Migration from the old code
 
@@ -428,7 +424,7 @@ The first milestone is thin in **features**, not in **quality**. The engine code
    - Domain models, parameters, provider layer (Ollama + fake), conversation loop, judge extraction, success rules, deterministic stats, and the salary template.
    - `convosim run` works end to end locally.
 2. **M2 – Thin end-to-end slice.**
-   - API (scenarios, simulations, SSE, job claim, SQLite + Postgres).
+   - API (scenarios, simulations, SSE, job claim, SQLite).
    - A minimal web app: pick the salary template → edit parameters → run → live odds → a basic report → a plain transcript view.
 3. **M3 – Depth.**
    - Scenario builder (draft + lint hints), full report (distributions, objection clustering, "where it goes wrong"), replay with turning point, hosted providers and caps.
