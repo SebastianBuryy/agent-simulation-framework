@@ -148,3 +148,23 @@ def test_whoever_decides_has_a_reason_and_a_worry(template_id: str) -> None:
     people = load_template(template_id).counterparts
     assert {p.name for p in people if p.reason} == DECIDERS[template_id]
     assert {p.name for p in people if p.worry} == DECIDERS[template_id]
+
+
+def test_every_driving_approach_asks_for_the_same_thing() -> None:
+    """Otherwise the report compares what was asked for and not how."""
+    scenario = resolve_parameters(load_template("parent_driving"), {})
+    for strategy in scenario.strategies:
+        assert strategy.instructions.endswith("ask him directly to stop driving.")
+
+
+def test_a_driving_assessment_is_a_compromise() -> None:
+    scenario = resolve_parameters(load_template("parent_driving"), {})
+    values: dict[str, OutcomeValue] = {
+        "commitment_made": True,
+        "result": "assessment",
+        "closeness": "closer",
+    }
+    assert scenario.compromise
+    assert not evaluate_rule(scenario.success_rule, values, {})
+    assert evaluate_rule(scenario.compromise.rule, values, {})
+    assert evaluate_rule(scenario.success_rule, {**values, "result": "stops_driving"}, {})

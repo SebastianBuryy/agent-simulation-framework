@@ -16,6 +16,7 @@ import { Moods } from './Moods'
 import { Objections } from './Objections'
 import { RunMore } from './RunMore'
 import { Setbacks } from './Setbacks'
+import { Tradeoffs } from './Tradeoffs'
 
 const EVERY = 'all'
 const TABS = [
@@ -64,6 +65,7 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
       {simulation.runs.length > 0 && (
         <>
           <div className="mt-6 space-y-6">
+            <Tradeoffs simulation={simulation} />
             <GamePlan simulation={simulation} />
             <Overview simulation={simulation} strategies={[...scoredNames, ...rest]} />
           </div>
@@ -109,13 +111,13 @@ function Explore({ simulation }: { simulation: SimulationDetail }) {
     <Tabs.Root value={tab} onValueChange={setTab} className="mt-12">
       <Tabs.List
         aria-label="Results"
-        className="flex gap-x-4 overflow-x-auto border-b border-line-strong"
+        className="flex gap-x-4 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line-strong)]"
       >
         {TABS.map(({ value, label }) => (
           <Tabs.Trigger
             key={value}
             value={value}
-            className="-mb-px border-b-[3px] border-transparent px-2 pt-2 pb-3 text-lg font-semibold tracking-tight whitespace-nowrap text-muted transition-colors hover:text-ink focus-visible:rounded-t-lg focus-visible:bg-line/70 focus-visible:outline-hidden data-[state=active]:border-ink data-[state=active]:text-ink forced-colors:border-[Canvas] forced-colors:data-[state=active]:border-[Highlight]"
+            className="border-b-[3px] border-transparent px-2 pt-2 pb-3 text-lg font-semibold tracking-tight whitespace-nowrap text-muted transition-colors hover:text-ink focus-visible:rounded-t-lg focus-visible:bg-line/70 focus-visible:outline-hidden data-[state=active]:border-ink data-[state=active]:text-ink forced-colors:border-[Canvas] forced-colors:data-[state=active]:border-[Highlight]"
           >
             {label}
           </Tabs.Trigger>
@@ -128,7 +130,10 @@ function Explore({ simulation }: { simulation: SimulationDetail }) {
             value={strategy}
             options={[
               { value: EVERY, label: 'All approaches' },
-              ...report.strategies.map((s) => ({ value: s.strategy, label: s.strategy })),
+              ...report.strategies.map((s) => ({
+                value: s.strategy,
+                label: s.strategy,
+              })),
             ]}
             onChange={setStrategy}
           />

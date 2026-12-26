@@ -941,6 +941,50 @@
         ],
         "title": "DescribeScenario"
       },
+      "Distinction": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "other_count": {
+            "type": "integer",
+            "title": "Other Count"
+          },
+          "other_runs": {
+            "type": "integer",
+            "title": "Other Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "outcome",
+          "value",
+          "count",
+          "runs",
+          "other_count",
+          "other_runs"
+        ],
+        "title": "Distinction",
+        "description": "A result that one strategy led to clearly more often than all the others together."
+      },
       "Estimate": {
         "properties": {
           "runs": {
@@ -1694,6 +1738,22 @@
               }
             ]
           },
+          "distinctions": {
+            "items": {
+              "$ref": "#/components/schemas/Distinction"
+            },
+            "type": "array",
+            "title": "Distinctions",
+            "default": []
+          },
+          "telling_moods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Telling Moods",
+            "default": []
+          },
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer",
@@ -1708,6 +1768,8 @@
           "usage",
           "objection_themes",
           "plan",
+          "distinctions",
+          "telling_moods",
           "disclaimer"
         ],
         "title": "Report"

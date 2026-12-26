@@ -97,7 +97,7 @@ test('the game plan leads to the words behind it and can be taken along', async 
   await startButton(page).click()
   const plan = page.getByRole('region', { name: 'Your game plan' })
   await expect(plan).toBeVisible({ timeout: 20_000 })
-  await expect(plan.getByRole('tab', { name: /^Open/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(plan.getByRole('tab', { name: /Open like this/ })).toHaveAttribute('aria-selected', 'true')
 
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await plan.getByRole('button', { name: 'Copy' }).click()

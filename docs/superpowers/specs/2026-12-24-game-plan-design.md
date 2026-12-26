@@ -8,7 +8,16 @@ The report said what happened: how often each approach worked, how conversations
 
 ## What it holds
 
-The first thing in the report. It can be copied as text or printed on about one page.
+The report opens with the answer (added 2026-12-26). The banner names the approach that did best and
+says how sure its lead is. Below it, "What each approach gets you" gives for each approach how often
+it met the goal, how the rest ended, and any result it led to clearly more often than the others
+(`analysis/distinctions.py`, with the same strict test as the comparison). The game plan follows as
+numbered steps, and the charts come last. A mood that made no clear difference gets one line.
+
+For a fair comparison every approach has to ask for the same thing. "Ask a parent to stop driving"
+did not at first: only one approach asked him to stop, so only that one ever got him to.
+
+The plan itself can be copied as text or printed on about one page.
 
 | Part | Where it comes from |
 |---|---|

@@ -6,7 +6,12 @@ import { TRAITS } from '../lib/traits'
 export const ORIGIN = 'From simulated conversations. Practice, not a forecast.'
 
 /** One thing to be ready for, with the messages that show how it went. */
-export type Step = { title: string; summary: string; messages: Moment[]; note?: string }
+export type Step = {
+  title: string
+  summary: string
+  messages: Moment[]
+  note?: string | undefined
+}
 
 const told = ({ before, said, reaction, key }: Exchange) => ({
   summary: `“${key}”`,
@@ -18,14 +23,21 @@ export function steps(simulation: SimulationDetail): Step[] {
   const { plan, strategies } = simulation.report
   if (!plan) return []
   const { strategy, openings, answers, request, fallback, needs_agreement: isAsking } = plan
-  const key = request ? [{ title: isAsking ? 'Ask for it' : 'Say it', ...told(request) }] : []
+  const key = request
+    ? [
+        {
+          title: isAsking ? 'Then ask for it' : 'Say it early',
+          ...told(request),
+        },
+      ]
+    : []
   const least = simulation.scenario.compromise?.statement.replace(/\.$/, '')
   const settle = fallback
     ? [
         {
-          title: 'Settle for less',
+          title: 'If that fails, settle for this',
           ...told(fallback),
-          note: `If your goal is out of reach.${least ? ` What you would accept: ${least}.` : ''}`,
+          note: least ? `What you would accept: ${least}.` : undefined,
         },
       ]
     : []
@@ -36,7 +48,7 @@ export function steps(simulation: SimulationDetail): Step[] {
     ...(best && openings.length > 0
       ? [
           {
-            title: 'Open',
+            title: 'Open like this',
             summary: best.strategy,
             messages: openings,
             note: `This approach met the goal in ${best.successes} of ${best.runs_scored} conversations${best.compromises ? ` and ended in a compromise in ${best.compromises}` : ''}. No other did better.`,
@@ -50,8 +62,10 @@ export function steps(simulation: SimulationDetail): Step[] {
       const won = raised.filter((id) => met.get(id)).length
       const lesser = raised.filter((id) => settled.has(id)).length
       return {
-        title: concern,
-        ...(exchange ? told(exchange) : { summary: 'No good reply turned up', messages: [] }),
+        title: `Expect: ${concern}`,
+        ...(exchange
+          ? { ...told(exchange), summary: `Answer: “${exchange.key}”` }
+          : { summary: 'No good reply turned up', messages: [] }),
         note: `This came up in ${raised.length} ${raised.length === 1 ? 'conversation' : 'conversations'}. ${won === 0 ? 'None' : `${won} still`} met the goal.${lesser ? ` ${lesser} ended in a compromise.` : ''}`,
       }
     }),
@@ -80,9 +94,9 @@ export const speakerName = (speaker: string, { scenario }: SimulationDetail) =>
 
 /** The whole plan as text, to paste into notes or a message. */
 export function asText(simulation: SimulationDetail): string {
-  const blocks = steps(simulation).map(({ title, summary, messages }) =>
+  const blocks = steps(simulation).map(({ title, summary, messages }, index) =>
     [
-      `${title.toUpperCase()}. ${summary}`,
+      `${index + 1}. ${title.toUpperCase()}. ${summary}`,
       ...messages.map(({ speaker, text }) => `${speakerName(speaker, simulation)}: ${text}`),
     ].join('\n'),
   )
@@ -100,9 +114,12 @@ export function asText(simulation: SimulationDetail): string {
 function difference({ person, trait, ...counts }: Contrast, isYou: boolean): string {
   const levels = TRAITS.find(({ name }) => name === trait)?.words
   const low = { word: levels?.[1], met: counts.low_met, runs: counts.low_runs }
-  const high = { word: levels?.[3], met: counts.high_met, runs: counts.high_runs }
-  const [better, worse] =
-    low.met / low.runs > high.met / high.runs ? [low, high] : [high, low]
+  const high = {
+    word: levels?.[3],
+    met: counts.high_met,
+    runs: counts.high_runs,
+  }
+  const [better, worse] = low.met / low.runs > high.met / high.runs ? [low, high] : [high, low]
   const who = isYou ? 'you were' : `${person} was`
   const start = isYou ? 'You did better' : 'It went better'
   return `${start} when ${who} ${better.word}. The goal was met in ${better.met} of ${better.runs}, against ${worse.met} of ${worse.runs} when ${who} ${worse.word}.`

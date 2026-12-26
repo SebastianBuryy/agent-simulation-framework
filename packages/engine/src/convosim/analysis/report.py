@@ -8,6 +8,7 @@ from itertools import groupby
 
 from pydantic import BaseModel, ConfigDict
 
+from convosim.analysis.distinctions import Distinction, find_distinctions, find_telling_moods
 from convosim.analysis.game_plan import Advice, GamePlan, build_plan
 from convosim.analysis.stats import (
     NumericSummary,
@@ -51,6 +52,9 @@ class Report(BaseModel):
     usage: Usage
     objection_themes: list[ObjectionTheme] = []
     plan: GamePlan | None = None
+    distinctions: list[Distinction] = []
+    # The people whose mood clearly changed how often the goal was met.
+    telling_moods: list[str] = []
     disclaimer: str = _DISCLAIMER
 
 
@@ -67,6 +71,7 @@ def build_report(
         for name, group in groupby(by_strategy, key=lambda run: run.strategy)
     ]
     strategies.sort(key=_ranking)
+    scored = _scored(runs)
     return Report(
         scenario_title=scenario.title,
         strategies=strategies,
@@ -74,7 +79,13 @@ def build_report(
         usage=sum((run.usage for run in runs), start=Usage()),
         objection_themes=list(themes),
         plan=build_plan(scenario, runs, advice),
+        distinctions=find_distinctions(scenario, scored),
+        telling_moods=find_telling_moods(scenario, scored),
     )
+
+
+def _scored(runs: Iterable[Run]) -> list[Run]:
+    return [run for run in runs if run.status == "completed" and run.success is not None]
 
 
 def _ranking(report: StrategyReport) -> tuple[bool, float, str]:
@@ -83,7 +94,7 @@ def _ranking(report: StrategyReport) -> tuple[bool, float, str]:
 
 
 def _strategy_report(scenario: Scenario, name: str, runs: list[Run]) -> StrategyReport:
-    scored = [run for run in runs if run.status == "completed" and run.success is not None]
+    scored = _scored(runs)
     successes = sum(1 for run in scored if run.success)
     return StrategyReport(
         strategy=name,
@@ -155,34 +166,48 @@ def _failure_points(scored: Iterable[Run]) -> list[str]:
 
 
 def _comparison_note(strategies: Sequence[StrategyReport]) -> str:
-    """Compares the best strategy with each of the others."""
+    """Names the best strategy and says how sure its lead over each of the others is."""
     ranked = [s for s in strategies if s.success_rate is not None]
     if len(ranked) < 2:
         return ""
-    best, second = ranked[0], ranked[1]
+    best, *others = ranked
+    if best.successes == 0:
+        return "No approach met the goal in simulation, so none can be recommended over another."
     # The best is only known afterwards, so any pair could have been the one compared.
     pairs = math.comb(len(ranked), 2)
     beaten = [
         other
-        for other in ranked[1:]
+        for other in others
         if differs_clearly(
             (best.successes, best.runs_scored),
             (other.successes, other.runs_scored),
             comparisons=pairs,
         )
     ]
-    notes: list[str] = []
-    if second not in beaten:
-        notes.append(
-            f"{best.strategy} and {second.strategy} are not clearly different at this "
-            f"sample size ({best.runs_scored} vs {second.runs_scored} scored runs)."
-        )
-        if best.runs_total < MAX_RUNS_PER_STRATEGY:
-            notes.append("Run more to separate them.")
+    level = [other for other in others if other.success_rate == best.success_rate]
+    close = [other for other in others if other not in beaten]
+    if level:
+        notes = [
+            f"No approach did best in simulation: {_with_counts([best, *level])} came out level, "
+            "so they are not clearly different."
+        ]
+    else:
+        notes = [
+            f"{best.strategy} did best in simulation: it met the goal in {best.successes} of "
+            f"{best.runs_scored} conversations."
+        ]
+        if close:
+            notes.append(f"That is not clearly different from {_with_counts(close)}.")
+    if close and best.runs_total < MAX_RUNS_PER_STRATEGY:
+        notes.append("Run more to separate them.")
     if beaten:
-        names = _listed([other.strategy for other in beaten])
-        notes.append(f"{best.strategy} clearly outperforms {names} in simulation.")
+        who = best.strategy if level else "It"
+        notes.append(f"{who} was clearly better than {_with_counts(beaten)}.")
     return " ".join(notes)
+
+
+def _with_counts(strategies: Sequence[StrategyReport]) -> str:
+    return _listed([f"{s.strategy} ({s.successes} of {s.runs_scored})" for s in strategies])
 
 
 def _listed(names: Sequence[str]) -> str:

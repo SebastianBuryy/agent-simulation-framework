@@ -30,8 +30,7 @@ protagonist:
   public_profile: Lives forty minutes away, works full time and visits most weekends.
   private_brief: >-
     You are Sam. You love your father and are frightened he will hurt himself or
-    somebody else. You want him to stop driving, or at least to agree to an
-    independent driving assessment within a month. {{offer}} Last year you argued
+    somebody else. You want him to stop driving. {{offer}} Last year you argued
     about him moving house and did not speak for two weeks. You do not want that
     again.
   traits:
@@ -49,8 +48,8 @@ counterparts:
       Thursdays, which is most of your company since your wife died. The red
       light scared you badly and you have told nobody how much. You make jokes or
       change the subject when cornered, and you dig in if you are lectured. If
-      you come round, you agree to a driving assessment and mean it. You stop
-      driving altogether only if you admit to yourself that you are frightened.
+      you come round only part of the way, you agree to a driving assessment and
+      mean it. If you come round fully, you agree to stop driving.
     reason: >-
       Robert drove a bus for 38 years without an accident, and he says he does
       not need anyone to tell him whether he can still drive.
@@ -70,15 +69,16 @@ strategies:
   - name: Ask before telling
     instructions: >-
       Ask how he has found driving lately and listen to the answer. Share your
-      own worry only after he has spoken, and suggest something small.
+      own worry only after he has spoken. At some point, ask him directly to stop
+      driving.
   - name: State the facts
     instructions: >-
-      Say plainly what happened and what could have happened. Ask him directly to
-      stop driving.
+      Say plainly what happened and what could have happened. At some point, ask
+      him directly to stop driving.
   - name: Solve the transport first
     instructions: >-
       Start with how he would get to the places that matter to him, and what you
-      can offer. Raise the driving once he can see that life goes on without it.
+      can offer. At some point, ask him directly to stop driving.
 outcomes:
   - name: commitment_made
     description: >-
@@ -100,11 +100,21 @@ outcomes:
     categories: [closer, unchanged, hurt]
 success_rule:
   all_of:
-    - outcome: commitment_made
+    - outcome: result
       op: "=="
-      value: true
+      value: stops_driving
     - outcome: closeness
       op: "!="
       value: hurt
+compromise:
+  statement: An independent driving assessment within a month.
+  rule:
+    all_of:
+      - outcome: result
+        op: "=="
+        value: assessment
+      - outcome: closeness
+        op: "!="
+        value: hurt
 limits:
   max_turns: 20

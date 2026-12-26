@@ -19,7 +19,7 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
   const hasWords = plan.some(({ messages }) => messages.length > 0)
   return (
     <Card
-      title="Your game plan"
+      title="Your game plan, step by step"
       detail={
         hasWords
           ? `How to open, what they may say and what to answer. Every quote is from a conversation that met the goal${settled ? ' or ended in a compromise you would accept' : ''}.`
@@ -48,10 +48,15 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
             <Tabs.Trigger
               key={title}
               value={String(index)}
-              className="rounded-xl px-4 py-3 text-left transition-colors hover:bg-sunken data-[state=active]:bg-tint forced-colors:data-[state=active]:outline-1"
+              className="flex gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-sunken data-[state=active]:bg-tint forced-colors:data-[state=active]:outline-1"
             >
-              <span className="block leading-snug font-semibold">{title}</span>
-              <span className="mt-0.5 block text-sm text-ink/75">{summary}</span>
+              <span className="w-5 shrink-0 leading-snug font-semibold text-muted">
+                {index + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block leading-snug font-semibold">{title}</span>
+                <span className="mt-0.5 block text-sm text-ink/75">{summary}</span>
+              </span>
             </Tabs.Trigger>
           ))}
         </Tabs.List>
@@ -161,13 +166,14 @@ function Sheet({ simulation }: { simulation: SimulationDetail }) {
   return createPortal(
     <div className="sheet hidden text-xs leading-snug">
       <p className="mb-4 text-xl font-bold">{simulation.title}: game plan</p>
-      {simulation.report.plan?.caution && (
-        <p className="mb-4">{simulation.report.plan.caution}</p>
-      )}
-      {steps(simulation).map(({ title, summary, messages }) => (
+      {simulation.report.plan?.caution && <p className="mb-4">{simulation.report.plan.caution}</p>}
+      {steps(simulation).map(({ title, summary, messages }, index) => (
         <div key={title} className="mb-3 break-inside-avoid">
           <p className="mb-1 text-sm">
-            <strong>{title}.</strong> {summary}
+            <strong>
+              {index + 1}. {title}.
+            </strong>{' '}
+            {summary}
           </p>
           {messages.map(({ run_id: run, turn_index: index, speaker, text }) => (
             <p key={`${run} ${index}`} className="pl-4">

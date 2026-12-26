@@ -151,6 +151,42 @@ export type DescribeScenario = {
 };
 
 /**
+ * Distinction
+ *
+ * A result that one strategy led to clearly more often than all the others together.
+ */
+export type Distinction = {
+    /**
+     * Strategy
+     */
+    strategy: string;
+    /**
+     * Outcome
+     */
+    outcome: string;
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Runs
+     */
+    runs: number;
+    /**
+     * Other Count
+     */
+    other_count: number;
+    /**
+     * Other Runs
+     */
+    other_runs: number;
+};
+
+/**
  * Estimate
  */
 export type Estimate = {
@@ -575,6 +611,14 @@ export type Report = {
      */
     objection_themes: Array<ObjectionTheme>;
     plan: GamePlan | null;
+    /**
+     * Distinctions
+     */
+    distinctions: Array<Distinction>;
+    /**
+     * Telling Moods
+     */
+    telling_moods: Array<string>;
     /**
      * Disclaimer
      */

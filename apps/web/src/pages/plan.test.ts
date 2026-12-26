@@ -54,9 +54,9 @@ describe('the game plan', () => {
       request: exchange,
     })
     expect(steps(plan).map(({ title, summary }) => [title, summary])).toEqual([
-      ['Open', 'Direct'],
-      ['Bad timing', '“The review is due.”'],
-      ['Ask for it', '“The review is due.”'],
+      ['Open like this', 'Direct'],
+      ['Expect: Bad timing', 'Answer: “The review is due.”'],
+      ['Then ask for it', '“The review is due.”'],
     ])
     expect(steps(plan)[0]?.note).toBe(
       'This approach met the goal in 1 of 2 conversations. No other did better.',
@@ -90,8 +90,8 @@ describe('the game plan', () => {
       'This came up in 2 conversations. 1 still met the goal. 1 ended in a compromise.',
     )
     expect([last?.title, last?.note]).toEqual([
-      'Settle for less',
-      'If your goal is out of reach. What you would accept: A raise of 5% now.',
+      'If that fails, settle for this',
+      'What you would accept: A raise of 5% now.',
     ])
   })
 
@@ -128,10 +128,10 @@ describe('the game plan', () => {
       [
         'Ask for a raise: game plan',
         '',
-        'OPEN. Direct',
+        '1. OPEN LIKE THIS. Direct',
         'You: Can we talk?',
         '',
-        'ASK FOR IT. “The review is due.”',
+        '2. THEN ASK FOR IT. “The review is due.”',
         'Dana: Why now?',
         'You: The review is due.',
         'Dana: Fine.',
@@ -144,7 +144,7 @@ describe('the game plan', () => {
   it('gives news before it answers what they say to it', () => {
     const answer = { concern: 'Why me', run_ids: ['direct-000'], exchange }
     const news = { needs_agreement: false, answers: [answer], request: exchange }
-    expect(steps(simulation(news)).map(({ title }) => title)).toEqual(['Open', 'Say it', 'Why me'])
+    expect(steps(simulation(news)).map(({ title }) => title)).toEqual(['Open like this', 'Say it early', 'Expect: Why me'])
   })
 
   it('takes the caution along', () => {
