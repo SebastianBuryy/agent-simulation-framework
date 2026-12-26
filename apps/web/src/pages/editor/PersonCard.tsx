@@ -69,6 +69,30 @@ export function PersonCard({
             onChange({ ...person, private_brief })
           }}
         />
+        {!isYou && (
+          <>
+            <TextField
+              label={`Why ${name} is against it at first`}
+              rows={2}
+              value={person.reason ?? ''}
+              onChange={(reason) => {
+                onChange({ ...person, reason })
+              }}
+            />
+            <TextField
+              label="What is really behind it"
+              rows={2}
+              value={person.worry ?? ''}
+              onChange={(worry) => {
+                onChange({ ...person, worry })
+              }}
+            />
+            <p className="text-sm leading-relaxed text-muted">
+              {name} agrees only once enough of this has been answered. How much is enough depends
+              on their character. Leave both empty for someone who just joins in.
+            </p>
+          </>
+        )}
         {isYou && (
           <p className="text-sm leading-relaxed text-muted">
             Your words change with the approach being tried. You can only bring up what is written

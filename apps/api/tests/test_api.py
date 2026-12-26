@@ -272,7 +272,7 @@ async def test_edits_are_checked_and_come_back_with_hints(client: httpx.AsyncCli
     saved = await describe(client)
     path = f"/api/scenarios/{saved['id']}"
     scenario = saved["scenario"]
-    scenario["counterparts"][0]["private_brief"] = "Be nice."
+    scenario["counterparts"][0] |= {"private_brief": "Be nice.", "reason": "", "worry": ""}
     edited = (await client.put(path, json={"scenario": scenario})).json()
     assert [hint["field"] for hint in edited["hints"]] == ["counterparts.0.private_brief"]
 

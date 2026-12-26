@@ -56,10 +56,13 @@ class Persona(_Model):
     joins_at_turn: int = Field(default=0, ge=0)
     moods: list[str] = []
     traits: dict[TraitName, TraitRange] = {}
-    decides_first: bool = Field(
-        default=False,
-        description="Settles privately where they stand before each message, so that they agree "
-        "only when something has answered their reasons.",
+    reason: str = Field(
+        default="",
+        description="Why they are against it at first, as they would say it. Someone with a reason "
+        "agrees only once enough has answered it. Empty for someone who just talks.",
+    )
+    worry: str = Field(
+        default="", description="What is really behind the reason. They say it when asked."
     )
     model: str | None = None
 

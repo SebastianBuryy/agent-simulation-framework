@@ -10,8 +10,6 @@ from pydantic import BaseModel
 from convosim.builder.assemble import GOAL, HOLDS, LIMIT
 from convosim.models import Persona, Scenario
 
-# Where the part that every draft shares begins.
-_DECIDES = re.compile(r"^How .+? (?:decides|takes it): ", re.MULTILINE)
 _SHORTEST_BRIEF = 60
 _SAME = 0.8
 _VAGUE_NAMES = frozenset({"result", "outcome", "success", "end", "status"})
@@ -38,7 +36,7 @@ def find_hints(scenario: Scenario) -> list[Hint]:
 
 def _people(scenario: Scenario) -> Iterator[Hint]:
     for index, person in enumerate(scenario.counterparts):
-        if len(person.private_brief.strip()) < _SHORTEST_BRIEF:
+        if not person.reason.strip() and len(person.private_brief.strip()) < _SHORTEST_BRIEF:
             yield Hint(
                 field=f"counterparts.{index}.private_brief",
                 message=f"Say what {person.name} wants and what holds them back. Without a "
@@ -122,7 +120,7 @@ def _has(text: str, part: str) -> bool:
 
 def _own_part(person: Persona) -> str:
     """The brief without the sentences that every draft shares."""
-    lines = _DECIDES.split(person.private_brief)[0].splitlines()
+    lines = [*person.private_brief.splitlines(), person.reason, person.worry]
     return "\n".join(line for line in lines if LIMIT not in line)
 
 

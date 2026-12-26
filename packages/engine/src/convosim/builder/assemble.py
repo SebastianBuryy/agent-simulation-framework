@@ -35,23 +35,6 @@ _NO_ROLE = "the one who asked to talk"
 # Ends of a sentence, also in Chinese, Hindi and Arabic.
 _ENDS = (".", "!", "?", "\u2026", "\u3002", "\uff01", "\uff1f", "\u0964", "\u061f")
 
-# What code writes in every draft. Nobody is told which words would win them over. When both sides
-# had them, every approach worked on everyone.
-HOW_TO_DECIDE = (
-    "How {name} decides: {name} starts out against it, and can be won over. What moves {name} is "
-    "something that eases the real worry, or a reason that matters to {name}. When that comes, "
-    "{name} says so and gives ground: agrees to all of it, or to a part if that is what it is "
-    "worth. Being asked again, pressed or told off moves nothing, and wanting the talk to be over "
-    "is no reason to say yes. After saying no twice with nothing new in between, {name} ends the "
-    "conversation. {name} does not keep asking for more plans, proof or guarantees."
-)
-HOW_TO_TAKE_IT = (
-    "How {name} takes it: {name} is upset at first, and can come to accept it. An honest reason, "
-    "or something that eases the real worry, lets {name} take the news in, even if it hurts, and "
-    "talk about what comes next. Pressure, excuses and repetition do not. After two such answers "
-    "with nothing new in between, {name} ends the conversation. {name} does not keep asking for "
-    "more plans, proof or guarantees."
-)
 LIMIT = "The most that can be agreed to is this: "
 NO_REPEATS = (
     "Bring these up one at a time, where they fit. If one does not convince someone, do not say "
@@ -159,7 +142,10 @@ def _persona(other: Other, form: DraftForm, *, has_to_be_convinced: bool, is_lat
         role=other.role,
         public_profile=other.background,
         private_brief=_brief(other, form) if has_to_be_convinced else _ally_brief(other, form),
-        decides_first=has_to_be_convinced,
+        # Nobody is told which words would win them over. When both sides had them, every approach
+        # worked on everyone.
+        reason=_sentence(other.first_objection) if has_to_be_convinced else "",
+        worry=_sentence(other.real_worry) if has_to_be_convinced else "",
         moods=other.moods,
         # The model gives the usual level. The range makes every run a slightly different person.
         traits={name: TraitRange.around(getattr(other, name)) for name in TRAITS},
@@ -180,18 +166,10 @@ def _ally_brief(ally: Other, form: DraftForm) -> str:
 def _brief(other: Other, form: DraftForm) -> str:
     # Written here because models cannot be trusted with it. Whether asked for or checked
     # afterwards, their limits kept ruling out the goal, and no conversation could then succeed.
-    goal = _sentence(form.goal.statement)
-    limit = f"{other.name}'s limit: {LIMIT}{goal}\n" if form.goal.needs_agreement else ""
-    decides = HOW_TO_DECIDE if form.goal.needs_agreement else HOW_TO_TAKE_IT
-    return (
-        f"What {other.name} wants: {_sentence(other.wants)}\n"
-        f"Why {other.name} says no at first: {_sentence(other.first_objection)} "
-        "Say so before agreeing to anything.\n"
-        f"What is really behind it: {_sentence(other.real_worry)} Only hint at this at first. "
-        "Say it plainly once they ask what is behind it and seem to want to know.\n"
-        f"{limit}"
-        f"{decides.format(name=other.name)}"
-    )
+    wants = f"What {other.name} wants: {_sentence(other.wants)}"
+    if not form.goal.needs_agreement:
+        return wants
+    return f"{wants}\n{other.name}'s limit: {LIMIT}{_sentence(form.goal.statement)}"
 
 
 def _holds(outcome: str) -> SuccessRule:

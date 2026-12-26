@@ -41,7 +41,6 @@ async def test_the_same_brief_is_noticed_whoever_comes_first(draft: Scenario) ->
 
 async def test_short_briefs_about_different_things_are_not_the_same(draft: Scenario) -> None:
     tom = draft.counterparts[0]
-    shared = tom.private_brief[tom.private_brief.index("\nHow Tom decides: ") :]
     briefs = {
         "Tom": "What Tom wants: Tom wants to be left alone.\n"
         "Why Tom says no at first: Tom is broke.\n"
@@ -51,7 +50,7 @@ async def test_short_briefs_about_different_things_are_not_the_same(draft: Scena
         "Mia's limit: Mia hates conflict.",
     }
     both = [
-        tom.model_copy(update={"name": name, "private_brief": brief + shared})
+        tom.model_copy(update={"name": name, "private_brief": brief, "reason": "", "worry": ""})
         for name, brief in briefs.items()
     ]
     assert not any("wants the same" in hint.message for hint in find_hints(people(draft, *both)))
@@ -132,3 +131,8 @@ async def test_a_scenario_written_by_hand_is_not_compared_with_a_draft(draft: Sc
     goal = OutcomeSpec(name="paid", description="True if Tom agreed to pay.", type="boolean")
     scenario = people(draft, tom).model_copy(update={"protagonist": alex, "outcomes": [goal]})
     assert find_hints(scenario) == []
+
+
+async def test_a_short_reason_is_reason_enough(draft: Scenario) -> None:
+    tom = draft.counterparts[0].model_copy(update={"private_brief": "", "reason": "Too much."})
+    assert fields(people(draft, tom)) == []

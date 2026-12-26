@@ -500,11 +500,17 @@ export type Persona = {
         [key: string]: TraitRange;
     };
     /**
-     * Decides First
+     * Reason
      *
-     * Settles privately where they stand before each message, so that they agree only when something has answered their reasons.
+     * Why they are against it at first, as they would say it. Someone with a reason agrees only once enough has answered it. Empty for someone who just talks.
      */
-    decides_first: boolean;
+    reason: string;
+    /**
+     * Worry
+     *
+     * What is really behind the reason. They say it when asked.
+     */
+    worry: string;
     /**
      * Model
      */

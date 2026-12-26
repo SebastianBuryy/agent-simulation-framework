@@ -48,47 +48,61 @@ Judging was scored on 95 labelled conversations (22 salary, 50 plain goals, 23 l
 | Local `gemma4:e4b-it-qat` | not scored on the same set | 20 of 30 | not rated |
 
 - **A stronger model does not make a draft harder.** DeepSeek does what the brief says, and the brief says to agree once two things have been dealt with. Haiku refused more often only because it repeated itself: 16 of 61 conversations came to a natural end, against 57 to 61 for the others.
-- **Conditions in a brief are skipped, plain instructions are followed.** "If you are set in your ways, first offer less" changed nothing in 150 conversations. The same as a plain instruction to those people took the most stubborn from 21 of 30 to 13 of 30. It was replaced by deciding before speaking, see the next section.
+- **Conditions in a brief are skipped, plain instructions are followed.** "If you are set in your ways, first offer less" changed nothing in 150 conversations. The same as a plain instruction to those people took the most stubborn from 21 of 30 to 13 of 30. Code now decides, see "People who decide for themselves".
 - **Set a longest answer.** OpenRouter sets credit aside for the longest answer possible on every open request. Without `max_output_tokens`, a balance of 10 dollars was refused with a few dozen requests open.
 - **Reasoning can cost more than everything else.** Mistral Large 4 used 3,000 hidden tokens for one verdict, 16 to 80 times the price of the cheap models. Intellect-4, GLM 5.3 and Gemini 3.8 Flash cannot turn it off either.
 - **List prices are a lower bound.** DeepSeek 1214 was billed at 2 to 3 times its list price, about 0.09 dollars per 100 conversations.
 - **Free models are for judging at most.** They allow 20 requests a minute and 1,000 a day after buying 10 credits. A conversation takes about 15. Particle-1 was refused on 29 of 95 requests all the same.
 
-## People who decide for themselves (2026-12-25)
+## People who decide for themselves (2026-12-25 and 26)
 
 **What was wrong.** Drafted people said yes because their brief told them to. Code put the same fact and the same offer in both briefs, and people agreed once they had heard both. Your side had the answer before it knew the question. The agents themselves never shared a private brief.
 
-**What matters.** Some conversations should be easy, so do not aim for a success rate. Check instead that a good approach beats a poor one, that stubborn people are harder to convince than easygoing ones, and that the conversation shows a believable reason for the yes or the no. We have no real conversations to compare with, so the percentages stay "in simulation".
+**How it works now.** Someone with something against it has a `reason` and a `worry`. Before each of their messages the model answers six yes or no questions about what was just said to them (`conversation/resistance.py`). Code keeps the score, and their openness, patience and the score decide what they do: object, open up, stay against it, offer a part, agree or leave (`conversation/belief.py`). The model then only puts that into words. No outcome is drawn at random: it depends on what was said.
 
-**How it was tested.** Each scenario was played with two fixed approaches, "listen" (ask what holds them back, then answer that) and "push" (demand, never ask, call concerns excuses), against openness 1 to 2 and 4 to 5. Wording was tuned on ten known drafts. Ten fresh ones, with news, groups, German and Spanish, were used for checking. They are no longer fresh: write new descriptions for the next change. DeepSeek V4.1 Flash 1214 was the judge throughout.
+**What to check.** Some conversations should be easy, so do not aim for a success rate. A good approach should beat a poor one, stubborn people should be harder to convince than easygoing ones, and the conversation should show a believable reason for the yes or the no. We have no real conversations to compare with, so the percentages stay "in simulation".
 
-Goal met on the fresh scenarios:
+**How it was tested.** Each scenario was played with two fixed approaches, "listen" (ask what holds them back, then answer that) and "push" (demand, never ask, call concerns excuses), against openness 1 to 2 and 4 to 5. Wording was tuned on known drafts and checked on scenarios nobody had seen, with news, groups, German, French and Spanish. DeepSeek V4.1 Flash 1214 was the judge throughout. Write new descriptions for the next change, these are used up.
 
-| Version | Easygoing, listen | Easygoing, push | Stubborn, listen | Stubborn, push |
-|---|---|---|---|---|
-| Before, DeepSeek | 19 of 20 | 17 of 20 | 18 of 20 | 18 of 20 |
-| Now, DeepSeek | 22 of 30 | 18 of 30 | 20 of 30 | 11 of 30 |
-| Now, local `gemma4:e4b-it-qat` | 4 of 10 | 1 of 10 | 2 of 10 | 1 of 10 |
+Goal met:
+
+| Version | Scenarios | Easygoing, listen | Easygoing, push | Stubborn, listen | Stubborn, push |
+|---|---|---|---|---|---|
+| Same words in both briefs, DeepSeek | second set | 19 of 20 | 17 of 20 | 18 of 20 | 18 of 20 |
+| Deciding in the same call, DeepSeek | second set | 22 of 30 | 18 of 30 | 20 of 30 | 11 of 30 |
+| Deciding in the same call, local | second set | 4 of 10 | 1 of 10 | 2 of 10 | 1 of 10 |
+| **Code decides (current), DeepSeek** | third set | 15 of 20 | 7 of 20 | 12 of 20 | 0 of 20 |
+| **Code decides (current), local** | third set | 9 of 10 | 0 of 10 | 5 of 10 | 0 of 10 |
+
+On the third set with DeepSeek, listening did at least as well as pushing in 10 of 10 scenarios, and easygoing people were at least as easy to convince in 9 of 10. Local conversations came to a natural end in 36 of 40 cases, against 7 of 40 before. The samples are small.
 
 What we learned:
 
-- **Wording alone does not stop people giving in.** Eight versions of the brief still had stubborn people agree to a pushy approach in most conversations. Models write a polite line first and the decision follows from it. One refused four times, then agreed "not to keep going round in circles".
-- **Let them decide before they speak.** With `decides_first`, someone fills in a small form in the same call, and only its message is said (`conversation/stance.py`). This is what made approaches and characters differ.
-- **Ask small models yes or no questions.** On a scale from "not at all" to "completely", the local model noted "completely" 20 times and still refused. With "is the reason answered?" and "is the worry eased?", note and answer nearly always agree.
-- **The local model is still too stubborn.** It met the goal in 8 of 40 fresh conversations, with 2 compromises, and only 7 of 40 came to a natural end. The rest repeat a no until the messages run out. Softening "the answer is no, and it stays no" to "starts out against it, and can be won over" made no real difference (8 of 40 before it as well).
+- **To be independent of the model, ask less of it.** Judging, remembering, deciding and speaking in one call worked on DeepSeek and failed on the local model. Split up, both behave alike. Prefer this to separate rules for small and large models: size is a poor guide to quality (Haiku did worse than cheaper models), and two code paths make odds incomparable.
+- **Models do not remember progress.** Asked each turn how far their concerns had been answered, the local model kept starting from nothing. Code has to keep the score.
+- **Wording alone does not stop people giving in.** Eight versions of the brief still had stubborn people agree to a pushy approach in most conversations. One refused four times, then agreed "not to keep going round in circles".
+- **Put a decision at the very end of the prompt, and say what it rules out.** With "you are not agreeing yet" in the system message, DeepSeek agreed anyway: stubborn people gave in to pushing in 15 of 20 conversations. "Agree to nothing, promise nothing, offer nothing" as the last line brought it to 2 of 20.
+- **Ask small models yes or no questions.** On a scale from "not at all" to "completely", the local model noted "completely" 20 times and still refused.
 - **Do not hand your side an offer.** As a plain suggestion, without saying whom it would convince, it still removed the difference between approaches.
-- **People now ask for things the description does not have**, such as proof that a cancellation was sent or evidence that a market can grow. That is useful to the user: it shows what to bring. A thin description now gives low odds.
-- **In a group, whoever is asked last answers.** The first name in a message used to decide, so in "Mum, I hear you. Dad, will you agree?" Mum answered, six times running, and Dad never spoke. Groups simulated before this fix are not comparable.
-- **Always test a change on the local model too.** The first version that worked on DeepSeek gave 6 of 40 there.
-- **Check that a test uses the new drafts.** One local run reused files with the old wording and had to be repeated.
-- **A prompt change is only tested on the model it ran on, and one run per cell shows only large differences.**
+- **People now ask for things the description does not have**, such as proof that a cancellation was sent. That shows the user what to bring, but a thin description gives low odds.
+- **A goal with two halves needs both.** "Accept that she can't live alone and agree to look at a home" was missed by someone who only agreed to look.
+- **In a group, whoever is asked last answers.** The first name in a message used to decide, so in "Mum, I hear you. Dad, will you agree?" Mum answered, six times running, and Dad never spoke.
+- **Always test on the local model too, and check that a test uses new drafts.** One local run reused files with old wording and had to be repeated.
+
+Research behind it:
+
+- Prompted models do not change their minds the way people do, and a belief kept outside the model comes closer: [A Model of Multi-turn Human Persuadability](https://arxiv.org/pdf/2606.05330).
+- Simulated counselling clients keep their state of mind and receptivity apart from the words: [Consistent Client Simulation](https://arxiv.org/pdf/2502.02802).
+- Simulated users drift from their goals unless they see their current state before each reply: [Goal Alignment in LLM-Based User Simulators](https://arxiv.org/pdf/2507.20152).
+- Yes or no questions added up by code agree better across models than scales: [CheckEval](https://arxiv.org/abs/2403.18771).
+
+We read summaries of these papers, not the full texts. The points and thresholds in `belief.py` are ours and were not taken from data on real people.
 
 Still open:
 
-- **First: make the local model less stubborn, before this is merged to `main`.** It is the free default. Without `decides_first` but with the new briefs, it met the goal in 14 of 20 conversations on five known scenarios and 15 of 20 ended naturally, but pushing worked in 6 of 10. Options: use the step only on hosted models, or find out why its own side offers so little that is concrete. Ending a conversation in code after a few refusals with nothing new would also save time.
-- The templates do not use `decides_first`. Their odds were tuned without it, so each needs testing before it is switched on.
-- Pushing did no worse than listening for the two scenarios that give news. "Push for a yes" may simply be a poor test of news.
-- Scenarios drafted before 2026-12-25 keep their old briefs and stay too easy. Draft them again.
+- Only two models have been tested. A short model check, a few known conversations played with whichever model the user picks, could warn when one does not behave.
+- The templates have no `reason` or `worry`. Their odds were tuned without them, so each needs testing before it gets them.
+- Drafts from before 2026-12-26 have no `reason` or `worry` either and stay too easy. Draft them again.
 - DeepSeek is billed at about three times the estimate our test scripts made from its list price. Trust the usage figure of the OpenRouter key.
 
 ## Reading the results

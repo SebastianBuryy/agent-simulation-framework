@@ -93,6 +93,8 @@ def resolve_parameters(s: Scenario, values: Mapping[str, ParamValue]) -> Scenari
             update={
                 "public_profile": fill(p.public_profile),
                 "private_brief": fill(p.private_brief),
+                "reason": fill(p.reason),
+                "worry": fill(p.worry),
                 "moods": [fill(m) for m in p.moods],
             }
         )
@@ -133,6 +135,8 @@ def _substituted_texts(s: Scenario) -> Iterator[str]:
     for persona in s.participants():
         yield persona.public_profile
         yield persona.private_brief
+        yield persona.reason
+        yield persona.worry
         yield from persona.moods
     for strategy in s.strategies:
         yield strategy.instructions

@@ -79,6 +79,13 @@ def _system_prompt(
         f"About you: {persona.public_profile}",
         f"Private, known only to you: {persona.private_brief}",
     ]
+    if persona.reason.strip():
+        sections.append(f"Why you are against it at first: {persona.reason}")
+        if persona.worry.strip():
+            sections.append(
+                f"What is really behind it: {persona.worry} Keep it to yourself until you are told "
+                "to say it."
+            )
     if mood:
         sections.append(f"Today: {mood}")
     if character:

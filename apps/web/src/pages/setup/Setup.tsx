@@ -128,6 +128,11 @@ function Person({
           <p className="mt-2 max-w-[75ch] text-sm leading-relaxed text-muted">
             <Filled text={person.private_brief} values={values} />
           </p>
+          {[person.reason, person.worry].filter(Boolean).map((text) => (
+            <p key={text} className="mt-2 max-w-[75ch] text-sm leading-relaxed text-muted">
+              <Filled text={text ?? ''} values={values} />
+            </p>
+          ))}
         </details>
       </div>
     </li>

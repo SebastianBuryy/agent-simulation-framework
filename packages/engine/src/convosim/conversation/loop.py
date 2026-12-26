@@ -4,6 +4,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from convosim.asking import ask_for
+from convosim.conversation.belief import Belief, Move, Reading
 from convosim.conversation.character import describe_character, pick_moods, pick_traits
 from convosim.conversation.cleaning import clean_reply
 from convosim.conversation.prompts import (
@@ -11,12 +12,16 @@ from convosim.conversation.prompts import (
     build_participant_messages,
     join_note,
 )
+from convosim.conversation.resistance import reading_messages, with_decision
 from convosim.conversation.speaker import SpeakerState, next_speaker
-from convosim.conversation.stance import Stance, ask_for_stance
 from convosim.models.run import Turn, Usage
 from convosim.models.scenario import Persona, Scenario, Strategy
 from convosim.providers.base import ChatMessage, Provider, ProviderError
 
+# The middle of the scale from 1 to 5.
+_ORDINARY = 3
+# In the last three messages, whoever speaks may not get another turn.
+_LAST_CHANCE_TURNS = 3
 _MAX_COUNTERPART_STREAK = 2
 
 
@@ -65,6 +70,9 @@ class _Conversation:
         self._speaker_state = SpeakerState()
         self._turns: list[Turn] = []
         self._usage = Usage()
+        self._beliefs = {
+            c.name: self._first_belief(c) for c in scenario.counterparts if c.reason.strip()
+        }
         self._last_speaker: str | None = None
         self._last_text = ""
         self._closing: set[str] = set()
@@ -137,6 +145,7 @@ class _Conversation:
     async def _take_turn(self, persona: Persona, turns_left: int) -> bool:
         """Requests one reply and returns whether it carried the end marker."""
         is_protagonist = persona.name == self._scenario.protagonist.name
+        belief = self._beliefs.get(persona.name)
         messages = build_participant_messages(
             self._scenario,
             persona,
@@ -144,8 +153,12 @@ class _Conversation:
             mood=self._moods.get(persona.name),
             character=describe_character(self._traits.get(persona.name, {})),
             transcript=self._turns,
-            turns_left=turns_left,
+            # Someone with a belief is told when to settle it, see `_decide`.
+            turns_left=None if belief else turns_left,
         )
+        move = await self._decide(persona, belief, turns_left) if belief else None
+        if belief and move:
+            messages = with_decision(messages, persona, belief, move)
         reply = clean_reply(
             await self._ask(persona, messages),
             speaker=persona.name,
@@ -155,23 +168,34 @@ class _Conversation:
         self._counterpart_streak = 0 if is_protagonist else self._counterpart_streak + 1
         if reply.text:
             await self._record(persona.name, reply.text)
+        # Decided in code, because small models forget the end marker or overuse it.
+        if move and move != "keep_to_it":
+            return move == "leave"
         return reply.ended
+
+    def _first_belief(self, persona: Persona) -> Belief:
+        levels = self._traits.get(persona.name, {})
+        return Belief(
+            openness=levels.get("openness", _ORDINARY),
+            patience=levels.get("patience", _ORDINARY),
+            has_worry=bool(persona.worry.strip()),
+        )
+
+    async def _decide(self, persona: Persona, belief: Belief, turns_left: int) -> Move:
+        """Reads what was said since `persona` last spoke and lets it count."""
+        if belief.has_agreed:
+            return belief.take(None)
+        spoken = [turn for turn in self._turns if turn.speaker != SYSTEM_SPEAKER]
+        reading, usage = await ask_for(
+            self._provider, reading_messages(persona, spoken), Reading, model=persona.model
+        )
+        self._usage += usage
+        if reading is None:
+            raise ProviderError(f"no usable reading of a message to {persona.name}")
+        return belief.take(reading, is_last_chance=turns_left <= _LAST_CHANCE_TURNS)
 
     async def _ask(self, persona: Persona, messages: list[ChatMessage]) -> str:
         """The raw next message of `persona`."""
-        if persona.decides_first:
-            openness = self._traits.get(persona.name, {}).get("openness")
-            stance, usage = await ask_for(
-                self._provider,
-                ask_for_stance(messages, openness),
-                Stance,
-                model=persona.model,
-                temperature=self._temperature,
-            )
-            self._usage += usage
-            if stance is None:
-                raise ProviderError(f"{persona.name} gave no usable answer")
-            return stance.message
         completion = await self._provider.complete(
             messages, model=persona.model, temperature=self._temperature
         )

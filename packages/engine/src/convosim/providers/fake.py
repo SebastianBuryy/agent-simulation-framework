@@ -138,16 +138,10 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
         return json.dumps(_DRAFT)
     if "fact" in properties:
         return json.dumps(_LINES)
-    if "worry_answered" in properties:
-        return json.dumps(
-            {
-                "best_point": "They mean it",
-                "reason_answered": True,
-                "worry_answered": True,
-                "answer": "yes",
-                "message": _spoken_reply(transcript, seed),
-            }
-        )
+    if "only_pushes" in properties:
+        # Nobody in a demo is only pushy, and every other answer comes up half of the time.
+        answers = {name: (seed >> place) % 2 == 0 for place, name in enumerate(properties)}
+        return json.dumps(answers | {"only_pushes": False})
     if "themes" in properties:
         return json.dumps({"themes": []})
     if "exchange" in properties:
@@ -186,14 +180,11 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
 
 
 def _participant_reply(messages: Sequence[ChatMessage], seed: int) -> str:
-    return _spoken_reply(messages[-1]["content"] if messages else "", seed)
-
-
-def _spoken_reply(transcript: str, seed: int) -> str:
+    last = messages[-1]["content"] if messages else ""
     first = _SENTENCES[seed % len(_SENTENCES)]
     second = _SENTENCES[(seed // len(_SENTENCES)) % len(_SENTENCES)]
     text = first if first == second else f"{first} {second}"
-    if len(_TURN_LINE.findall(transcript)) >= _END_AFTER_TURNS:
+    if len(_TURN_LINE.findall(last)) >= _END_AFTER_TURNS:
         text = f"{text} {END_MARKER}"
     return text
 

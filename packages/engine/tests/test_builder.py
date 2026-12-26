@@ -7,8 +7,6 @@ import pytest
 from convosim import cli
 from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
 from convosim.builder.assemble import (
-    HOW_TO_DECIDE,
-    HOW_TO_TAKE_IT,
     LIMIT,
     NO_REPEATS,
 )
@@ -113,7 +111,7 @@ async def test_a_form_becomes_a_scenario_that_can_be_saved(form: dict[str, Any])
     assert [s.name for s in scenario.strategies] == ["Facts first", "Ask what is wrong"]
     assert [p.joins_at_turn for p in scenario.counterparts] == [0, 4]
     brief = scenario.counterparts[0].private_brief
-    assert "avoid the subject." in brief and "move out." in brief
+    assert "avoid the subject." in brief
     assert scenario_from_yaml(scenario_to_yaml(scenario)) == scenario
 
 
@@ -136,19 +134,19 @@ async def test_someone_on_your_side_needs_no_convincing(form: dict[str, Any]) ->
     form["others"][1]["on_main_persons_side"] = True
     tom, mia = (await draft(form)).counterparts
     assert "Mia is on Alex's side" in mia.private_brief
-    assert "says no at first" not in mia.private_brief
-    assert "says no at first" in tom.private_brief
+    assert (mia.reason, mia.worry) == ("", "")
+    assert tom.reason and tom.worry
 
 
 async def test_someone_always_has_to_be_convinced(form: dict[str, Any]) -> None:
     for other in form["others"]:
         other["on_main_persons_side"] = True
-    assert all("says no at first" in p.private_brief for p in (await draft(form)).counterparts)
+    assert all(p.reason for p in (await draft(form)).counterparts)
 
 
 async def test_a_limit_never_rules_out_the_goal(form: dict[str, Any]) -> None:
     brief = (await draft(form)).counterparts[0].private_brief
-    assert f"Tom's limit: {LIMIT}Tom agreed to pay and to do it by January.\n" in brief
+    assert f"Tom's limit: {LIMIT}Tom agreed to pay and to do it by January." in brief
 
 
 async def test_your_lines_are_written_from_your_own_words(form: dict[str, Any]) -> None:
@@ -178,30 +176,20 @@ async def test_your_side_asks_only_when_the_goal_is_a_yes(form: dict[str, Any]) 
 
 async def test_your_side_is_not_told_what_would_change_their_mind(form: dict[str, Any]) -> None:
     scenario = await draft(form)
-    assert "move out" in scenario.counterparts[0].private_brief
+    assert "move out" in scenario.counterparts[0].worry
     assert "move out" not in scenario.protagonist.private_brief
     assert not any("170 euro" in person.private_brief for person in scenario.counterparts)
 
 
-async def test_drafted_people_make_up_their_own_mind(form: dict[str, Any]) -> None:
-    form["others"][1]["on_main_persons_side"] = True
-    tom, mia = (await draft(form)).counterparts
-    assert tom.private_brief.endswith(HOW_TO_DECIDE.format(name="Tom"))
-    assert (tom.decides_first, mia.decides_first) == (True, False)
-
-
-async def test_news_is_taken_in_and_not_agreed_to(form: dict[str, Any]) -> None:
-    form["goal"]["needs_agreement"] = False
+async def test_the_reason_and_the_worry_are_fields_of_their_own(form: dict[str, Any]) -> None:
     tom = (await draft(form)).counterparts[0]
-    assert tom.private_brief.endswith(HOW_TO_TAKE_IT.format(name="Tom"))
-    assert LIMIT not in tom.private_brief
-    assert tom.decides_first
+    assert tom.reason == "Tom thinks it can wait."
+    assert tom.worry == "Tom is afraid of having to move out."
 
 
-async def test_people_object_before_they_agree(form: dict[str, Any]) -> None:
-    lines = (await draft(form)).counterparts[0].private_brief.splitlines()
-    objection = "Why Tom says no at first: Tom thinks it can wait."
-    assert f"{objection} Say so before agreeing to anything." in lines
+async def test_news_has_no_limit_to_agree_to(form: dict[str, Any]) -> None:
+    form["goal"]["needs_agreement"] = False
+    assert LIMIT not in (await draft(form)).counterparts[0].private_brief
 
 
 async def test_drafted_people_vary_around_their_usual_character(form: dict[str, Any]) -> None:
@@ -310,7 +298,7 @@ async def test_the_forms_own_name_for_you_never_reaches_the_scenario(form: dict[
     form["others"][0]["real_worry"] = "Main_person's offer to split it is not serious"
     scenario = await draft(form)
     assert scenario.situation == "Alex pays the bills. Tom owes Alex 340 euro."
-    assert "Alex's offer to split it is not serious." in scenario.counterparts[0].private_brief
+    assert "Alex's offer to split it is not serious." in scenario.counterparts[0].worry
     assert "main_person" not in scenario.model_dump_json().casefold()
     assert scenario.protagonist.role not in ("", "Alex")
 
@@ -361,9 +349,9 @@ async def test_endings_stay_readable_and_apart_in_any_language(
 
 async def test_a_sentence_that_already_ends_gets_no_second_full_stop(form: dict[str, Any]) -> None:
     form["others"][0] |= {"wants": "汤姆不想谈钱。", "real_worry": "Tom kann erst im März zahlen …"}
-    brief = (await draft(form)).counterparts[0].private_brief
-    assert "汤姆不想谈钱。\n" in brief
-    assert "im März zahlen … Only" in brief
+    tom = (await draft(form)).counterparts[0]
+    assert "汤姆不想谈钱。\n" in tom.private_brief
+    assert tom.worry.endswith("im März zahlen …")
 
 
 async def test_someone_is_always_there_from_the_start(form: dict[str, Any]) -> None:
@@ -411,11 +399,12 @@ async def test_hints_name_the_weak_fields(form: dict[str, Any]) -> None:
     scenario = await draft(form)
     tom, mia = scenario.counterparts
     first, second = scenario.strategies
+    no_reason = {"reason": "", "worry": ""}
     thin = scenario.model_copy(
         update={
             "counterparts": [
-                tom.model_copy(update={"private_brief": "Be nice."}),
-                mia.model_copy(update={"private_brief": "Be nice!"}),
+                tom.model_copy(update={"private_brief": "Be nice."} | no_reason),
+                mia.model_copy(update={"private_brief": "Be nice!"} | no_reason),
             ],
             "strategies": [
                 first,

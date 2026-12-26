@@ -1551,11 +1551,17 @@
             "title": "Traits",
             "default": {}
           },
-          "decides_first": {
-            "type": "boolean",
-            "title": "Decides First",
-            "description": "Settles privately where they stand before each message, so that they agree only when something has answered their reasons.",
-            "default": false
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Why they are against it at first, as they would say it. Someone with a reason agrees only once enough has answered it. Empty for someone who just talks.",
+            "default": ""
+          },
+          "worry": {
+            "type": "string",
+            "title": "Worry",
+            "description": "What is really behind the reason. They say it when asked.",
+            "default": ""
           },
           "model": {
             "anyOf": [
@@ -1579,7 +1585,8 @@
           "joins_at_turn",
           "moods",
           "traits",
-          "decides_first",
+          "reason",
+          "worry",
           "model"
         ],
         "title": "Persona"

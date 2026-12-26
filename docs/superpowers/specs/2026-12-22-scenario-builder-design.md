@@ -13,7 +13,7 @@ The model fills in a small form instead of writing a whole `Scenario`. Code turn
 | Title and situation | Id, length (20 messages) |
 | Every fact in the description | The list of what you can bring up |
 | You: name, role, background, what you know privately | An ordinary name if you gave none, and the private brief |
-| One to three others: name, role, background, whether they are on your side, what they want, their first objection, the real worry behind it, moods, a level from 1 to 5 for each character trait, whether they join later | The private brief, their limit, `joins_at_turn`, the range around each trait |
+| One to three others: name, role, background, whether they are on your side, what they want, their first objection, the real worry behind it, moods, a level from 1 to 5 for each character trait, whether they join later | The private brief, their limit, `reason` and `worry`, `joins_at_turn`, the range around each trait |
 | In a second, small question for each person to convince: the facts that count most against their objection | One more point you can bring up |
 | Two or three contrasting approaches | |
 | The goal as one checkable statement, and whether it needs the other side to agree | The `goal_met` outcome, its agreement rule and the success rule |
@@ -25,7 +25,7 @@ Everyone to convince has two reasons to resist: the objection they say out loud 
 
 Until 2026-12-25 code put the same fact and the same offer in both briefs, and people agreed once they had heard both. That handed every approach the answer. On ten drafts, a pushy approach to stubborn people met the goal in 18 of 20 conversations, as often as any other.
 
-Everyone to convince also makes up their mind before they speak (`decides_first`, see the v1 design, section 8.2). How open they are sets what a yes takes.
+The reason and the worry are fields of their own (`reason`, `worry`), which the editor shows. Code keeps track of how far they have been answered and decides what the person does (v1 design, section 8.2). How open and patient they are sets how much it takes.
 
 The facts are asked for separately, from your own description. As fields of the form they came out in the other person's voice.
 
