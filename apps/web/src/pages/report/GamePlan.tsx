@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Check, Copy, Printer } from 'lucide-react'
 import { Tabs } from 'radix-ui'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { SimulationDetail } from '../../api/generated/types.gen'
 import { Bubble } from '../../components/Chat'
@@ -115,6 +115,15 @@ function Words({ step, simulation }: { step: Step; simulation: SimulationDetail 
 /** The ways to have the plan at hand when the page is not. */
 function Take({ simulation }: { simulation: SimulationDetail }) {
   const [copied, setCopied] = useState<boolean>()
+  useEffect(() => {
+    if (copied === undefined) return
+    const timer = setTimeout(() => {
+      setCopied(undefined)
+    }, 2000)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [copied])
   async function copy() {
     try {
       await navigator.clipboard.writeText(asText(simulation))

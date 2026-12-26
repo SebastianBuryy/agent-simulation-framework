@@ -171,6 +171,12 @@ Three pushing conversations on DeepSeek are missing from the second table becaus
 - **Rich briefs help a pushy approach.** The founder's brief has good answers to every doubt, so even a pushy founder gives them. Gradual trust made this rarer.
 - **The layoff judge no longer needs a fix.** It used to count offers that Jordan never answered. Jordan now takes things up or walks away, so the verdicts are plain. On 54 newer conversations labelled by one reader, the local judge was right on 53, and DeepSeek's stored verdicts matched on all 54. The reader could see DeepSeek's verdicts while labelling, so that match proves little. On 23 older ones the local judge gets 18, and every mistake is too kind. Two yes or no questions instead of one long one made no difference (52 of 54 and 19 of 23), so the template keeps the one.
 
+## What the first full run by the user showed (2026-12-26)
+
+- **Check the question as well as the answer.** The game plan checked that a reply helped, but not that anyone had raised the objection it stood under. With the extra check, the same layoff conversations gave "why my role?" and the real reason.
+- **A draft repeated itself.** The step that finds your best arguments often restates facts from the list. Code now drops a fact when less than a quarter of its words are new, unless it holds a new figure.
+- **Pictures of random people have to be tested for being different.** Two traits with the same range moved in step, so the setup page showed three versions twice. The simulation draws its people another way and was not affected.
+
 ## Reading the results
 
 - Eight tries per approach is too few to separate approaches. In the 32-run salary simulation the best two were 4 of 8 and 3 of 8, with intervals of 22 to 78 and 14 to 69 percent.

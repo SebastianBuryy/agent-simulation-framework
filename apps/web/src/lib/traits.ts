@@ -43,19 +43,31 @@ export function usual(ranges: Ranges): Levels {
   )
 }
 
-/** A few of the people the ranges allow, spread out so that the extremes are among them. */
+/** A few of the people the ranges allow, all different, starting with the furthest apart. */
 export function versions(ranges: Ranges, count: number): Levels[] {
-  return Array.from({ length: count }, (_, index) =>
-    Object.fromEntries(
-      TRAITS.flatMap(({ name }, row) => {
-        const range = ranges[name]
-        if (!range) return []
-        const size = range.high - range.low + 1
-        // A different step per trait keeps the traits from moving together. The extra step after
-        // each full round keeps the next round from repeating it.
-        const step = index * (row + 1) + row * 2 + Math.floor(index / size)
-        return [[name, range.low + (step % size)]]
-      }),
+  let left: Levels[] = [{}]
+  for (const { name } of TRAITS) {
+    const range = ranges[name]
+    if (!range) continue
+    const levels = Array.from({ length: range.high - range.low + 1 }, (_, step) => range.low + step)
+    left = left.flatMap((person) => levels.map((level) => ({ ...person, [name]: level })))
+  }
+  const shown: Levels[] = []
+  while (shown.length < count && left.length > 0) {
+    const next = left.reduce((best, person) =>
+      nearest(person, shown) > nearest(best, shown) ? person : best,
+    )
+    shown.push(next)
+    left = left.filter((person) => person !== next)
+  }
+  return shown
+}
+
+/** How far someone is from the most similar person in `others`. */
+function nearest(person: Levels, others: Levels[]): number {
+  return Math.min(
+    ...others.map((other) =>
+      TRAITS.reduce((sum, { name }) => sum + ((person[name] ?? 0) - (other[name] ?? 0)) ** 2, 0),
     ),
   )
 }

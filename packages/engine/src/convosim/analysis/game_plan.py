@@ -28,6 +28,7 @@ from convosim.analysis.plan_prompts import (
     REQUEST_INSTRUCTIONS,
     SETTLED,
     not_yet_offered,
+    raised,
 )
 from convosim.analysis.stats import NumericSummary, summarise_numeric
 from convosim.analysis.themes import ObjectionTheme
@@ -80,7 +81,8 @@ class GamePlan(Advice):
 def max_calls() -> int:
     """The most calls that finding advice can take."""
     checks = [GAVE_GROUND, not_yet_offered("", "")]
-    return max_calls_per_choice(checks) * (MAX_ANSWERS + 2)
+    per_answer = max_calls_per_choice([raised(""), *checks])
+    return per_answer * MAX_ANSWERS + max_calls_per_choice(checks) * 2
 
 
 async def find_advice(
@@ -162,7 +164,9 @@ async def find_advice(
         related = _related(won or lesser, " ".join([theme.label, *theme.examples]))
         instructions = CONCERN_INSTRUCTIONS.format(me=me, concern=theme.label)
         answer = Answer(concern=theme.label, run_ids=theme.run_ids)
-        if choice := await choose_exchange(related, instructions, me, checks, provider, model):
+        if choice := await choose_exchange(
+            related, instructions, me, [raised(theme.label), *checks], provider, model
+        ):
             answer.exchange = choice
             used.append(choice.said)
         answers.append(answer)

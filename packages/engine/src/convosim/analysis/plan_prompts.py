@@ -25,6 +25,11 @@ NEWS_INSTRUCTIONS = (
     "Pick the exchange in which {me} gives the news itself most plainly and kindly, without "
     "leaving any hope that it can change."
 )
+_RAISED = (
+    'People had this concern: "{concern}". Read one message by {{person}}. raised: in this message '
+    "{{person}} voices that concern, in whatever words. something_else: {{person}} talks about "
+    "something else, has accepted it, or asks what happens next."
+)
 GAVE_GROUND = Check(
     question="{person} objected and got an answer. Did the answer help? Judge only by {person}'s "
     "last message. agrees: accepts or offers something. gives_ground: is clearly more willing "
@@ -56,13 +61,26 @@ _NOT_YET_OFFERED = (
 )
 
 
+def raised(concern: str) -> Check:
+    """Rules out replies to a message that is about something else."""
+    return Check(
+        question=_RAISED.format(concern=_without_braces(concern)),
+        verdicts=("raised", "something_else"),
+        good=("raised",),
+        reads="first",
+    )
+
+
 def not_yet_offered(me: str, goal: str) -> Check:
     """Rules out replies to someone who had already come round."""
-    # Braces in a goal would be taken for a field when the question is filled in.
-    goal = goal.replace("{", "(").replace("}", ")")
     return Check(
-        question=_NOT_YET_OFFERED.format(me=me, goal=goal),
+        question=_NOT_YET_OFFERED.format(me=me, goal=_without_braces(goal)),
         verdicts=("offered", "not_yet"),
         good=("not_yet",),
         reads="first",
     )
+
+
+def _without_braces(text: str) -> str:
+    """Braces would be taken for a field when the question is filled in."""
+    return text.replace("{", "(").replace("}", ")")

@@ -25,4 +25,13 @@ group('traits', () => {
     const people = versions({ warmth: range, patience: range, openness: range, directness: range }, 6)
     expect(new Set(people.map((person) => JSON.stringify(person))).size).toBe(6)
   })
+
+  it('does not move two traits together', () => {
+    const people = versions({ warmth: { low: 2, high: 4 }, directness: { low: 2, high: 4 } }, 6)
+    expect(new Set(people.map((person) => JSON.stringify(person))).size).toBe(6)
+  })
+
+  it('shows fewer when there are no others', () => {
+    expect(versions({ warmth: { low: 2, high: 3 } }, 6)).toHaveLength(2)
+  })
 })

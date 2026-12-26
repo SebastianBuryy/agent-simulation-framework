@@ -116,7 +116,7 @@ function Person({
         {Object.keys(person.traits).length > 0 && (
           <div className="mt-4">
             <p className="mb-2 text-sm text-muted">
-              Different every time. Some versions of {person.name} you may meet:
+              Different every time. Some versions of {isYou ? 'you' : `${person.name} you may meet`}:
             </p>
             <Versions person={person.name} ranges={person.traits} />
           </div>

@@ -6,6 +6,7 @@ from collections.abc import Mapping
 
 from pydantic import JsonValue
 
+from convosim.builder.facts import without_repeats
 from convosim.builder.form import DraftForm, Other
 from convosim.builder.lines import Lines
 from convosim.models import (
@@ -124,12 +125,12 @@ def _own_brief(form: DraftForm, lines: Mapping[str, Lines]) -> str:
     goal = f"{me.name}'s goal: {_sentence(form.goal.statement)}"
     if form.goal.needs_agreement:
         goal += " Ask for it in plain words before the end."
+    facts = without_repeats([*form.facts, *(lines[o.name].fact for o in to_convince(form))])
     return "\n".join(
         [
             _sentence(me.private_facts),
             f"What {me.name} can bring up:",
-            *(f"- {_sentence(fact)}" for fact in form.facts),
-            *(f"- {_sentence(lines[other.name].fact)}" for other in to_convince(form)),
+            *(f"- {_sentence(fact)}" for fact in facts),
             NO_REPEATS,
             goal,
         ]

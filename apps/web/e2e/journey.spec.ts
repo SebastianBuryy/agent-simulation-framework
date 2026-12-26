@@ -99,6 +99,11 @@ test('the game plan leads to the words behind it and can be taken along', async 
   await expect(plan).toBeVisible({ timeout: 20_000 })
   await expect(plan.getByRole('tab', { name: /^Open/ })).toHaveAttribute('aria-selected', 'true')
 
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await plan.getByRole('button', { name: 'Copy' }).click()
+  await expect(plan.getByRole('button', { name: 'Copied' })).toBeVisible()
+  await expect(plan.getByRole('button', { name: 'Copy', exact: true })).toBeVisible()
+
   await plan.getByRole('tab', { name: /“/ }).first().click()
   const said = plan.getByRole('listitem').nth(1)
   const text = await said.getByRole('paragraph').last().innerText()
@@ -142,6 +147,16 @@ test('stopping keeps the finished conversations', async ({ page }) => {
   await page.getByRole('button', { name: 'Start simulation' }).click()
   await page.getByRole('button', { name: 'Stop here' }).click()
   await expect(page.getByText(/stopped/i).first()).toBeVisible()
+})
+
+test('a hundred tries still fit in the panel', async ({ page }) => {
+  await page.goto('/rehearse/salary_negotiation')
+  await chooseDemo(page)
+  await page.getByRole('slider', { name: 'Tries per approach' }).press('End')
+  const rows = page.getByTestId('tries').locator('> div')
+  await expect(rows.first().locator('span')).toHaveCount(100)
+  const overflow = await rows.first().evaluate((row) => row.scrollWidth - row.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
 })
 
 test('an impossible number blocks the start and says why', async ({ page }) => {

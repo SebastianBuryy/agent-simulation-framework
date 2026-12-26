@@ -35,7 +35,8 @@ protagonist:
     about him moving house and did not speak for two weeks. You do not want that
     again.
   traits:
-    warmth: {low: 2, high: 4}
+    warmth: {low: 3, high: 5}
+    patience: {low: 2, high: 4}
     directness: {low: 2, high: 4}
 counterparts:
   - name: Robert

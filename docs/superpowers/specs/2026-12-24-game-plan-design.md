@@ -24,12 +24,13 @@ Each part links to its message in the full conversation.
 
 - **Nothing is invented.** Code cuts the conversations into exchanges of three messages: theirs, yours, theirs. The model answers with the number of one and copies your sentence that mattered most. Code checks that the sentence is really yours. Only the names of the objections are the model's own words.
 - **The reply must have helped.** The person who objected must be the one who reacts. Before the model chooses, each of up to eight exchanges is checked with narrow questions, each a call of its own. Exchanges that fail one are not offered.
+- **They must have raised that objection.** A check of its own asks whether the first message voices it. Shared words are not enough: "I accept this, what comes next?" once stood under "Questioning decision rationale".
 - **It shows how often.** Each objection says how many conversations it came up in and how many of those still met the goal. Without a usable exchange it says that no good reply turned up.
 - **It does not overclaim.** A reply was followed by a softer answer. That does not prove that it caused it. The note on whether the approaches are clearly different stands right above the plan.
 - **What helped means depends on the goal.** If the goal needs a yes (an outcome has `without_agreement`), they must have given ground, and not have offered it already. If it does not, as with a layoff, they must have settled and sound calm, and only people who are there from the start count. Then "Ask for it" becomes "Say it": the plainest way the news was given, whatever the reaction, because shock is no sign that it was given badly.
 - **It warns when it rests on little.** If even the best approach met the goal in fewer than half of its conversations, the plan says so first.
 - **Compromises count, after the goal.** "Settle for less" shows the exchange that led to a compromise the user would accept. A compromise also decides between approaches that met the goal equally often, and provides the opening and the replies where no conversation that met the goal has any. The plan says when nothing met the goal, and how many compromises there were. Before 2026-12-26 it only looked at conversations that met the goal, so a scenario with nothing but compromises got no wording at all.
-- **It is bounded.** For each of four objections, the request and the compromise: at most two checks on each of eight exchanges and one choice with two repairs, so 114 calls, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
+- **It is bounded.** For each of four objections, the request and the compromise: at most two checks (three for an objection) on each of eight exchanges and one choice with two repairs, so 146 calls, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
 
 ## Tried and left out
 

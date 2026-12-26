@@ -71,7 +71,9 @@ def answering(*picks: str, **verdicts: str) -> FakeProvider:
 
 def good_verdict(schema: dict[str, Any]) -> str:
     verdicts = schema["properties"]["verdict"]["enum"]
-    return next(v for v in ("gives_ground", "settles", "calm", "not_yet") if v in verdicts)
+    return next(
+        v for v in ("raised", "gives_ground", "settles", "calm", "not_yet") if v in verdicts
+    )
 
 
 async def advise(scenario: Scenario, runs: list[Run], *picks: str, **verdicts: str) -> Advice:
@@ -121,6 +123,12 @@ async def test_a_reply_that_did_not_help_is_not_recommended(
     [answer] = (await advise(minimal_scenario, [make_run()], pick(), objected=change)).answers
 
     assert answer.exchange is None
+
+
+async def test_a_reply_to_something_else_is_no_answer(minimal_scenario: Scenario) -> None:
+    advice = await advise(minimal_scenario, [make_run()], pick(), concern="something_else")
+
+    assert advice.answers[0].exchange is None
 
 
 async def test_the_key_sentence_must_be_your_own(minimal_scenario: Scenario) -> None:

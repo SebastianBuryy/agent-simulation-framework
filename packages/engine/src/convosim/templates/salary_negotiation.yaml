@@ -55,8 +55,8 @@ protagonist:
     You do not reveal your walk-away point, and you never invent facts that
     are not in this brief.
   traits:
-    warmth: {low: 2, high: 4}
-    directness: {low: 2, high: 4}
+    warmth: {low: 3, high: 5}
+    directness: {low: 1, high: 3}
 counterparts:
   - name: Dana
     role: Engineering Manager

@@ -130,6 +130,19 @@ async def test_your_side_is_given_the_facts_and_what_to_say(form: dict[str, Any]
     ]
 
 
+async def test_a_fact_that_only_repeats_others_is_left_out(form: dict[str, Any]) -> None:
+    repeated = "Tom has not paid the rent of 340 euro since autumn."
+    brief = (await draft(form, lines=json.dumps({"fact": repeated}))).protagonist.private_brief
+    assert "- Tom has not paid since autumn." in brief
+    assert repeated not in brief
+
+
+async def test_a_new_figure_makes_a_fact_worth_keeping(form: dict[str, Any]) -> None:
+    changed = "Tom has not paid the rent of 390 euro since autumn."
+    brief = (await draft(form, lines=json.dumps({"fact": changed}))).protagonist.private_brief
+    assert changed in brief
+
+
 async def test_someone_on_your_side_needs_no_convincing(form: dict[str, Any]) -> None:
     form["others"][1]["on_main_persons_side"] = True
     tom, mia = (await draft(form)).counterparts

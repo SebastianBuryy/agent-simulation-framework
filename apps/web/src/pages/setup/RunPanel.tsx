@@ -125,12 +125,19 @@ export function RunPanel({
 
 /** Every conversation that will be played, one row per approach. */
 function Plan({ strategies, runs }: { strategies: number; runs: number }) {
+  // A hundred marks only fit side by side with hardly any space between them.
+  const spacing = runs > 50 ? 'gap-px' : runs > 25 ? 'gap-0.5' : 'gap-1'
+  const corners = runs > 25 ? 'rounded-[1px]' : 'rounded-[4px]'
   return (
-    <div className="mt-3 space-y-1.5 forced-color-adjust-none" aria-hidden="true">
+    <div
+      className="mt-3 space-y-1.5 forced-color-adjust-none"
+      aria-hidden="true"
+      data-testid="tries"
+    >
       {Array.from({ length: strategies }, (_, row) => (
-        <div key={row} className="flex h-5 gap-1">
+        <div key={row} className={`flex h-5 ${spacing}`}>
           {Array.from({ length: runs }, (_, index) => (
-            <span key={index} className="min-w-px grow basis-0 rounded-[4px] bg-accent/60" />
+            <span key={index} className={`min-w-px grow basis-0 bg-accent/60 ${corners}`} />
           ))}
         </div>
       ))}
