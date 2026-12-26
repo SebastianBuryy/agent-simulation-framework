@@ -201,7 +201,7 @@ Each participant is a model call. Its context is:
 - the transcript so far;
 - for the protagonist only, the strategy instructions.
 
-Someone with a `reason` against it does not decide while speaking. First the model answers yes or no questions about what was just said to them. Code adds the answers up and decides what they do next, and the model puts that into words. So each of their messages takes two calls until they agree. The reasons and results are in `docs/lessons.md`, "People who decide for themselves". The templates do not use it yet.
+Someone with a `reason` against it does not decide while speaking. First the model answers yes or no questions about what was just said to them. Code adds the answers up and decides what they do next, and the model puts that into words. So each of their messages takes two calls until they agree. The reasons and results are in `docs/lessons.md`, "People who decide for themselves".
 
 There is **no LLM speaker selection** (the old design used one, which roughly doubled cost). The next speaker is chosen by rule:
 1. If the last message directly addresses an active participant by name, they speak next. If it names several, whoever is asked last does: "Mum, I see. Dad, will you agree?" is for Dad.

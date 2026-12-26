@@ -101,9 +101,24 @@ We read summaries of these papers, not the full texts. The points and thresholds
 Still open:
 
 - Only two models have been tested. A short model check, a few known conversations played with whichever model the user picks, could warn when one does not behave.
-- The templates have no `reason` or `worry`. Their odds were tuned without them, so each needs testing before it gets them.
+- One good message can win someone over completely. On DeepSeek a stubborn Robert agreed after two messages, and the layoff, pitch and driving templates succeeded in 24 of 24 conversations, pushy ones included. Two ideas to test on both models: limit how far one message can move someone, and let pressure count against you even when it comes with facts.
 - Drafts from before 2026-12-26 have no `reason` or `worry` either and stay too easy. Draft them again.
 - DeepSeek is billed at about three times the estimate our test scripts made from its list price. Trust the usage figure of the OpenRouter key.
+
+## Templates with a reason and a worry (2026-12-26)
+
+The person who decides in each template now has a `reason` and a `worry`: Dana, Jordan, Marcus and Robert. Before, their briefs said which words would win them over, and Jordan's even held the answer to "why me?".
+
+| Goal met (+ compromise) | Own approaches, before, local | Own approaches, now, local | Pushing, now, local | Own approaches, now, DeepSeek | Pushing, now, DeepSeek |
+|---|---|---|---|---|---|
+| Raise | 5 + 1 of 8 | 3 + 5 of 16 | 0 of 4 | 3 + 4 of 8 | 0 of 2 |
+| Layoff | 4 of 6 | 14 of 15 | 1 of 5 | 6 of 6 | 2 of 2 |
+| Pitch | 4 of 6 | 10 of 15 | 3 of 5 | 6 of 6 | 2 of 2 |
+| Driving | 4 of 6 | 13 of 15 | 1 of 5 | 6 of 6 | 2 of 2 |
+
+- **One gatekeeper per decision.** With a reason and a worry for both Dana and Priya, no raise was agreed in 10 conversations. Dana now decides, and Priya checks the pay band and signs off.
+- **A reason must be something the user can answer.** "Needs a stronger case than doing the job well" was not.
+- **Rich briefs make pushing work.** The founder's brief has good answers to every doubt, so even a pushy founder gives them.
 
 ## Reading the results
 

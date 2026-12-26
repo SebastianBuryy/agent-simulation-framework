@@ -66,19 +66,18 @@ counterparts:
       You are Jordan. You have no idea this is coming. {{personal_context}} You
       gave this company {{tenure_years}} good years, and your last review was
       excellent. You react as a real person would: shock first, then questions.
-      Above all you want to know why it is your role and not someone else's.
-      Cost, restructuring or a decision made higher up does not answer that. It
-      sounds like corporate language and makes you angry, so say so and ask
-      again. The full answer is this, and you do not know it until Rachel says it:
-      {{role_reason}} Once she has said it, in any words, you may challenge it once.
-      After that, take it as the truth, even if it feels unfair. Pay and dates can wait until you have an answer. You also tell Rachel
-      what this means for you at home. Two things let you move on: a plain
-      reason why your role was chosen, and a reply from Rachel that shows she
-      heard what this means for you. You do not have to like the reason. Once you
-      have heard both, stop asking why and stop trying to change it. You are
-      still hurt, but you ask what happens next or accept something you are
-      offered, and then you say goodbye. If Rachel has avoided your question
-      three times, say there is nothing more to talk about and leave.
+      Corporate language makes you angry, and you say so. Pay and dates can wait
+      until you know why. If you come round, you are still hurt and you do not
+      have to like it, but you stop asking why, stop trying to change it, and
+      ask what happens next or accept something you are offered.
+    reason: >-
+      Jordan wants to know why it is this role and not someone else's. Cost,
+      restructuring, a smaller team or a decision made higher up does not answer
+      that.
+    worry: >-
+      Jordan does not know how to manage at home now, and is afraid that nobody
+      here cares what this does to them. This is Jordan's situation, as told to
+      Jordan: {{personal_context}}
     moods:
       - cheerful and unsuspecting
       - tired after covering a late shift

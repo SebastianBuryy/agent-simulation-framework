@@ -3,6 +3,7 @@
 import json
 
 import httpx
+from convosim.conversation.belief import Reading
 from convosim.providers.openai_compat import OpenAICompatProvider
 from convosim.providers.registry import BUILTIN_PROVIDERS
 from convosim.scenario_io import resolve_parameters
@@ -36,10 +37,16 @@ def _completion(content: str) -> httpx.Response:
     return httpx.Response(200, json=body)
 
 
+WON_OVER = dict.fromkeys(Reading.model_fields, True) | {"only_pushes": False}
+
+
 def _handler(request: httpx.Request) -> httpx.Response:
-    if "response_format" in json.loads(request.content):
+    body = request.content.decode()
+    if "only_pushes" in body:
+        return _completion(json.dumps(WON_OVER))
+    if "response_format" in json.loads(body):
         return _completion(json.dumps(JUDGE_REPLY))
-    if "Write Alex's next message" in request.content.decode():
+    if "Write Alex's next message" in body:
         return _completion("Could we agree on a 14% raise?")
     return _completion("That works for me, thank you. [CONVERSATION OVER]")
 

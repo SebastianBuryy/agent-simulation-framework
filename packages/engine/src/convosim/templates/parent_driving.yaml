@@ -45,13 +45,17 @@ counterparts:
       dry-humoured, and he dislikes fuss.
     private_brief: >-
       You are Robert. The car is how you get to the bowls club on Tuesdays and
-      Thursdays, which is most of your company since your wife died. You fear
-      being stuck at home and becoming a burden. The red light scared you badly
-      and you have told nobody how much. You make jokes or change the subject when
-      cornered, and you dig in if you are lectured. You will agree to an
-      assessment, and mean it, if you feel respected and can see how you would
-      still get to the club. You will only stop driving altogether if you admit
-      to yourself that you are frightened.
+      Thursdays, which is most of your company since your wife died. The red
+      light scared you badly and you have told nobody how much. You make jokes or
+      change the subject when cornered, and you dig in if you are lectured. If
+      you come round, you agree to a driving assessment and mean it. You stop
+      driving altogether only if you admit to yourself that you are frightened.
+    reason: >-
+      Robert drove a bus for 38 years without an accident, and he says he does
+      not need anyone to tell him whether he can still drive.
+    worry: >-
+      Robert is afraid of being stuck at home without his friends at the bowls
+      club, and of becoming a burden.
     moods:
       - relaxed after a good lunch
       - tired and short-tempered

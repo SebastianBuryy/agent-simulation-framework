@@ -55,14 +55,15 @@ counterparts:
       deciding quickly.
     private_brief: >-
       You are Marcus. You hear ten pitches a week and pass on most. You like
-      founders who know their trade. Your worry is that small grocers are hard to
-      sell to, spend little and cancel often. The decision is yours alone. You can
-      offer a meeting with the full partnership on this call. It is a first
-      meeting, so you need a believable story, not proof. Two things earn it: a
-      way to reach thousands of shops without the founder selling to each one,
-      and a straight answer about why customers leave. Once you have heard both,
-      offer the meeting. If either is missing or dodged, ask about it once more,
-      then pass and say why.
+      founders who know their trade. The decision is yours alone. It is a first
+      meeting, so you need a believable story, not proof. If you come round, you
+      offer a firm meeting with the full partnership on this call.
+    reason: >-
+      Marcus says that small grocers spend little and have to be won one at a
+      time, so he does not see how this reaches thousands of shops.
+    worry: >-
+      Marcus is afraid that customers will leave as fast as they come, and that
+      a founder who plays this down will not see it coming.
     moods:
       - curious and well rested
       - impatient after a string of weak pitches

@@ -99,16 +99,14 @@ def test_salary_raise_is_bounded_as_a_percentage() -> None:
     assert (raise_percent.min, raise_percent.max) == (0, 100)
 
 
-def test_jordan_recognises_the_answer_that_rachel_can_give() -> None:
+def test_only_rachel_knows_why_it_is_jordans_role() -> None:
     reason = "The night shift is closing."
     resolved = resolve_parameters(load_template("layoff_notice"), {"role_reason": reason})
     why_answered = next(o for o in resolved.outcomes if o.name == "why_answered")
     assert reason in resolved.protagonist.private_brief
     assert reason in why_answered.description
-    jordan, maya = resolved.counterparts
-    # Without it Jordan went on asking why after hearing the reason. Maya must not give it away.
-    assert f"until Rachel says it: {reason}" in jordan.private_brief
-    assert reason not in maya.private_brief
+    for person in resolved.counterparts:
+        assert reason not in f"{person.private_brief} {person.reason} {person.worry}"
 
 
 @pytest.mark.parametrize(
@@ -135,3 +133,18 @@ def test_layoff_goal_needs_an_answer_and_a_next_step(
         "jordan_state": "upset",
     }
     assert evaluate_rule(rule, values | changed, {}) is met
+
+
+DECIDERS = {
+    "investor_pitch": {"Marcus"},
+    "layoff_notice": {"Jordan"},
+    "parent_driving": {"Robert"},
+    "salary_negotiation": {"Dana"},
+}
+
+
+@pytest.mark.parametrize("template_id", TEMPLATE_IDS)
+def test_whoever_decides_has_a_reason_and_a_worry(template_id: str) -> None:
+    people = load_template(template_id).counterparts
+    assert {p.name for p in people if p.reason} == DECIDERS[template_id]
+    assert {p.name for p in people if p.worry} == DECIDERS[template_id]
