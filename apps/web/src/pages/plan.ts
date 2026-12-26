@@ -17,8 +17,19 @@ const told = ({ before, said, reaction, key }: Exchange) => ({
 export function steps(simulation: SimulationDetail): Step[] {
   const { plan, strategies } = simulation.report
   if (!plan) return []
-  const { strategy, openings, answers, request, needs_agreement: isAsking } = plan
+  const { strategy, openings, answers, request, fallback, needs_agreement: isAsking } = plan
   const key = request ? [{ title: isAsking ? 'Ask for it' : 'Say it', ...told(request) }] : []
+  const least = simulation.scenario.compromise?.statement.replace(/\.$/, '')
+  const settle = fallback
+    ? [
+        {
+          title: 'Settle for less',
+          ...told(fallback),
+          note: `If your goal is out of reach.${least ? ` What you would accept: ${least}.` : ''}`,
+        },
+      ]
+    : []
+  const settled = new Set(simulation.runs.filter((run) => run.compromise).map(({ id }) => id))
   const met = new Map(simulation.runs.filter(isScored).map((run) => [run.id, run.success]))
   const best = strategies.find((report) => report.strategy === strategy)
   return [
@@ -28,7 +39,7 @@ export function steps(simulation: SimulationDetail): Step[] {
             title: 'Open',
             summary: best.strategy,
             messages: openings,
-            note: `This approach met the goal in ${best.successes} of ${best.runs_scored} conversations. No other did better.`,
+            note: `This approach met the goal in ${best.successes} of ${best.runs_scored} conversations${best.compromises ? ` and ended in a compromise in ${best.compromises}` : ''}. No other did better.`,
           },
         ]
       : []),
@@ -37,13 +48,15 @@ export function steps(simulation: SimulationDetail): Step[] {
     ...answers.map(({ concern, run_ids: ids, exchange }) => {
       const raised = ids.filter((id) => met.has(id))
       const won = raised.filter((id) => met.get(id)).length
+      const lesser = raised.filter((id) => settled.has(id)).length
       return {
         title: concern,
         ...(exchange ? told(exchange) : { summary: 'No good reply turned up', messages: [] }),
-        note: `This came up in ${raised.length} ${raised.length === 1 ? 'conversation' : 'conversations'}. ${won === 0 ? 'None' : `${won} still`} met the goal.`,
+        note: `This came up in ${raised.length} ${raised.length === 1 ? 'conversation' : 'conversations'}. ${won === 0 ? 'None' : `${won} still`} met the goal.${lesser ? ` ${lesser} ended in a compromise.` : ''}`,
       }
     }),
     ...(isAsking ? key : []),
+    ...settle,
   ]
 }
 

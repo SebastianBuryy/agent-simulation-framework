@@ -197,7 +197,8 @@ export type FinishedEvent = {
 /**
  * GamePlan
  *
- * What to do in the real conversation. `strategy` is None if nothing met the goal.
+ * What to do in the real conversation. `strategy` is None if nothing met the goal
+ * or ended in a compromise.
  */
 export type GamePlan = {
     /**
@@ -205,6 +206,7 @@ export type GamePlan = {
      */
     answers: Array<Answer>;
     request: Exchange | null;
+    fallback: Exchange | null;
     /**
      * Strategy
      */

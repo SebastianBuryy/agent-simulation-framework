@@ -9,6 +9,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict
 
+from convosim.analysis.contrasts import Contrast, find_contrasts
 from convosim.analysis.exchanges import (
     Exchange,
     Moment,
@@ -20,6 +21,7 @@ from convosim.analysis.exchanges import (
 from convosim.analysis.exchanges import max_calls as max_calls_per_choice
 from convosim.analysis.plan_prompts import (
     CALM,
+    COMPROMISE_INSTRUCTIONS,
     CONCERN_INSTRUCTIONS,
     GAVE_GROUND,
     NEWS_INSTRUCTIONS,
@@ -27,10 +29,9 @@ from convosim.analysis.plan_prompts import (
     SETTLED,
     not_yet_offered,
 )
-from convosim.analysis.stats import NumericSummary, differs_clearly, summarise_numeric
+from convosim.analysis.stats import NumericSummary, summarise_numeric
 from convosim.analysis.themes import ObjectionTheme
 from convosim.models import Run, Scenario
-from convosim.models.traits import TraitName
 from convosim.providers.base import Provider
 
 MAX_ANSWERS = 4
@@ -58,21 +59,13 @@ class Advice(BaseModel):
     answers: list[Answer] = []
     request: Exchange | None = None
     """You asking for what you want and getting it, or giving the news when that is the goal."""
-
-
-class Contrast(BaseModel):
-    """A trait that made a clear difference: goals met at its lower and at its upper levels."""
-
-    person: str
-    trait: TraitName
-    low_met: int
-    low_runs: int
-    high_met: int
-    high_runs: int
+    fallback: Exchange | None = None
+    """You settling for a compromise you would accept, for when the goal is out of reach."""
 
 
 class GamePlan(Advice):
-    """What to do in the real conversation. `strategy` is None if nothing met the goal."""
+    """What to do in the real conversation. `strategy` is None if nothing met the goal
+    or ended in a compromise."""
 
     strategy: str | None
     needs_agreement: bool
@@ -87,7 +80,7 @@ class GamePlan(Advice):
 def max_calls() -> int:
     """The most calls that finding advice can take."""
     checks = [GAVE_GROUND, not_yet_offered("", "")]
-    return max_calls_per_choice(checks) * (MAX_ANSWERS + 1)
+    return max_calls_per_choice(checks) * (MAX_ANSWERS + 2)
 
 
 async def find_advice(
@@ -98,13 +91,15 @@ async def find_advice(
     *,
     model: str | None = None,
 ) -> Advice:
-    """Finds a reply to each of the most common objections and a good way to ask for the goal.
+    """Finds a reply to each of the most common objections, and good ways to ask for the goal
+    and to settle for less.
 
     Makes at most `max_calls()` calls. Lets provider and budget errors through.
     """
     me = scenario.protagonist.name
     met = [run for run in runs if run.success]
-    exchanges = {run.id: find_exchanges(run, me) for run in met}
+    settled = [run for run in runs if run.compromise]
+    exchanges = {run.id: find_exchanges(run, me) for run in [*met, *settled]}
     if not _needs_agreement(scenario):
         # Someone who joins later, such as HR, helps to give the news.
         told = {person.name for person in scenario.counterparts if person.joins_at_turn == 0}
@@ -114,6 +109,7 @@ async def find_advice(
         }
     goal = " ".join(outcome.description for outcome in scenario.outcomes[:1])
     ordered = sorted(met, key=_as_example)
+    fallback = None
     if _needs_agreement(scenario):
         checks = [GAVE_GROUND, not_yet_offered(me, goal)]
         request = await choose_exchange(
@@ -124,6 +120,19 @@ async def find_advice(
             provider,
             model,
         )
+        if scenario.compromise:
+            fallback = await choose_exchange(
+                [
+                    e
+                    for run in sorted(settled, key=_as_example)
+                    for e in _agreeing(run, exchanges[run.id])
+                ],
+                COMPROMISE_INSTRUCTIONS.format(me=me, least=scenario.compromise.statement),
+                me,
+                [GAVE_GROUND],
+                provider,
+                model,
+            )
     else:
         checks = [SETTLED, CALM]
         # The news comes early, and shock is no sign that it was given badly.
@@ -135,25 +144,29 @@ async def find_advice(
             provider,
             model,
         )
-    used = [request.said] if request else []
+    used = [choice.said for choice in (request, fallback) if choice]
     answers: list[Answer] = []
     # One after the other, so that the same exchange does not answer two objections.
     for theme in themes[:MAX_ANSWERS]:
-        found = [
-            e
-            for run in met
-            if run.id in theme.run_ids
-            for e in _before_agreement(run, exchanges[run.id])
-            if e.said not in used
-        ]
-        related = _related(found, " ".join([theme.label, *theme.examples]))
+        # Replies that led to the goal come first. Those that led to a compromise fill the gaps.
+        won, lesser = (
+            [
+                e
+                for run in group
+                if run.id in theme.run_ids
+                for e in _before_agreement(run, exchanges[run.id])
+                if e.said not in used
+            ]
+            for group in (met, settled)
+        )
+        related = _related(won or lesser, " ".join([theme.label, *theme.examples]))
         instructions = CONCERN_INSTRUCTIONS.format(me=me, concern=theme.label)
         answer = Answer(concern=theme.label, run_ids=theme.run_ids)
         if choice := await choose_exchange(related, instructions, me, checks, provider, model):
             answer.exchange = choice
             used.append(choice.said)
         answers.append(answer)
-    return Advice(answers=answers, request=request)
+    return Advice(answers=answers, request=request, fallback=fallback)
 
 
 def build_plan(
@@ -166,20 +179,23 @@ def build_plan(
     best = _best_strategy(scored)
     wins = [run for run in scored if run.success]
     me = scenario.protagonist.name
+    of_best = [run for run in scored if run.strategy == best]
+    examples = [run for run in of_best if run.success] or [r for r in of_best if r.compromise]
     openings = [
         to_moment(run, turn)
-        for run in sorted((run for run in wins if run.strategy == best), key=_as_example)
+        for run in sorted(examples, key=_as_example)
         if (turn := next((t for t in spoken_turns(run) if t.speaker == me), None))
     ]
     advice = advice or Advice()
     return GamePlan(
         answers=advice.answers,
         request=advice.request,
+        fallback=advice.fallback,
         strategy=best,
         needs_agreement=_needs_agreement(scenario),
-        caution=_caution(best, scored),
+        caution=_caution(of_best),
         openings=openings[:_MAX_OPENINGS],
-        contrasts=_contrasts(scenario, scored),
+        contrasts=find_contrasts(scenario, scored),
         targets=_targets(scenario, wins),
     )
 
@@ -188,14 +204,23 @@ def _needs_agreement(scenario: Scenario) -> bool:
     return any(outcome.without_agreement for outcome in scenario.outcomes)
 
 
-def _caution(best: str | None, scored: Sequence[Run]) -> str | None:
-    results = [run.success is True for run in scored if run.strategy == best]
-    if not results or sum(results) / len(results) >= _ENOUGH:
+def _caution(of_best: Sequence[Run]) -> str | None:
+    """Warns when even the best approach, which these conversations took, mostly missed the goal."""
+    met = sum(run.success is True for run in of_best)
+    settled = sum(run.compromise for run in of_best)
+    if not of_best or met / len(of_best) >= _ENOUGH:
         return None
+    if met == 0:
+        result = (
+            f"No conversation met the goal. With the best approach, {settled} of {len(of_best)} "
+            "ended in a compromise you would accept, so prepare for that or try another approach."
+        )
+        return f"{result} Check too that what you ask for is within their reach."
+    also = f" Another {settled} ended in a compromise you would accept." if settled else ""
     return (
-        f"Even the best approach met the goal in only {sum(results)} of {len(results)} "
-        "conversations, so treat this as a starting point. Try another approach, or check that "
-        "what you ask for is within their reach."
+        f"Even the best approach met the goal in only {met} of {len(of_best)} conversations, so "
+        f"treat this as a starting point.{also} Try another approach, or check that what you ask "
+        "for is within their reach."
     )
 
 
@@ -204,44 +229,17 @@ def _as_example(run: Run) -> tuple[bool, int, str]:
     return (run.ended_naturally is not True, len(run.turns), run.id)
 
 
-def _contrasts(scenario: Scenario, scored: Sequence[Run]) -> list[Contrast]:
-    """Compares the lower and upper levels of every trait that varied."""
-    varied: list[tuple[str, TraitName, float]] = [
-        (person.name, name, (trait.low + trait.high) / 2)
-        for person in scenario.participants()
-        for name, trait in person.traits.items()
-        if trait.varies
-    ]
-    contrasts: list[Contrast] = []
-    for person, trait, middle in varied:
-        levels = [
-            (level, run.success is True)
-            for run in scored
-            if (level := run.traits.get(person, {}).get(trait)) is not None
-        ]
-        low = [met for level, met in levels if level < middle]
-        high = [met for level, met in levels if level > middle]
-        if differs_clearly((sum(low), len(low)), (sum(high), len(high)), comparisons=len(varied)):
-            contrasts.append(
-                Contrast(
-                    person=person,
-                    trait=trait,
-                    low_met=sum(low),
-                    low_runs=len(low),
-                    high_met=sum(high),
-                    high_runs=len(high),
-                )
-            )
-    return contrasts
-
-
 def _best_strategy(scored: Sequence[Run]) -> str | None:
-    rates: dict[str, float] = {}
+    """The approach that met the goal most often. Compromises decide between equals."""
+    rates: dict[str, tuple[float, float]] = {}
     for name in sorted({run.strategy for run in scored}):
-        results = [run.success is True for run in scored if run.strategy == name]
-        rates[name] = sum(results) / len(results)
+        group = [run for run in scored if run.strategy == name]
+        rates[name] = (
+            sum(run.success is True for run in group) / len(group),
+            sum(run.compromise for run in group) / len(group),
+        )
     best = max(rates, key=lambda name: rates[name])
-    return best if rates[best] > 0 else None
+    return best if any(rates[best]) else None
 
 
 def _targets(scenario: Scenario, wins: Sequence[Run]) -> dict[str, NumericSummary]:

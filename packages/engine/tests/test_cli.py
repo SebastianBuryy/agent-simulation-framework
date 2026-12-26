@@ -401,6 +401,7 @@ def test_render_plan_says_what_to_say_and_what_nothing_answered() -> None:
             Answer(concern="Too expensive", run_ids=["c"]),
         ],
         request=exchange,
+        fallback=exchange,
         contrasts=[],
         targets={},
     )
@@ -415,5 +416,7 @@ def test_render_plan_says_what_to_say_and_what_nothing_answered() -> None:
         "  You say: \u201cThe review is due.\u201d",
         "Too expensive (came up in 1). No good reply turned up.",
         "Ask for it.",
+        "  You say: \u201cThe review is due.\u201d",
+        "If that is out of reach, settle for less.",
         "  You say: \u201cThe review is due.\u201d",
     ]

@@ -28,7 +28,8 @@ Each part links to its message in the full conversation.
 - **It does not overclaim.** A reply was followed by a softer answer. That does not prove that it caused it. The note on whether the approaches are clearly different stands right above the plan.
 - **What helped means depends on the goal.** If the goal needs a yes (an outcome has `without_agreement`), they must have given ground, and not have offered it already. If it does not, as with a layoff, they must have settled and sound calm, and only people who are there from the start count. Then "Ask for it" becomes "Say it": the plainest way the news was given, whatever the reaction, because shock is no sign that it was given badly.
 - **It warns when it rests on little.** If even the best approach met the goal in fewer than half of its conversations, the plan says so first.
-- **It is bounded.** For each of four objections and the request: at most two checks on each of eight exchanges and one choice with two repairs, so 95 calls, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
+- **Compromises count, after the goal.** "Settle for less" shows the exchange that led to a compromise the user would accept. A compromise also decides between approaches that met the goal equally often, and provides the opening and the replies where no conversation that met the goal has any. The plan says when nothing met the goal, and how many compromises there were. Before 2026-12-26 it only looked at conversations that met the goal, so a scenario with nothing but compromises got no wording at all.
+- **It is bounded.** For each of four objections, the request and the compromise: at most two checks on each of eight exchanges and one choice with two repairs, so 114 calls, within the simulation's budget. If they fail, the parts made by code still appear, also for older simulations.
 
 ## Tried and left out
 

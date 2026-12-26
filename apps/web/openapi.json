@@ -1035,6 +1035,16 @@
               }
             ]
           },
+          "fallback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Exchange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "strategy": {
             "anyOf": [
               {
@@ -1087,6 +1097,7 @@
         "required": [
           "answers",
           "request",
+          "fallback",
           "strategy",
           "needs_agreement",
           "caution",
@@ -1095,7 +1106,7 @@
           "targets"
         ],
         "title": "GamePlan",
-        "description": "What to do in the real conversation. `strategy` is None if nothing met the goal."
+        "description": "What to do in the real conversation. `strategy` is None if nothing met the goal\nor ended in a compromise."
       },
       "HTTPValidationError": {
         "properties": {

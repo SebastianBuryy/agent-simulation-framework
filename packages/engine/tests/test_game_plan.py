@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from convosim.analysis.game_plan import Advice, build_plan, find_advice, max_calls
 from convosim.analysis.themes import ObjectionTheme
-from convosim.models import Agreement, Run, RunAnalysis, Scenario, Turn
+from convosim.models import Agreement, Compromise, Run, RunAnalysis, Scenario, Turn
 from convosim.models.traits import TraitRange
 from convosim.providers.base import ChatMessage
 from convosim.providers.fake import FakeProvider
@@ -17,6 +17,7 @@ def make_run(
     run_id: str = "direct-000",
     *,
     success: bool = True,
+    compromise: bool = False,
     texts: Sequence[str] = TEXTS,
     accepted_at: int | None = None,
     raise_percent: float = 12,
@@ -25,7 +26,7 @@ def make_run(
     turns = [Turn(index=i, speaker=speakers[i % 2], text=text) for i, text in enumerate(texts)]
     agreement = (
         Agreement(acceptance_turn=accepted_at, acceptance_quote=texts[accepted_at])
-        if success and accepted_at is not None
+        if (success or compromise) and accepted_at is not None
         else None
     )
     return Run(
@@ -34,6 +35,7 @@ def make_run(
         seed=0,
         status="completed",
         success=success,
+        compromise=compromise,
         turns=turns,
         outcome_values={"raise_percent": raise_percent},
         analysis=RunAnalysis(turning_point=None, objections=["No budget"], agreement=agreement),
@@ -234,13 +236,75 @@ async def test_replies_only_come_from_conversations_that_met_the_goal(
     assert (answer.run_ids, answer.exchange) == (["soft-000"], None)
 
 
+def settled(run_id: str = "soft-000", **changes: Any) -> Run:
+    """A conversation that missed the goal and ended in an acceptable compromise."""
+    return make_run(run_id, success=False, compromise=True, accepted_at=3, **changes)
+
+
+def accepting_less(scenario: Scenario) -> Scenario:
+    least = Compromise(statement="A raise of 5% now", rule=scenario.success_rule)
+    return scenario.model_copy(update={"compromise": least})
+
+
+async def test_a_compromise_shows_what_to_settle_for(minimal_scenario: Scenario) -> None:
+    provider = answering(pick())
+
+    advice = await find_advice(
+        accepting_less(minimal_scenario), [make_run(accepted_at=3), settled()], [], provider
+    )
+
+    assert advice.request and advice.request.said.run_id == "direct-000"
+    assert advice.fallback and advice.fallback.said.run_id == "soft-000"
+    assert any("A raise of 5% now" in messages[0]["content"] for messages, _ in provider.calls)
+
+
+async def test_there_is_nothing_to_settle_for_without_a_compromise(
+    minimal_scenario: Scenario,
+) -> None:
+    advice = await advise(accepting_less(minimal_scenario), [make_run(accepted_at=3)], pick())
+
+    assert advice.fallback is None
+
+
+async def test_a_reply_may_come_from_a_compromise_if_no_better_one_exists(
+    minimal_scenario: Scenario,
+) -> None:
+    scenario = accepting_less(minimal_scenario)
+    said = "It can start in May."
+    less = settled(texts=(*TEXTS[:2], said, TEXTS[3]))
+    # The way to settle takes the first exchange, so the objection needs one of its own.
+    longer = settled(
+        "soft-001",
+        texts=(
+            "Hi.",
+            "There is no budget.",
+            "It can start in April.",
+            "Then maybe.",
+            "Five now?",
+            "Then yes.",
+        ),
+    )
+    longer.analysis = less.analysis and less.analysis.model_copy(
+        update={"agreement": Agreement(acceptance_turn=5, acceptance_quote="Then yes.")}
+    )
+
+    [alone] = (await advise(scenario, [longer], pick(1, "Five now?"), pick())).answers
+    [both] = (await advise(scenario, [longer, make_run()], pick())).answers
+
+    assert alone.exchange and alone.exchange.said.run_id == "soft-001"
+    assert both.exchange and both.exchange.said.run_id == "direct-000"
+
+
 async def test_the_prompts_stay_short_enough_for_a_local_model(minimal_scenario: Scenario) -> None:
     texts = ["word " * 80] * 20
     runs = [make_run(f"direct-{n:03d}", texts=texts, accepted_at=19) for n in range(10)]
-    runs += [make_run(f"soft-{n:03d}", texts=texts, success=False) for n in range(10)]
+    runs += [
+        make_run(f"soft-{n:03d}", texts=texts, success=False, compromise=True, accepted_at=19)
+        for n in range(10)
+    ]
     provider = answering("nonsense")
 
-    await find_advice(minimal_scenario, runs, [theme(*runs)] * 6, provider)
+    await find_advice(accepting_less(minimal_scenario), runs, [theme(*runs)] * 6, provider)
 
     assert len(provider.calls) <= max_calls()
     first_calls = [messages for messages, _ in provider.calls if len(messages) == 2]
@@ -323,3 +387,36 @@ def test_a_plan_from_few_successes_says_so(minimal_scenario: Scenario) -> None:
 
     assert rare and rare.caution and "1 of 4" in rare.caution
     assert common and common.caution is None
+
+
+def test_compromises_decide_between_approaches_that_met_the_goal_as_often(
+    minimal_scenario: Scenario,
+) -> None:
+    runs = [make_run("direct-000", success=False), settled("soft-000")]
+
+    plan = build_plan(minimal_scenario, runs)
+
+    assert plan and plan.strategy == "soft"
+    assert [m.run_id for m in plan.openings] == ["soft-000"]
+    assert plan.targets == {}
+
+
+def test_meeting_the_goal_counts_for_more_than_compromises(minimal_scenario: Scenario) -> None:
+    runs = [make_run("direct-000"), make_run("direct-001", success=False)]
+    runs += [settled("soft-000"), settled("soft-001")]
+
+    plan = build_plan(minimal_scenario, runs)
+
+    assert plan and plan.strategy == "direct"
+
+
+def test_the_caution_mentions_compromises(minimal_scenario: Scenario) -> None:
+    missed = [make_run(f"direct-{n:03d}", success=False) for n in range(2, 5)]
+
+    some = build_plan(minimal_scenario, [make_run(), settled("direct-001"), *missed])
+    none = build_plan(minimal_scenario, [settled("direct-001"), *missed])
+
+    assert some and some.caution and "1 of 5" in some.caution
+    assert "Another 1 ended in a compromise" in some.caution
+    assert none and none.caution and "No conversation met the goal" in none.caution
+    assert "1 of 4" in none.caution

@@ -72,6 +72,29 @@ describe('the game plan', () => {
     expect(step?.note).toBe('This came up in 1 conversation. None met the goal.')
   })
 
+  it('ends with what to settle for, and counts the compromises', () => {
+    const plan = simulation({
+      answers: [{ concern: 'Bad timing', run_ids: ['direct-000', 'direct-001'], exchange }],
+      request: exchange,
+      fallback: exchange,
+    })
+    plan.scenario.compromise = { statement: 'A raise of 5% now', rule: { all_of: [], any_of: [] } }
+    plan.runs = plan.runs.map((run) => ({ ...run, compromise: run.id === 'direct-001' }))
+    plan.report.strategies = plan.report.strategies.map((s) => ({ ...s, compromises: 1 }))
+
+    const [open, timing, , last] = steps(plan)
+    expect(open?.note).toBe(
+      'This approach met the goal in 1 of 2 conversations and ended in a compromise in 1. No other did better.',
+    )
+    expect(timing?.note).toBe(
+      'This came up in 2 conversations. 1 still met the goal. 1 ended in a compromise.',
+    )
+    expect([last?.title, last?.note]).toEqual([
+      'Settle for less',
+      'If your goal is out of reach. What you would accept: A raise of 5% now.',
+    ])
+  })
+
   it('says which version of someone made it easier, whichever end that is', () => {
     const contrast = { low_met: 9, low_runs: 10, high_met: 2, high_runs: 12 }
     expect(

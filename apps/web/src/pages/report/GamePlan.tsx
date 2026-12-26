@@ -15,13 +15,14 @@ export function GamePlan({ simulation }: { simulation: SimulationDetail }) {
   const found = findings(simulation)
   const words = useRef<HTMLDivElement>(null)
   if (plan.length === 0) return null
+  const settled = simulation.runs.some((run) => run.compromise)
   const hasWords = plan.some(({ messages }) => messages.length > 0)
   return (
     <Card
       title="Your game plan"
       detail={
         hasWords
-          ? 'How to open, what they may say and what to answer. Every quote is from a conversation that met the goal.'
+          ? `How to open, what they may say and what to answer. Every quote is from a conversation that met the goal${settled ? ' or ended in a compromise you would accept' : ''}.`
           : 'No wording here led to the goal, so there is none to recommend. These are the objections to prepare for.'
       }
       action={<Take simulation={simulation} />}

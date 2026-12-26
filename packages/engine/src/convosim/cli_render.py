@@ -57,6 +57,9 @@ def render_plan(plan: GamePlan) -> list[str]:
     if plan.request:
         lines.append(f"[bold]{'Ask for it' if plan.needs_agreement else 'Say it'}.[/bold]")
         lines.append(f"  You say: {_quote(plan.request.said)}")
+    if plan.fallback:
+        lines.append("[bold]If that is out of reach, settle for less.[/bold]")
+        lines.append(f"  You say: {_quote(plan.fallback.said)}")
     return lines
 
 
