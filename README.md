@@ -101,6 +101,8 @@ Ollama's documentation covers [macOS and Linux](https://docs.ollama.com/faq#how-
 
 ### With a hosted model
 
+Simulations work without a key, on your own computer. For the most convincing people we recommend DeepSeek V4.1 Flash through OpenRouter, which played them best of the five models we compared. A hundred conversations cost about 0.2 to 0.3 dollars. What you write is then sent to OpenRouter, so keep private conversations on the local model.
+
 Set the provider's API key, then pick the provider. OpenRouter and Groq are built in.
 
 ```sh
@@ -128,7 +130,7 @@ Put `uv run` in front of each command, as above.
 | Command | Purpose |
 | --- | --- |
 | `convosim run [SCENARIO_PATH]` | Simulate every strategy of a scenario and print the odds report. |
-| `convosim new DESCRIPTION` | Draft a scenario from a description, for you to edit and run. |
+| `convosim new DESCRIPTION` | Draft a scenario from a description, for you to edit and run. Add `--ask` to answer a few questions first, which makes it far more specific. |
 | `convosim templates list` | List the bundled scenario templates. |
 | `convosim templates show ID` | Print a template as YAML, ready to copy and edit. |
 | `convosim providers list` | List the configured providers. |

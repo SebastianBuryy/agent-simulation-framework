@@ -179,6 +179,17 @@ Three pushing conversations on DeepSeek are missing from the second table becaus
 - **A draft repeated itself.** The step that finds your best arguments often restates facts from the list. Code now drops a fact when less than a quarter of its words are new, unless it holds a new figure.
 - **Pictures of random people have to be tested for being different.** Two traits with the same range moved in step, so the setup page showed three versions twice. The simulation draws its people another way and was not affected.
 
+## Asking before drafting (2026-12-27, `gemma4:e4b-it-qat`)
+
+The user called the simulation of their own two-sentence description "very generic". The drafts below were read by one person, and none of this was tried on a hosted model.
+
+- **The missing context was the problem, not the model.** For the same description the manager's objection went from "the role is currently filled by other participants" to "the development teams already have two graduates coming in March", and an approach from "stress transferable skills" to a release check cut from two days to three hours. The answers were made up for the test.
+- **Models see too much as already said.** Asked what a description lacks, the local model took a bare name for knowing the person, and "I want him to agree" for a fact in the user's favour. Having it copy the words, and saying what does not count, fixed the first. For the second there is always more to say, so code always asks.
+- **Do not ask "what are they afraid of losing?"** The questions read like an interrogation until the prompt said to ask as a friend would, about what the user thinks.
+- **"Is this made up?" is an easy question.** Asked about one line at a time, the model was right on 31 of 33 lines with labels we gave them ourselves, and on 16 of the 18 in nine new drafts. Most mistakes call something a guess that the user did say.
+- **An example in the form ends up in drafts.** "Leaves willing to work with Kim" came back in some form in 4 of 10 goals, for people who had asked for nothing of the kind, and made the goal harder to meet. Without it none of ten had it, and all twelve drafts from three descriptions that do ask for a good ending kept that.
+- **Asked for the least they would accept, a model makes one up.** The goal was already checked for that, but the user's private notes were not. Code now writes that line, and only when the user has said it.
+
 ## Reading the results
 
 - Eight tries per approach is too few to separate approaches. In the 32-run salary simulation the best two were 4 of 8 and 3 of 8, with intervals of 22 to 78 and 14 to 69 percent.

@@ -4,6 +4,22 @@ Implements goal G3 and section 8.6 of the v1 design. You describe a conversation
 
 Status: the engine, the API and the web editor are built. "Review with AI" is not.
 
+## Questions before a draft
+
+A short description gives a generic draft. For "I want a software rotation next" the model has to make up what the manager is like, what they object to and what they worry about, which is most of what the simulation runs on. So the app asks first.
+
+A draft needs five things that only the user can know: what the other side has said against it, what else speaks for the user, how the other person reacts, what may worry them, and the least the user would still be happy with. One call words a question for each, about the people in this description and in its language. The same call copies the words of the description that already tell it. Code checks that those words are really there and then leaves the question out. The question about what else speaks for the user is always asked.
+
+Every answer is optional, and when no reply is usable the draft goes ahead without questions. Answers go to the model together with their questions. Checks on figures, language and what the user would settle for look only at the user's own words, because a question can hold a figure or an offer that they never gave.
+
+The answers are saved with the description. The command line asks with `convosim new --ask`.
+
+### What was a guess
+
+For each person to convince, one yes or no question decides whether the account tells their objection, and another does the same for their worry. What it does not tell is listed in the scenario's `guesses`. The editor marks it, and the report says that the result depends on it. `guesses` holds the texts themselves, so one that is edited stops being a guess without anyone keeping track.
+
+The other person's wants, moods and traits can be made up too and are not marked.
+
 ## How a draft is made
 
 The model fills in a small form instead of writing a whole `Scenario`. Code turns the form into a valid scenario. Small local models are good at the first and unreliable at the second.
@@ -31,6 +47,8 @@ The facts are asked for separately, from your own description. As fields of the 
 
 The limit is the goal itself: they can agree to that, and to nothing beyond it. Models do not write it, because their limits kept ruling out the goal.
 
+Your side knows what you would settle for, and is told to offer it only after a no. The list of what you can bring up leaves out that fallback, anything that gives away the worry, and how the other person tends to behave. The last takes a yes or no question for each fact, because told to leave it out the local model did not.
+
 Someone on your side, such as a partner, gets neither. They back you up.
 
 If you only have news to give, nobody has to agree. The others take it in once an honest reason or something that eases their worry lets them, or they stay upset.
@@ -49,6 +67,7 @@ Hints are pure code. Each names the field it concerns, so that a screen can show
 
 A draft has every name, the goal and the persuading words in more than one place. Three hints notice when an edit changed one of them and a brief still has the old text.
 
+- An objection or a worry was made up by the draft.
 - Someone on the other side has a very short private brief.
 - Two approaches are nearly the same.
 - There is only one approach, so there is nothing to compare.
