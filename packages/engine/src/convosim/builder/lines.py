@@ -1,10 +1,10 @@
-"""Finds what the user's side can bring up with each of the others.
+"""Finds the strongest thing the user's side can bring up with each of the others.
 
-As fields of the form these came out in the wrong voice. Filling in the photographer's
+As a field of the form it came out in the wrong voice. Filling in the photographer's
 objection, the model went on to write the photographer's excuse and gave it to the client.
 Here it works for one side only.
 
-It gives facts, not finished sentences or an offer. Given an offer that fitted the other person's
+It gives a fact, not a finished sentence or an offer. Given an offer that fitted the other person's
 worry, the user's side no longer had to find out what the worry was, and every approach worked.
 """
 
@@ -18,9 +18,9 @@ from convosim.providers.base import Provider
 _INSTRUCTIONS = (
     "You help {me} prepare for a difficult conversation with {other}. You are on {me}'s side, "
     "never on {other}'s.\n"
-    "- fact: the one or two facts in {me}'s account that count most against {other}'s objection, "
-    "with their figures and dates. A solution that {me} already has counts more than a complaint. "
-    "Write about everyone by name.\n"
+    "- fact: the one fact in {me}'s account that counts most against {other}'s objection, in one "
+    "short sentence with its figures and dates. A solution that {me} already has counts more than "
+    "a complaint. Give only the fact, not why it counts. Write about everyone by name.\n"
     "Do not make up facts, names or appointments, and do not claim "
     "that anything has been done or agreed unless the account says so. Write in the language of "
     "{me}'s account.\n"
@@ -28,25 +28,27 @@ _INSTRUCTIONS = (
 )
 
 
-class Lines(BaseModel):
+class _Strongest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     fact: str = Field(min_length=1)
 
 
-async def write_lines(
+async def strongest_fact(
     description: str, form: DraftForm, other: Other, provider: Provider, *, model: str | None = None
-) -> tuple[Lines | None, Usage]:
+) -> tuple[str | None, Usage]:
+    """Returns what counts most against the objection of `other`, or None if nothing usable came."""
     me = form.main_person.name
     question = "\n".join(
         [
             f"{other.name} is {other.role}.",
             # The user's own words. The form's list of facts can miss the best argument.
             f"What {me} said about it:\n{description}\n",
-            f"What {me} wants, and why: {form.main_person.private_facts}",
+            f"What {me} wants: {form.main_person.wants}",
             f"{me}'s goal: {form.goal.statement}",
             f"{other.name}'s objection: {other.first_objection}",
         ]
     )
     instructions = _INSTRUCTIONS.format(me=me, other=other.name)
-    return await ask(provider, instructions, question, Lines, model=model)
+    found, usage = await ask(provider, instructions, question, _Strongest, model=model)
+    return found.fact if found else None, usage

@@ -36,7 +36,9 @@ _DRAFT: dict[str, Any] = {
         "name": "Alex",
         "role": "Flatmate",
         "background": "Pays the bills and is easy to live with.",
-        "private_facts": "Alex would accept half now and half next month.",
+        "wants": "Alex wants the money back.",
+        "why_words": None,
+        "why": None,
     },
     "others": [
         {
@@ -61,6 +63,7 @@ _DRAFT: dict[str, Any] = {
         {"name": "Ask what is wrong", "instructions": "Ask how things are before the money."},
     ],
     "goal": {
+        "either_would_do": False,
         "parts": ["A date for the money"],
         "statement": "Tom agreed to a date for paying Alex back",
         "settling_words": None,
@@ -160,6 +163,9 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
         return json.dumps({"exchange": 0, "key": re.split(r"(?<=[.?!]) ", said)[0]})
     if "verdict" in properties:
         verdicts = properties["verdict"]["enum"]
+        if "told" in verdicts and f"about {_DRAFT['main_person']['name']}:" in transcript:
+            # The user knows their own side. What the draft says about the others is a guess.
+            return json.dumps({"verdict": "told"})
         # An exchange is always good enough for a demo.
         good = ("raised", "agrees", "accepts", "calm", "not_yet", "clear", "fact", "made_up")
         return json.dumps({"verdict": next(v for v in good if v in verdicts)})

@@ -28,10 +28,22 @@ class MainPerson(_Form):
         description="Who they are to the others, such as 'Data analyst, reports to Colin' or "
         "'Walter's child'."
     )
-    background: _Text = Field(description="What everyone in the conversation knows about them.")
-    private_facts: _Text = Field(
-        description="By name: what they want, and why if the description says so. Nothing about "
-        "what they would settle for."
+    background: _Text | None = Field(
+        description="What the description says about them that everyone in the conversation knows. "
+        "Null if it says nothing."
+    )
+    wants: _Text = Field(
+        description="A full sentence with their name: what they want from this conversation, "
+        "without why. Nothing about what they would settle for."
+    )
+    # Asked for the reason alone, models made one up for people who had not given any.
+    why_words: _Text | None = Field(
+        description="The words in the description in which main_person says why they want it, "
+        "copied exactly. Null if there are none."
+    )
+    why: _Text | None = Field(
+        description="What why_words come to, as a sentence of its own, by name. Null if there are "
+        "none."
     )
 
 
@@ -50,17 +62,18 @@ class Other(_Form):
         "False if it is enough that someone else does."
     )
     wants: _Text = Field(
-        description="By name: what this person wants for themselves. It differs from what "
-        "main_person wants, or there would be nothing to discuss."
+        description="A full sentence with their name: what this person wants for themselves. It "
+        "differs from what main_person wants, or there would be nothing to discuss."
     )
     first_objection: _Text = Field(
-        description="By name: the reason this person gives for saying no at first, or for taking "
-        "the news badly. A concrete reason, not only a feeling."
+        description="A full sentence with their name: the reason this person gives for saying no "
+        "at first, or for taking the news badly. A concrete reason, not only a feeling."
     )
     # With one thing to hear, people agreed as soon as it was said, or never.
     real_worry: _Text = Field(
-        description="By name: a second, more personal reason behind the first, which this person "
-        "does not say outright unless asked. What are they afraid of losing?"
+        description="A full sentence with their name: a second reason behind the first, which this "
+        "person does not say outright unless asked. What are they afraid will happen, in their "
+        "own work or life? Something practical that could be solved, not only a feeling."
     )
     moods: list[_Text] = Field(
         min_length=2,
@@ -80,6 +93,11 @@ class Approach(_Form):
 
 
 class Goal(_Form):
+    # Until this was asked, "pay me or stop asking" became a goal of both.
+    either_would_do: bool = Field(
+        description="True if the description names two results and main_person would be content "
+        "with either one, as in 'pay me back or give me the bike'."
+    )
     # Asked for the statement alone, models dropped half of what the user wanted.
     parts: list[_Text] = Field(
         min_length=1,
@@ -114,6 +132,8 @@ class Goal(_Form):
 
 
 class DraftForm(_Form):
+    # Comes first, so that every other field can use the name.
+    main_person: MainPerson
     # Drafts used to lose the user's best arguments, and nobody may make up facts while talking.
     facts: list[_Text] = Field(
         min_length=1,
@@ -130,11 +150,10 @@ class DraftForm(_Form):
     )
     situation: _Text = Field(
         description="Two or three sentences in the third person, using names: who they are to each "
-        "other and what has happened so far. Everyone in the conversation reads this, so leave out "
-        "what main_person wants or plans, secrets, news the others have not heard, and who is to "
-        "blame."
+        "other and what has happened so far, as the description tells it. One is enough if it "
+        "tells little. Everyone in the conversation reads this, so leave out what main_person "
+        "wants or plans, secrets, news the others have not heard, and who is to blame."
     )
-    main_person: MainPerson
     goal: Goal
     others: list[Other] = Field(min_length=1, max_length=3)
     approaches: list[Approach] = Field(min_length=2, max_length=3)

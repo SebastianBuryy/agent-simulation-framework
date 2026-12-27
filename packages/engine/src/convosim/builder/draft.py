@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from convosim.analysis.agreement import is_quoted
 from convosim.builder.account import Account, Answered
 from convosim.builder.assemble import to_convince, to_scenario, with_real_name
-from convosim.builder.checks import find_guesses, without_manners
+from convosim.builder.checks import find_guesses, to_bring_up
 from convosim.builder.figures import invented_figures
 from convosim.builder.form import DraftForm, field_guide
-from convosim.builder.lines import Lines, write_lines
+from convosim.builder.lines import strongest_fact
 from convosim.conversation.cleaning import strip_reasoning
 from convosim.models import Scenario, Usage
 from convosim.providers.base import ChatMessage, Provider
@@ -24,8 +24,10 @@ _INSTRUCTIONS = (
     "main_person in the form.\n"
     "Write about everyone by name, in the third person. Never write 'you' or 'I', because it is "
     "unclear who that is.\n"
-    "Keep every name, number, date and fact they give, and never contradict them. Invent "
-    "plausible details where they are silent, and never write that something is not specified. "
+    "Keep every name, number, date and fact they give, and never contradict them. Where they are "
+    "silent about the others, invent plausible details. Where they are silent about main_person, "
+    "leave it out: never make up a reason, a past or a situation for main_person. Never write "
+    "that something is not specified. "
     "If they give no name for themselves or someone else, pick an ordinary first name. Refer to "
     "a person as they, unless the description says otherwise.\n"
     "The others are everybody the description says will be there. First comes whoever has to be "
@@ -49,8 +51,6 @@ _ENGLISH = {
 }
 # Fewer words than this can be English without any of those, as in "Tom owes me money".
 _ENOUGH_WORDS = 8
-
-_NO_LINES = Lines(fact="-")
 
 
 class DraftFailed(RuntimeError):
@@ -102,11 +102,11 @@ async def draft_scenario(
             form = with_real_name(
                 DraftForm.model_validate_json(strip_reasoning(completion.text).strip())
             )
-            _drop_unsaid_least(form, account.said)
+            _drop_unsaid(form, account.said)
             _check_figures(form, account.said)
             _check_language(form, account.said)
             # Finds what is wrong with the form while it can still be sent back.
-            to_scenario(form, {other.name: _NO_LINES for other in to_convince(form)})
+            to_scenario(form)
         except ValueError as exc:
             error = str(exc)
             messages = [
@@ -122,8 +122,11 @@ async def draft_scenario(
     raise DraftFailed(f"no usable draft after {usage.calls} attempts: {error}", usage)
 
 
-def _drop_unsaid_least(form: DraftForm, said: str) -> None:
-    """Only the user can say what they would settle for. They can still add it to the draft."""
+def _drop_unsaid(form: DraftForm, said: str) -> None:
+    """Only the user can say why they want it and what they would settle for. They can still add
+    both to the draft."""
+    if not is_quoted(form.main_person.why_words or "", said):
+        form.main_person.why = None
     if not is_quoted(form.goal.settling_words or "", said):
         form.goal.least = None
 
@@ -159,21 +162,23 @@ def _words(text: str) -> list[str]:
 async def _finished(
     account: Account, form: DraftForm, provider: Provider, model: str | None, usage: Usage
 ) -> DraftResult:
-    """Writes what the user can say to each person, checks the form and builds the scenario.
+    """Settles what the user can bring up, marks what was guessed and builds the scenario.
 
     `usage` is what the form has cost so far.
     """
     others = to_convince(form)
-    written, (facts, sorting), (guesses, checking) = await asyncio.gather(
-        asyncio.gather(
-            *(write_lines(account.told, form, other, provider, model=model) for other in others)
-        ),
-        without_manners(form, provider, model=model),
-        find_guesses(account, form, [other.name for other in others], provider, model=model),
+    names = [other.name for other in others]
+
+    async def arguments() -> tuple[list[str], Usage]:
+        strongest = await asyncio.gather(
+            *(strongest_fact(account.told, form, other, provider, model=model) for other in others)
+        )
+        facts = [*form.facts, *(fact for fact, _ in strongest if fact)]
+        kept, sorting = await to_bring_up(facts, account, form, names, provider, model=model)
+        return kept, sum((spent for _, spent in strongest), start=sorting)
+
+    (facts, finding), (guesses, checking) = await asyncio.gather(
+        arguments(), find_guesses(account, form, names, provider, model=model)
     )
-    usage = sum((spent for _, spent in written), start=usage + sorting + checking)
-    lines = {other.name: said for other, (said, _) in zip(others, written, strict=True) if said}
-    if len(lines) < len(others):
-        raise DraftFailed("no usable lines for the user's side", usage)
     form = form.model_copy(update={"facts": facts})
-    return DraftResult(to_scenario(form, lines, guesses=guesses), usage)
+    return DraftResult(to_scenario(form, guesses=guesses), usage + finding + checking)

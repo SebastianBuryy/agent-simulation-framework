@@ -2,13 +2,12 @@
 
 import re
 import unicodedata
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 
 from pydantic import JsonValue
 
 from convosim.builder.facts import without_giving_away, without_repeats
 from convosim.builder.form import DraftForm, Other
-from convosim.builder.lines import Lines
 from convosim.models import (
     TRAITS,
     Compromise,
@@ -41,6 +40,10 @@ NO_REPEATS = (
     "Bring these up one at a time, where they fit. If one does not convince someone, do not say "
     "it again. Ask what is holding them back, or bring up something else."
 )
+NO_FACTS = (
+    "What {name} can bring up: nothing has been given yet. Do not make anything up. Ask what is "
+    "holding the other person back."
+)
 SETTLES = "Only if that is refused, {name} would settle for this: "
 HOLDS = "True if this holds by the end: "
 
@@ -55,16 +58,14 @@ def to_convince(form: DraftForm) -> list[Other]:
     return [o for o in form.others if not o.on_main_persons_side] or form.others
 
 
-def to_scenario(
-    form: DraftForm, lines: Mapping[str, Lines], *, guesses: Sequence[str] = ()
-) -> Scenario:
-    """Builds the scenario from the form and what the user can say to each person, by name.
-    `guesses` are the texts of the form that the user did not tell us.
+def to_scenario(form: DraftForm, *, guesses: Sequence[str] = ()) -> Scenario:
+    """Builds the scenario from the form. `guesses` are its texts that the user did not tell us.
 
     Raises `ValueError` when the form contradicts itself.
     """
     me = form.main_person
     least = _least(form)
+    others = to_convince(form)
     # Someone has to be there from the start, whatever the form says.
     everyone_is_late = all(other.joins_later for other in form.others)
     return Scenario(
@@ -74,15 +75,15 @@ def to_scenario(
         protagonist=Persona(
             name=me.name,
             role=me.role if me.role != me.name else _NO_ROLE,
-            public_profile=me.background,
-            private_brief=_own_brief(form, lines),
+            public_profile=me.background or me.role,
+            private_brief=_own_brief(form),
             traits=dict(OWN_TRAITS),
         ),
         counterparts=[
             _persona(
                 other,
                 form,
-                has_to_be_convinced=other.name in lines,
+                has_to_be_convinced=other in others,
                 is_late=other.joins_later and not (everyone_is_late and index == 0),
             )
             for index, other in enumerate(form.others)
@@ -125,25 +126,27 @@ def _own_name(form: DraftForm) -> str:
     return next(name for name in _SPARE_NAMES if name.casefold() not in taken)
 
 
-def _own_brief(form: DraftForm, lines: Mapping[str, Lines]) -> str:
+def _own_brief(form: DraftForm) -> str:
     me = form.main_person
     goal = f"{me.name}'s goal: {_sentence(form.goal.statement)}"
     if form.goal.needs_agreement:
         goal += " Ask for it in plain words before the end."
     least = _least(form)
-    others = to_convince(form)
     facts = without_giving_away(
-        without_repeats([*form.facts, *(lines[other.name].fact for other in others)]),
+        without_repeats(form.facts),
         # A fallback offered too early is all they get, and a worry is theirs to find out.
-        [least or "", *(other.real_worry for other in others)],
+        [least or "", *(other.real_worry for other in to_convince(form))],
     )
+    arguments = [NO_FACTS.format(name=me.name)]
+    if facts:
+        points = [f"- {_sentence(fact)}" for fact in facts]
+        arguments = [f"What {me.name} can bring up:", *points, NO_REPEATS]
     return "\n".join(
         [
-            _sentence(me.private_facts),
+            _sentence(me.wants),
+            *([_sentence(me.why)] if me.why else []),
             *([f"{SETTLES.format(name=me.name)}{_sentence(least)}"] if least else []),
-            f"What {me.name} can bring up:",
-            *(f"- {_sentence(fact)}" for fact in facts),
-            NO_REPEATS,
+            *arguments,
             goal,
         ]
     )

@@ -9,6 +9,7 @@ from convosim.builder import Answered, DraftFailed, DraftResult, draft_scenario,
 from convosim.builder.account import MAX_DESCRIPTION
 from convosim.builder.assemble import (
     LIMIT,
+    NO_FACTS,
     NO_REPEATS,
 )
 from convosim.builder.draft import MAX_CALLS
@@ -47,7 +48,9 @@ def form() -> dict[str, Any]:
             "name": "Alex",
             "role": "Flatmate",
             "background": "Pays on time.",
-            "private_facts": "Alex would accept two payments.",
+            "wants": "Alex wants the rent back.",
+            "why_words": None,
+            "why": None,
         },
         "others": [
             person("Tom"),
@@ -63,6 +66,7 @@ def form() -> dict[str, Any]:
             {"name": "Ask what is wrong", "instructions": "Find out why it is late."},
         ],
         "goal": {
+            "either_would_do": False,
             "parts": ["A date"],
             "statement": "Tom agreed to pay and to do it by January",
             "settling_words": None,
@@ -80,19 +84,21 @@ LINES = {
 }
 
 
-# One for each of the two facts, and for the objection and the worry of the two people.
-CHECKS = 2 + 2 * 2
+# Two for each of the two facts and of the strongest ones for the two people, and one for the
+# objection and the worry of both.
+CHECKS = 2 * (2 + 2) + 2 * 2
 
 
 def replies(
     *forms: str,
     lines: str = json.dumps(LINES),
     made_up: str = "nothing",
-    manner: str = "nothing",
+    no_argument: str = "nothing",
+    kind: str = "manner",
 ) -> FakeProvider:
     """Answers each kind of question. Only the replies to the form are taken one by one.
 
-    Texts containing `made_up` are taken for guesses, and those with `manner` for manners.
+    Texts containing `made_up` are taken for guesses, and those with `no_argument` for `kind`.
     """
     queue = list(forms)
 
@@ -104,7 +110,7 @@ def replies(
             checked = messages[-1]["content"].splitlines()[-1]
             if "made_up" in asked["verdict"]["enum"]:
                 return json.dumps({"verdict": "made_up" if made_up in checked else "told"})
-            return json.dumps({"verdict": "manner" if manner in checked else "fact"})
+            return json.dumps({"verdict": kind if no_argument in checked else "fact"})
         return queue.pop(0)
 
     return FakeProvider(respond)
@@ -165,11 +171,68 @@ async def test_what_the_user_suspects_is_not_a_fact_to_bring_up(form: dict[str, 
     assert "suspects" not in (await draft(form)).protagonist.private_brief
 
 
-async def test_how_someone_behaves_is_not_a_fact_to_bring_up(form: dict[str, Any]) -> None:
-    form["facts"].append("Tom laughs it off when he is asked for money")
-    brief = (await draft(form, manner="laughs it off")).protagonist.private_brief
-    assert "laughs" not in brief
+@pytest.mark.parametrize(
+    ("kind", "sentence"),
+    [
+        ("manner", "Tom laughs it off when he is asked for money"),
+        ("who", "Tom shares the flat with Alex"),
+        ("wish", "Alex wants a date by January"),
+        ("against", "Tom says he will get to it"),
+    ],
+)
+async def test_what_is_no_argument_is_not_brought_up(
+    form: dict[str, Any], kind: str, sentence: str
+) -> None:
+    form["facts"].append(sentence)
+    brief = (await draft(form, no_argument=sentence, kind=kind)).protagonist.private_brief
+    assert sentence not in brief
     assert "Tom has not paid since autumn" in brief
+
+
+async def test_the_strongest_fact_has_to_be_an_argument_too(form: dict[str, Any]) -> None:
+    wish = json.dumps({"fact": "Alex would love to have the money by January"})
+    brief = (await draft(form, lines=wish, no_argument="would love")).protagonist.private_brief
+    assert "would love" not in brief
+
+
+async def test_facts_stay_when_none_of_them_is_an_argument(form: dict[str, Any]) -> None:
+    brief = (await draft(form, no_argument="")).protagonist.private_brief
+    assert "- Tom has not paid since autumn." in brief
+
+
+async def test_a_made_up_fact_is_not_brought_up(form: dict[str, Any]) -> None:
+    form["facts"].append("Alex has asked three times")
+    brief = (await draft(form, made_up="three times")).protagonist.private_brief
+    assert "three times" not in brief
+    assert "- Tom has not paid since autumn." in brief
+
+
+async def test_without_facts_your_side_is_told_not_to_make_any_up(form: dict[str, Any]) -> None:
+    scenario = await draft(form, made_up="")
+    assert NO_FACTS.format(name="Alex") in scenario.protagonist.private_brief
+    assert "Tom has not paid" not in scenario.protagonist.private_brief
+    hints = [hint for hint in find_hints(scenario) if hint.field == "protagonist.private_brief"]
+    assert len(hints) == 1
+    assert "speaks for you" in hints[0].message
+
+
+@pytest.mark.parametrize(
+    ("why_words", "is_kept"),
+    [("I need it for my own rent", True), ("the kids need shoes", False), (None, False)],
+)
+async def test_your_reason_has_to_be_in_your_own_words(
+    form: dict[str, Any], why_words: str | None, is_kept: bool
+) -> None:
+    form["main_person"] |= {"why_words": why_words, "why": "Alex needs it for the rent."}
+    provider = replies(json.dumps(form))
+    drafted = await draft_scenario("Tom owes me money. I need it for my own rent.", provider)
+    brief = drafted.scenario.protagonist.private_brief
+    assert ("Alex needs it for the rent." in brief) is is_kept
+
+
+async def test_you_are_known_by_your_role_when_you_say_nothing_else(form: dict[str, Any]) -> None:
+    form["main_person"]["background"] = None
+    assert (await draft(form)).protagonist.public_profile == "Flatmate"
 
 
 async def test_marks_what_the_user_did_not_say_as_a_guess(form: dict[str, Any]) -> None:
@@ -212,7 +275,7 @@ async def test_your_side_is_given_the_facts_and_what_to_say(form: dict[str, Any]
     form["others"][1]["on_main_persons_side"] = True
     scenario = await draft(form)
     assert scenario.protagonist.private_brief.splitlines() == [
-        "Alex would accept two payments.",
+        "Alex wants the rent back.",
         "What Alex can bring up:",
         "- Tom has not paid since autumn.",
         "- The rent is 340 euro.",
@@ -263,11 +326,16 @@ async def test_your_lines_are_written_from_your_own_words(form: dict[str, Any]) 
     assert all("I kept the receipts." in question for question in asked)
 
 
-async def test_a_draft_without_words_for_your_side_fails(form: dict[str, Any]) -> None:
-    with pytest.raises(DraftFailed) as failure:
-        await draft(form, lines="{}")
-    # One form, three tries at the lines for each of two people, and the checks.
-    assert failure.value.usage.calls == 1 + 2 * 3 + CHECKS
+async def test_a_draft_does_without_the_strongest_fact(form: dict[str, Any]) -> None:
+    brief = (await draft(form, lines="{}")).protagonist.private_brief
+    assert "- Tom has not paid since autumn." in brief
+
+
+async def test_your_name_is_known_before_the_facts_are_listed(form: dict[str, Any]) -> None:
+    provider = replies(json.dumps(form))
+    await draft_scenario("Tom owes me money", provider)
+    fields = list((provider.calls[0][1] or {})["properties"])
+    assert fields.index("main_person") < fields.index("facts")
 
 
 async def test_your_side_varies_in_how_it_comes_across(form: dict[str, Any]) -> None:
@@ -480,7 +548,7 @@ async def test_the_model_is_told_what_each_field_is_for(form: dict[str, Any]) ->
     await draft_scenario("Tom owes me money", provider)
     prompt = provider.calls[0][0][0]["content"]
     assert "- situation: Two or three sentences in the third person" in prompt
-    assert "- others.real_worry: By name: a second, more personal reason" in prompt
+    assert "- others.real_worry: A full sentence with their name: a second reason" in prompt
 
 
 async def test_drafting_gives_up_after_a_few_calls() -> None:

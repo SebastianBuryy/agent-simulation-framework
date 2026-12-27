@@ -7,7 +7,7 @@ from itertools import combinations
 
 from pydantic import BaseModel
 
-from convosim.builder.assemble import GOAL, HOLDS, LIMIT
+from convosim.builder.assemble import GOAL, HOLDS, LIMIT, NO_FACTS
 from convosim.models import Persona, Scenario
 
 _SHORTEST_BRIEF = 60
@@ -28,6 +28,7 @@ def find_hints(scenario: Scenario) -> list[Hint]:
     return [
         *_people(scenario),
         *_guesses(scenario),
+        *_no_case(scenario),
         *_approaches(scenario),
         *_outcomes(scenario),
         *_old_names(scenario),
@@ -73,6 +74,16 @@ def _guesses(scenario: Scenario) -> Iterator[Hint]:
                 message=f"This is a guess, because you did not say what might worry {person.name}. "
                 "Change it if you know better.",
             )
+
+
+def _no_case(scenario: Scenario) -> Iterator[Hint]:
+    me = scenario.protagonist
+    if NO_FACTS.format(name=me.name) in me.private_brief:
+        yield Hint(
+            field="protagonist.private_brief",
+            message="Nothing in here speaks for you yet, so every approach has little to say. Add "
+            "what has happened, what you have done and what you can offer.",
+        )
 
 
 def _approaches(scenario: Scenario) -> Iterator[Hint]:
