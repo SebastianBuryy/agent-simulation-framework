@@ -58,7 +58,7 @@ def test_load_and_resolve_salary() -> None:
     assert "70000" in dump
     brief = resolved.protagonist.private_brief
     assert "at least 12%" in brief
-    assert "between 72,000 and 84,000" in brief
+    assert "between 68,000 and 80,000" in brief
 
 
 def test_salary_deals_need_a_cited_agreement() -> None:

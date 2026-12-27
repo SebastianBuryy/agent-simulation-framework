@@ -31,14 +31,14 @@ parameters:
     label: Your leverage
     type: text
     default: >-
-      You shipped the payments migration two months early. You also hold a
-      competing offer at 82,000.
+      You led the payments migration, which went live two months early. You also
+      hold an offer from another company at 76,000, with a longer commute.
   - name: market_range
     label: Market data
     type: text
     default: >-
-      Market data for this role and city puts mid-level salaries between 72,000
-      and 84,000.
+      Market data for this role and city puts mid-level salaries between 68,000
+      and 80,000.
 protagonist:
   name: Alex
   role: Mid-level software engineer
@@ -76,8 +76,9 @@ counterparts:
       Dana has little budget left, and annual reviews are months away, so a
       raise now needs a good case.
     worry: >-
-      Dana is afraid that a large exception for Alex will set a precedent, and
-      that her other reports will notice and ask for the same.
+      Dana has money for one raise before the reviews, and she has as good as
+      promised it to Tom, who has been on call for the whole team since spring.
+      She is afraid of having to go back on her word to him.
     moods:
       - calm and generous with time
       - rushed between meetings
@@ -85,7 +86,7 @@ counterparts:
     traits:
       warmth: {low: 3, high: 5}
       patience: {low: 2, high: 4}
-      openness: {low: 2, high: 4}
+      openness: {low: 1, high: 3}
       directness: {low: 2, high: 4}
   - name: Priya
     role: HR Business Partner
@@ -100,7 +101,9 @@ counterparts:
       {{current_salary}} GBP. Whether Alex has earned a raise is for Dana to
       say. Until Dana backs it, you explain the band and ask what she thinks.
       Once Dana backs it, you sign off any raise within the band on the spot and
-      name the figure. You cannot go beyond the band, but you can offer a
+      name the figure. What you sign off can be paid from the company's budget
+      instead of Dana's, but you only say so when someone asks how else it could
+      be paid. You cannot go beyond the band, but you can offer a
       promotion-path review in six months. Be courteous and precise, and do not
       disclose other employees' pay.
     traits:
