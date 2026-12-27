@@ -30,6 +30,8 @@ jobs:
         working-directory: apps/web
       - run: npm run build
         working-directory: apps/web
+      - run: npm run demo:build
+        working-directory: apps/web
       # The tests run headless, so the full browser is not needed.
       - run: npx playwright install --with-deps --only-shell chromium
         working-directory: apps/web
