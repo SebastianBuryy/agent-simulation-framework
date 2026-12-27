@@ -6,6 +6,7 @@ import { Button, buttonClass, Segmented } from '../../components/Controls'
 import { Overview } from '../../components/Overview'
 import { Banner, Page } from '../../components/Page'
 import { isScored } from '../../lib/chart'
+import { IS_DEMO } from '../../lib/demo'
 import { addition, caveat, guessed, headline } from '../results'
 import { expectation } from '../tradeoffs'
 import { Characters } from './Characters'
@@ -31,7 +32,7 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
   const { report, scenario } = simulation
   const scoredNames = report.strategies.map((s) => s.strategy)
   const rest = scenario.strategies.map((s) => s.name).filter((name) => !scoredNames.includes(name))
-  const more = addition(simulation)
+  const more = IS_DEMO ? undefined : addition(simulation)
   const [isAdding, setIsAdding] = useState(false)
   return (
     <Page scene={simulation.template_id}>
@@ -92,7 +93,7 @@ function Again({ simulation }: { simulation: SimulationDetail }) {
   if (templateId.startsWith('own:')) return null
   return (
     <Link to="/rehearse/$templateId" params={{ templateId }} className={buttonClass()}>
-      Run again
+      {IS_DEMO ? 'See the people and approaches' : 'Run again'}
     </Link>
   )
 }

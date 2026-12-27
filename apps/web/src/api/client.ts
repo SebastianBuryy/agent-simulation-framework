@@ -1,6 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
+import { IS_DEMO } from '../lib/demo'
+import { client } from './generated/client.gen'
 import * as sdk from './generated/sdk.gen'
 import type { AskAboutScenario, DescribeScenario, Scenario } from './generated/types.gen'
+import { savedFetch } from './saved'
+
+if (IS_DEMO) client.setConfig({ fetch: savedFetch })
 
 /** An error whose message was written for the user by the API. */
 export class ApiError extends Error {}

@@ -1,5 +1,6 @@
 import { Link, Outlet } from '@tanstack/react-router'
 import { Tooltip } from 'radix-ui'
+import { IS_DEMO, REPOSITORY } from '../lib/demo'
 import { buttonClass } from './Controls'
 
 export function Shell() {
@@ -10,21 +11,41 @@ export function Shell() {
           <Logo />
           <span className="text-lg font-bold tracking-tight [font-stretch:112%]">convosim</span>
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-2 text-sm font-medium">
-          <Link
-            to="/"
-            hash="past"
-            className="rounded-xl px-3 py-2.5 transition-colors hover:bg-line/60 max-sm:hidden"
-          >
-            Past simulations
-          </Link>
-          <Link to="/" className={buttonClass('primary')}>
-            New simulation
-          </Link>
-        </nav>
+        {IS_DEMO ? <DemoLinks /> : <AppLinks />}
       </header>
       <Outlet />
     </Tooltip.Provider>
+  )
+}
+
+const quietLink = 'rounded-xl px-3 py-2.5 transition-colors hover:bg-line/60 max-sm:hidden'
+
+function DemoLinks() {
+  return (
+    <nav aria-label="Main" className="flex items-center gap-2 text-sm font-medium">
+      <Link to="/" hash="scenarios" className={quietLink}>
+        Conversations
+      </Link>
+      <Link to="/" hash="how" className={quietLink}>
+        How it works
+      </Link>
+      <a href={REPOSITORY} className={buttonClass('primary')}>
+        Get it on GitHub
+      </a>
+    </nav>
+  )
+}
+
+function AppLinks() {
+  return (
+    <nav aria-label="Main" className="flex items-center gap-2 text-sm font-medium">
+      <Link to="/" hash="past" className={quietLink}>
+        Past simulations
+      </Link>
+      <Link to="/" className={buttonClass('primary')}>
+        New simulation
+      </Link>
+    </nav>
   )
 }
 

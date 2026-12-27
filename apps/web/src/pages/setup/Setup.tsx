@@ -8,10 +8,12 @@ import { Portrait } from '../../components/Portrait'
 import { Card } from '../../components/Surface'
 import { Versions } from '../../components/Traits'
 import { useKept } from '../../components/useKept'
+import { IS_DEMO } from '../../lib/demo'
 import { lineFor } from '../../lib/lines'
 import { usual } from '../../lib/traits'
 import { Details } from './Details'
 import { RunPanel } from './RunPanel'
+import { SavedPanel } from './SavedPanel'
 
 const route = getRouteApi('/rehearse/$templateId')
 
@@ -32,7 +34,7 @@ export function Setup() {
       </Banner>
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-6">
-          {parameters.length > 0 && (
+          {parameters.length > 0 && !IS_DEMO && (
             <Card title="Your details" detail="Change these to match your own situation.">
               <Details
                 parameters={parameters}
@@ -67,16 +69,20 @@ export function Setup() {
             </ul>
           </Card>
         </div>
-        <RunPanel
-          source={{ template_id: templateId }}
-          strategies={strategies.length}
-          parameters={values}
-          problem={
-            invalid.length > 0
-              ? `Check ${invalid.map((parameter) => parameter.label.toLowerCase()).join(' and ')}.`
-              : undefined
-          }
-        />
+        {IS_DEMO ? (
+          <SavedPanel templateId={templateId} />
+        ) : (
+          <RunPanel
+            source={{ template_id: templateId }}
+            strategies={strategies.length}
+            parameters={values}
+            problem={
+              invalid.length > 0
+                ? `Check ${invalid.map((parameter) => parameter.label.toLowerCase()).join(' and ')}.`
+                : undefined
+            }
+          />
+        )}
       </div>
     </Page>
   )
@@ -107,8 +113,7 @@ function Person({
       <div className="min-w-0">
         <h3 className="font-semibold">
           {person.name}
-          {isYou && ' (you)'}{' '}
-          <span className="ml-1 font-normal text-muted">{person.role}</span>
+          {isYou && ' (you)'} <span className="ml-1 font-normal text-muted">{person.role}</span>
         </h3>
         <p className="mt-1 max-w-[75ch] leading-relaxed">
           <Filled text={person.public_profile} values={values} />
@@ -116,7 +121,8 @@ function Person({
         {Object.keys(person.traits).length > 0 && (
           <div className="mt-4">
             <p className="mb-2 text-sm text-muted">
-              Different every time. Some versions of {isYou ? 'you' : `${person.name} you may meet`}:
+              Different every time. Some versions of {isYou ? 'you' : `${person.name} you may meet`}
+              :
             </p>
             <Versions person={person.name} ranges={person.traits} />
           </div>

@@ -21,6 +21,7 @@ reports/
 *.db-wal
 /report.json
 dist/
+dist-demo/
 /apps/web/designs/
 test-results/
 playwright-report/

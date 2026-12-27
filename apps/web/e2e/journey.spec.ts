@@ -1,19 +1,17 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import type { SavedScenario, Scenario, SimulationDetail } from '../src/api/generated/types.gen'
+import { expectSoundPage } from './sound'
 
 /** The headline of a report. It names the best approach, unless there is a tie. */
 const RESULT = /^It (worked|didn’t work)|: \d+ of \d+/
-const TEMPLATES = ['salary_negotiation', 'layoff_notice', 'investor_pitch', 'parent_driving']
-
-/** Fails on accessibility violations and on content wider than the screen. */
-async function expectSoundPage(page: Page, { except }: { except?: string } = {}) {
-  const checker = new AxeBuilder({ page })
-  const { violations } = await (except ? checker.exclude(except) : checker).analyze()
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([])
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-  expect(overflow).toBeLessThanOrEqual(0)
-}
+const TEMPLATES = [
+  'salary_negotiation',
+  'friend_loan',
+  'rent_increase',
+  'parent_driving',
+  'layoff_notice',
+  'investor_pitch',
+]
 
 /** Picks the scripted provider, which needs no model. */
 async function chooseDemo(page: Page) {
@@ -107,8 +105,8 @@ test('the game plan leads to the words behind it and can be taken along', async 
   await expect(plan.getByRole('button', { name: 'Copy', exact: true })).toBeVisible()
 
   await plan.getByRole('tab', { name: /“/ }).first().click()
-  const said = plan.getByRole('listitem').nth(1)
-  const text = await said.getByRole('paragraph').last().innerText()
+  const reaction = plan.getByRole('tabpanel').getByRole('listitem').last()
+  const text = await reaction.getByRole('paragraph').last().innerText()
 
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByText('Ask for a raise: game plan')).toBeVisible()
@@ -117,7 +115,10 @@ test('the game plan leads to the words behind it and can be taken along', async 
 
   await plan.getByRole('link', { name: 'Read the whole conversation' }).click()
   await expect(page.getByRole('heading', { name: 'How it ended' })).toBeVisible()
-  await expect(page.locator('[id^=message-]').filter({ hasText: text }).first()).toBeInViewport()
+  // The same words can come up twice, so only the message that the link leads to counts.
+  const linked = page.locator(new URL(page.url()).hash)
+  await expect(linked).toContainText(text)
+  await expect(linked).toBeInViewport()
 })
 
 test('conversations can be added to a finished simulation', async ({ page }) => {

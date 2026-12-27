@@ -1,14 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query'
-import {
-  createRootRouteWithContext,
-  createRoute,
-  createRouter,
-} from '@tanstack/react-router'
+import { createRootRouteWithContext, createRoute, createRouter } from '@tanstack/react-router'
 import { queries } from './api/client'
 import { Loading, Notice } from './components/Page'
 import { Shell } from './components/Shell'
+import { IS_DEMO } from './lib/demo'
 import { Editor } from './pages/editor/Editor'
 import { Home } from './pages/Home'
+import { featured } from './pages/landing/featured'
+import { Landing } from './pages/landing/Landing'
 import { Replay } from './pages/Replay'
 import { Setup } from './pages/setup/Setup'
 import { Simulation } from './pages/Simulation'
@@ -26,6 +25,18 @@ const home = createRoute({
       client.fetchQuery(queries.simulations),
     ]),
   component: Home,
+})
+const landing = createRoute({
+  getParentRoute: () => root,
+  path: '/',
+  loader: async ({ context: { client } }) => {
+    const [templates] = await Promise.all([
+      client.ensureQueryData(queries.templates),
+      client.ensureQueryData(featured.conversation),
+    ])
+    await Promise.all(templates.map(({ id }) => client.ensureQueryData(queries.simulation(id))))
+  },
+  component: Landing,
 })
 const setup = createRoute({
   getParentRoute: () => root,
@@ -73,8 +84,9 @@ const replay = createRoute({
 
 export function makeRouter(client: QueryClient) {
   return createRouter({
-    routeTree: root.addChildren([home, setup, editor, simulation, replay]),
+    routeTree: root.addChildren([IS_DEMO ? landing : home, setup, editor, simulation, replay]),
     context: { client },
+    basepath: import.meta.env.BASE_URL,
     scrollRestoration: true,
     defaultHashScrollIntoView: { block: 'center' },
     defaultPendingComponent: Loading,
