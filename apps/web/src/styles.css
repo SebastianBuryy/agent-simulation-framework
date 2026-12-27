@@ -59,6 +59,20 @@
   --tint: #dfeff3;
   --tint-deep: #cbe4ea;
 }
+[data-scene='friend_loan'] {
+  --accent: #4c9a6a;
+  --accent-strong: #27633f;
+  --accent-light: #9cd8b2;
+  --tint: #e2f1e7;
+  --tint-deep: #cee6d6;
+}
+[data-scene='rent_increase'] {
+  --accent: #a9609f;
+  --accent-strong: #7a3a71;
+  --accent-light: #e4abdc;
+  --tint: #f5e8f3;
+  --tint-deep: #ecd7e9;
+}
 
 @layer base {
   html {

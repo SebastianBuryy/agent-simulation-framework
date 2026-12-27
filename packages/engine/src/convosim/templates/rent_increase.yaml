@@ -110,12 +110,12 @@ strategies:
 outcomes:
   - name: result
     description: >-
-      The monthly rent both had agreed on by the end. Use target if it is
-      {{target_rent}} GBP or less, within_limit if it is above {{target_rent}} and at
-      most {{most_rent}} GBP, above_limit if it is above {{most_rent}} GBP, and
+      The monthly rent both had agreed on by the end. Use target_rent if it is
+      {{target_rent}} GBP or less, affordable_rent if it is above {{target_rent}} and at
+      most {{most_rent}} GBP, rent_too_high if it is above {{most_rent}} GBP, and
       not_agreed if they did not settle on a figure.
     type: category
-    categories: [target, within_limit, above_limit, not_agreed]
+    categories: [target_rent, affordable_rent, rent_too_high, not_agreed]
     without_agreement: [not_agreed]
   - name: longer_contract
     description: True if they agreed that Hannah commits to more than one year.
@@ -131,13 +131,13 @@ success_rule:
   all_of:
     - outcome: result
       op: "=="
-      value: target
+      value: target_rent
 compromise:
   statement: A rent of {{most_rent}} GBP or less.
   rule:
     all_of:
       - outcome: result
         op: "=="
-        value: within_limit
+        value: affordable_rent
 limits:
   max_turns: 20
