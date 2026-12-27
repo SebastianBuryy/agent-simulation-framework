@@ -14,7 +14,7 @@ from convosim.providers.base import (
     ProviderConfig,
 )
 from convosim.providers.fake import FAKE_CONFIG, FakeProvider
-from convosim.providers.registry import create_provider
+from convosim.providers.registry import create_provider, is_recommended
 from convosim.stopping import MAX_RUNS_PER_STRATEGY
 
 from convosim_api.schemas import Estimate, ProviderInfo
@@ -63,6 +63,7 @@ async def describe(config: ProviderConfig) -> ProviderInfo:
         name=config.name,
         model=config.model,
         kind=config.kind,
+        recommended=is_recommended(config),
         ready=problem is None,
         problem=problem,
         max_runs_per_strategy=MAX_RUNS_PER_STRATEGY,

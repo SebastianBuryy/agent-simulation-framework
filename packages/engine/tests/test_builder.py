@@ -5,12 +5,13 @@ from typing import Any
 
 import pytest
 from convosim import cli
-from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
+from convosim.builder import Answered, DraftFailed, DraftResult, draft_scenario, find_hints
+from convosim.builder.account import MAX_DESCRIPTION
 from convosim.builder.assemble import (
     LIMIT,
     NO_REPEATS,
 )
-from convosim.builder.draft import MAX_CALLS, MAX_DESCRIPTION
+from convosim.builder.draft import MAX_CALLS
 from convosim.models import OutcomeSpec, Scenario, Usage
 from convosim.providers.fake import FakeProvider
 from convosim.scenario_io import load_scenario, scenario_from_yaml, scenario_to_yaml
@@ -79,14 +80,31 @@ LINES = {
 }
 
 
-def replies(*forms: str, lines: str = json.dumps(LINES)) -> FakeProvider:
-    """Answers each kind of question. Only the replies to the form are taken one by one."""
+# One for each of the two facts, and for the objection and the worry of the two people.
+CHECKS = 2 + 2 * 2
+
+
+def replies(
+    *forms: str,
+    lines: str = json.dumps(LINES),
+    made_up: str = "nothing",
+    manner: str = "nothing",
+) -> FakeProvider:
+    """Answers each kind of question. Only the replies to the form are taken one by one.
+
+    Texts containing `made_up` are taken for guesses, and those with `manner` for manners.
+    """
     queue = list(forms)
 
-    def respond(_: object, __: object, schema: dict[str, Any] | None) -> str:
+    def respond(messages: Any, _: object, schema: dict[str, Any] | None) -> str:
         asked = (schema or {}).get("properties", {})
         if "fact" in asked:
             return lines
+        if "verdict" in asked:
+            checked = messages[-1]["content"].splitlines()[-1]
+            if "made_up" in asked["verdict"]["enum"]:
+                return json.dumps({"verdict": "made_up" if made_up in checked else "told"})
+            return json.dumps({"verdict": "manner" if manner in checked else "fact"})
         return queue.pop(0)
 
     return FakeProvider(respond)
@@ -103,6 +121,81 @@ def forms_sent(provider: FakeProvider) -> list[list[Any]]:
 async def draft(form: dict[str, Any], **answers: str) -> Scenario:
     provider = replies(json.dumps(form), **answers)
     return (await draft_scenario("Tom owes me money", provider)).scenario
+
+
+async def test_the_answers_to_questions_go_into_the_draft(form: dict[str, Any]) -> None:
+    provider = replies(json.dumps(form))
+    answers = [Answered(question="Why has he not paid?", answer="He lost his job")]
+    await draft_scenario("Tom owes me money", provider, answers=answers)
+    for messages, _ in provider.calls[:2]:
+        assert "Why has he not paid?" in messages[-1]["content"]
+        assert "He lost his job" in messages[-1]["content"]
+
+
+async def test_a_figure_from_an_answer_is_not_invented(form: dict[str, Any]) -> None:
+    form["goal"] |= {"statement": "Tom agreed to pay 340 euro"}
+    answers = [Answered(question="How much is it?", answer="340 euro")]
+    provider = replies(json.dumps(form))
+    drafted = await draft_scenario("Tom owes me money", provider, answers=answers)
+    assert "340" in drafted.scenario.outcomes[0].description
+
+
+async def test_the_user_knows_what_they_would_settle_for(form: dict[str, Any]) -> None:
+    form["goal"] |= {"least": "Tom pays half", "settling_words": "happy with half"}
+    provider = replies(json.dumps(form))
+    drafted = await draft_scenario("Tom owes me money. I am happy with half", provider)
+    brief = drafted.scenario.protagonist.private_brief
+    assert "Only if that is refused, Alex would settle for this: Tom pays half." in brief
+
+
+async def test_says_nothing_about_settling_when_the_user_did_not(form: dict[str, Any]) -> None:
+    assert "settle" not in (await draft(form)).protagonist.private_brief
+
+
+async def test_the_fallback_is_not_something_to_bring_up(form: dict[str, Any]) -> None:
+    form["goal"] |= {"least": "Tom pays half before Easter", "settling_words": "happy with half"}
+    form["facts"].append("Alex would be happy if Tom pays half before Easter")
+    provider = replies(json.dumps(form))
+    drafted = await draft_scenario("Tom owes me money. I am happy with half", provider)
+    assert "Alex would be happy" not in drafted.scenario.protagonist.private_brief
+
+
+async def test_what_the_user_suspects_is_not_a_fact_to_bring_up(form: dict[str, Any]) -> None:
+    form["facts"].append("Alex suspects Tom is afraid of having to move out")
+    assert "suspects" not in (await draft(form)).protagonist.private_brief
+
+
+async def test_how_someone_behaves_is_not_a_fact_to_bring_up(form: dict[str, Any]) -> None:
+    form["facts"].append("Tom laughs it off when he is asked for money")
+    brief = (await draft(form, manner="laughs it off")).protagonist.private_brief
+    assert "laughs" not in brief
+    assert "Tom has not paid since autumn" in brief
+
+
+async def test_marks_what_the_user_did_not_say_as_a_guess(form: dict[str, Any]) -> None:
+    form["others"][0]["real_worry"] = "Tom is afraid of moving out"
+    scenario = await draft(form, made_up="moving out")
+    assert scenario.guesses == ["Tom is afraid of moving out."]
+    assert scenario.counterparts[0].worry in scenario.guesses
+
+
+async def test_a_draft_without_guesses_has_none(form: dict[str, Any]) -> None:
+    assert (await draft(form)).guesses == []
+
+
+async def test_whoever_is_on_your_side_has_nothing_to_guess(form: dict[str, Any]) -> None:
+    form["others"][1]["on_main_persons_side"] = True
+    assert (await draft(form, made_up="Mia")).guesses == []
+
+
+async def test_what_a_question_suggests_is_not_what_the_user_would_settle_for(
+    form: dict[str, Any],
+) -> None:
+    form["goal"] |= {"least": "Tom pays half", "settling_words": "be happy with half"}
+    answers = [Answered(question="Would you be happy with half?", answer="No, all of it")]
+    provider = replies(json.dumps(form))
+    drafted = await draft_scenario("Tom owes me money", provider, answers=answers)
+    assert drafted.scenario.compromise is None
 
 
 async def test_a_form_becomes_a_scenario_that_can_be_saved(form: dict[str, Any]) -> None:
@@ -173,8 +266,8 @@ async def test_your_lines_are_written_from_your_own_words(form: dict[str, Any]) 
 async def test_a_draft_without_words_for_your_side_fails(form: dict[str, Any]) -> None:
     with pytest.raises(DraftFailed) as failure:
         await draft(form, lines="{}")
-    # One form, then three tries at the lines for each of two people.
-    assert failure.value.usage.calls == 1 + 2 * 3
+    # One form, three tries at the lines for each of two people, and the checks.
+    assert failure.value.usage.calls == 1 + 2 * 3 + CHECKS
 
 
 async def test_your_side_varies_in_how_it_comes_across(form: dict[str, Any]) -> None:
@@ -378,8 +471,8 @@ async def test_an_invalid_form_is_sent_back_with_the_reason(form: dict[str, Any]
     result = await draft_scenario("Tom owes me money", provider)
     third = forms_sent(provider)[2]
     assert "names must be unique" in third[-1]["content"]
-    # Three forms, then the lines for each of two people.
-    assert result.usage.calls == 3 + 2
+    # Three forms, the lines for each of two people, and the checks.
+    assert result.usage.calls == 3 + 2 + CHECKS
 
 
 async def test_the_model_is_told_what_each_field_is_for(form: dict[str, Any]) -> None:
@@ -459,6 +552,16 @@ async def test_new_writes_a_draft_and_never_overwrites(
     assert await asyncio.to_thread(invoke) == 0
     assert load_scenario(path) == scenario
     assert await asyncio.to_thread(invoke) == cli.EXIT_USAGE
+
+
+async def test_the_command_asks_first_when_you_want_it_to(tmp_path: Path) -> None:
+    path = tmp_path / "draft.yaml"
+    arguments = ["new", "Tom owes me money", "--provider", "fake", "--out", str(path), "--ask"]
+    answers = "He says it was too much\n\n\n\n\n"
+    result = await asyncio.to_thread(CliRunner().invoke, cli.app, arguments, input=answers)
+    assert result.exit_code == 0
+    assert "What has Tom said" in result.output
+    assert path.exists()
 
 
 async def test_what_you_would_settle_for_is_scored_apart(form: dict[str, Any]) -> None:

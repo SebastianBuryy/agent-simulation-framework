@@ -27,6 +27,7 @@ class Hint(BaseModel):
 def find_hints(scenario: Scenario) -> list[Hint]:
     return [
         *_people(scenario),
+        *_guesses(scenario),
         *_approaches(scenario),
         *_outcomes(scenario),
         *_old_names(scenario),
@@ -55,6 +56,22 @@ def _people(scenario: Scenario) -> Iterator[Hint]:
                 field=f"counterparts.{index}.private_brief",
                 message=f"{second.name} wants the same as {first.name}. Give them their own "
                 "view, or leave one of them out.",
+            )
+
+
+def _guesses(scenario: Scenario) -> Iterator[Hint]:
+    for index, person in enumerate(scenario.counterparts):
+        if person.reason in scenario.guesses:
+            yield Hint(
+                field=f"counterparts.{index}.reason",
+                message=f"This is a guess, because you did not say what {person.name} has against "
+                "it. Change it if you know better.",
+            )
+        if person.worry in scenario.guesses:
+            yield Hint(
+                field=f"counterparts.{index}.worry",
+                message=f"This is a guess, because you did not say what might worry {person.name}. "
+                "Change it if you know better.",
             )
 
 

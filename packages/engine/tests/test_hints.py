@@ -14,8 +14,10 @@ _REAL_DRAFTS = json.loads(_DATA.read_text(encoding="utf-8"))["scenarios"]
 
 @pytest.fixture
 async def draft() -> Scenario:
-    """Alex asks Tom for money. It is what the scripted provider always drafts."""
-    return (await draft_scenario("Tom owes me money", FakeProvider())).scenario
+    """Alex asks Tom for money. It is what the scripted provider always drafts, as if the user had
+    told us all of it."""
+    drafted = (await draft_scenario("Tom owes me money", FakeProvider())).scenario
+    return drafted.model_copy(update={"guesses": []})
 
 
 def people(scenario: Scenario, *counterparts: Persona) -> Scenario:
@@ -136,3 +138,19 @@ async def test_a_scenario_written_by_hand_is_not_compared_with_a_draft(draft: Sc
 async def test_a_short_reason_is_reason_enough(draft: Scenario) -> None:
     tom = draft.counterparts[0].model_copy(update={"private_brief": "", "reason": "Too much."})
     assert fields(people(draft, tom)) == []
+
+
+async def test_a_guess_is_pointed_out_until_it_is_edited(draft: Scenario) -> None:
+    tom = draft.counterparts[0]
+    guessed = draft.model_copy(update={"guesses": [tom.worry]})
+    assert fields(guessed) == ["counterparts.0.worry"]
+    edited = tom.model_copy(update={"worry": "Tom lost his job."})
+    assert fields(people(guessed, edited)) == []
+
+
+async def test_a_guessed_objection_says_whose_it_is(draft: Scenario) -> None:
+    guessed = draft.model_copy(update={"guesses": [draft.counterparts[0].reason]})
+    (hint,) = find_hints(guessed)
+    assert hint.field == "counterparts.0.reason"
+    assert "guess" in hint.message
+    assert "Tom" in hint.message

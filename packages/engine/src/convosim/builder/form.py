@@ -30,8 +30,8 @@ class MainPerson(_Form):
     )
     background: _Text = Field(description="What everyone in the conversation knows about them.")
     private_facts: _Text = Field(
-        description="By name: what they want, why, and the least they would accept. Never less "
-        "than the description says."
+        description="By name: what they want, and why if the description says so. Nothing about "
+        "what they would settle for."
     )
 
 
@@ -85,16 +85,17 @@ class Goal(_Form):
         min_length=1,
         max_length=3,
         description="Each thing the description says main_person wants from this conversation. "
-        "How the other person feels or leaves counts as one. A figure given only as an example, "
-        "as in 'say 50 a week', is not a part: write 'a fixed weekly amount'.",
+        "How the other person should feel counts as one only if the description says so, as in "
+        "'I want to stay friends'. A figure given only as an example, as in 'say 50 a week', is "
+        "not a part: write 'a fixed weekly amount'.",
     )
     statement: _Text = Field(
         description="What is true by the end if it went well for main_person, by name, such as "
-        "'Dana agreed to a raise of 10% or more', or for news 'Sam can say what changes in May "
-        "and leaves willing to work with Kim'. It covers every part and nothing more. A reader "
-        "must be able to check it. Use only figures from the description, written as they are "
-        "there. If it names no amount, name none. Write only what they really want: what they "
-        "would settle for belongs in least, so never write 'or' and the smaller result here."
+        "'Dana agreed to a raise of 10% or more', or for news 'Sam can say what changes in May'. "
+        "It covers every part and nothing more. A reader must be able to check it. Use only "
+        "figures from the description, written as they are there. If it names no amount, name "
+        "none. Write only what they really want: what they would settle for belongs in least, so "
+        "never write 'or' and the smaller result here."
     )
     # Without this, the model made up a minimum for people who had not given one.
     settling_words: _Text | None = Field(
@@ -121,7 +122,8 @@ class DraftForm(_Form):
         "per item, by name, with all figures and dates: what happened, what each person did or "
         "failed to do, what is going on in their lives, what is already decided, and every "
         "solution or offer that main_person has already worked out. Only what the description "
-        "says.",
+        "says. main_person can bring these up, so leave out how the others usually behave, what "
+        "main_person only suspects, and what they would settle for.",
     )
     title: _Text = Field(
         description="What main_person does, in three to six words, such as 'Ask for a raise'."

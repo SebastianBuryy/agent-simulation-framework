@@ -58,6 +58,13 @@ BUILTIN_PROVIDERS: dict[str, ProviderConfig] = {
     "fake": FAKE_CONFIG,
 }
 
+_RECOMMENDED = "openrouter"
+
+
+def is_recommended(config: ProviderConfig) -> bool:
+    """Whether this is the hosted model that played people best in our comparison."""
+    return config.name == _RECOMMENDED and config.model == BUILTIN_PROVIDERS[_RECOMMENDED].model
+
 
 def _builtin_providers() -> dict[str, ProviderConfig]:
     configs = dict(BUILTIN_PROVIDERS)

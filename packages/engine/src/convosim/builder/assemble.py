@@ -2,11 +2,11 @@
 
 import re
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from pydantic import JsonValue
 
-from convosim.builder.facts import without_repeats
+from convosim.builder.facts import without_giving_away, without_repeats
 from convosim.builder.form import DraftForm, Other
 from convosim.builder.lines import Lines
 from convosim.models import (
@@ -41,6 +41,7 @@ NO_REPEATS = (
     "Bring these up one at a time, where they fit. If one does not convince someone, do not say "
     "it again. Ask what is holding them back, or bring up something else."
 )
+SETTLES = "Only if that is refused, {name} would settle for this: "
 HOLDS = "True if this holds by the end: "
 
 
@@ -54,8 +55,11 @@ def to_convince(form: DraftForm) -> list[Other]:
     return [o for o in form.others if not o.on_main_persons_side] or form.others
 
 
-def to_scenario(form: DraftForm, lines: Mapping[str, Lines]) -> Scenario:
+def to_scenario(
+    form: DraftForm, lines: Mapping[str, Lines], *, guesses: Sequence[str] = ()
+) -> Scenario:
     """Builds the scenario from the form and what the user can say to each person, by name.
+    `guesses` are the texts of the form that the user did not tell us.
 
     Raises `ValueError` when the form contradicts itself.
     """
@@ -91,6 +95,7 @@ def to_scenario(form: DraftForm, lines: Mapping[str, Lines]) -> Scenario:
         limits=Limits(max_turns=_MAX_TURNS),
         success_rule=_holds(GOAL),
         compromise=Compromise(statement=_sentence(least), rule=_holds(MINIMUM)) if least else None,
+        guesses=[_sentence(guess) for guess in guesses],
     )
 
 
@@ -125,10 +130,17 @@ def _own_brief(form: DraftForm, lines: Mapping[str, Lines]) -> str:
     goal = f"{me.name}'s goal: {_sentence(form.goal.statement)}"
     if form.goal.needs_agreement:
         goal += " Ask for it in plain words before the end."
-    facts = without_repeats([*form.facts, *(lines[o.name].fact for o in to_convince(form))])
+    least = _least(form)
+    others = to_convince(form)
+    facts = without_giving_away(
+        without_repeats([*form.facts, *(lines[other.name].fact for other in others)]),
+        # A fallback offered too early is all they get, and a worry is theirs to find out.
+        [least or "", *(other.real_worry for other in others)],
+    )
     return "\n".join(
         [
             _sentence(me.private_facts),
+            *([f"{SETTLES.format(name=me.name)}{_sentence(least)}"] if least else []),
             f"What {me.name} can bring up:",
             *(f"- {_sentence(fact)}" for fact in facts),
             NO_REPEATS,

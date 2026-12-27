@@ -12,7 +12,14 @@ from rich.markup import escape
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
 from convosim.analysis.report import build_report
-from convosim.builder import DraftFailed, DraftResult, draft_scenario, find_hints
+from convosim.builder import (
+    Answered,
+    DraftFailed,
+    DraftResult,
+    draft_scenario,
+    find_hints,
+    find_questions,
+)
 from convosim.cli_output import accept_any_text, check_writable, save_result, show_result
 from convosim.cli_render import render_providers
 from convosim.models import ParamValue, Run, Scenario
@@ -134,6 +141,7 @@ def new(
     ),
     provider: Annotated[str, typer.Option(help="Provider name.")] = "ollama",
     model: Annotated[str | None, typer.Option(help="Model, if not the provider's own.")] = None,
+    ask: Annotated[bool, typer.Option("--ask", help="Answer a few short questions first.")] = False,
     config: ConfigOption = None,
 ) -> None:
     """Drafts a scenario from a description, for you to edit and run."""
@@ -145,7 +153,7 @@ def new(
         if provider not in configs:
             raise ValueError(f"unknown provider '{provider}'")
         try:
-            result = asyncio.run(_draft(description, configs[provider], model))
+            result = asyncio.run(_draft(description, configs[provider], model, ask=ask))
         except DraftFailed as error:
             raise ValueError(str(error)) from error
         out.write_text(scenario_to_yaml(result.scenario), encoding="utf-8")
@@ -155,10 +163,19 @@ def new(
         _out.print(f"{hint.field}: {hint.message}", markup=False)
 
 
-async def _draft(description: str, config: ProviderConfig, model: str | None) -> DraftResult:
+async def _draft(
+    description: str, config: ProviderConfig, model: str | None, *, ask: bool
+) -> DraftResult:
     provider = create_provider(config)
     try:
-        return await draft_scenario(description, provider, model=model)
+        questions, _ = await find_questions(description, provider, model=model) if ask else ([], 0)
+        if questions:
+            _out.print("Press Enter to skip a question.")
+        answers = [
+            Answered(question=question, answer=typer.prompt(question, "", show_default=False))
+            for question in questions
+        ]
+        return await draft_scenario(description, provider, answers=answers, model=model)
     finally:
         await provider.aclose()
 

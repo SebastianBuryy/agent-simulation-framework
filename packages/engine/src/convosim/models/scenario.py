@@ -197,6 +197,11 @@ class Scenario(_Model):
     success_rule: SuccessRule
     compromise: Compromise | None = None
     limits: Limits = Limits()
+    guesses: list[str] = Field(
+        default=[],
+        description="Texts of this scenario that a draft made up. One that was edited since "
+        "matches nothing any more, and so is no longer a guess.",
+    )
 
     def participants(self) -> list[Persona]:
         """All personas, protagonist first."""

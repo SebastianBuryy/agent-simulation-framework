@@ -14,6 +14,7 @@ from convosim.providers.openai_compat import OpenAICompatProvider
 from convosim.providers.registry import (
     BUILTIN_PROVIDERS,
     create_provider,
+    is_recommended,
     load_provider_configs,
 )
 
@@ -146,6 +147,13 @@ async def test_reasoning_effort_is_sent_when_configured() -> None:
 
 def test_the_default_hosted_model_has_a_price_so_costs_can_be_capped() -> None:
     assert BUILTIN_PROVIDERS["openrouter"].is_priced
+
+
+def test_only_the_hosted_model_we_tested_is_recommended() -> None:
+    recommended = [name for name, config in BUILTIN_PROVIDERS.items() if is_recommended(config)]
+    assert recommended == ["openrouter"]
+    other = BUILTIN_PROVIDERS["openrouter"].model_copy(update={"model": "someone/else"})
+    assert not is_recommended(other)
 
 
 async def test_reasoning_effort_is_omitted_when_not_set() -> None:

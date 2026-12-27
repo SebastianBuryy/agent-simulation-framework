@@ -73,6 +73,13 @@ _DRAFT: dict[str, Any] = {
 }
 """What the scripted provider drafts, whatever the description says."""
 
+_QUESTIONS = {
+    "reason": "What has Tom said about the money so far?",
+    "case": "What else do you know or can you offer that would help?",
+    "person": "How does Tom usually react when you ask him for something?",
+    "worry": "What do you think might worry Tom about it?",
+    "least": "If Tom says no, what would you still be happy with?",
+}
 _LINES = {
     "fact": "The three bills come to 340 euro, and Tom could pay 170 now and 170 next month.",
 }
@@ -136,6 +143,9 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
     properties = schema.get("properties", {})
     if "approaches" in properties:
         return json.dumps(_DRAFT)
+    if "least" in properties:
+        missing = {need: {"words": None, "question": ask} for need, ask in _QUESTIONS.items()}
+        return json.dumps(missing)
     if "fact" in properties:
         return json.dumps(_LINES)
     if "presses" in properties:
@@ -151,7 +161,7 @@ def _structured_reply(schema: dict[str, Any], seed: int, transcript: str) -> str
     if "verdict" in properties:
         verdicts = properties["verdict"]["enum"]
         # An exchange is always good enough for a demo.
-        good = ("raised", "agrees", "accepts", "calm", "not_yet", "clear")
+        good = ("raised", "agrees", "accepts", "calm", "not_yet", "clear", "fact", "made_up")
         return json.dumps({"verdict": next(v for v in good if v in verdicts)})
     outcome_specs = properties.get("outcomes", {}).get("properties", {})
     outcomes = {
