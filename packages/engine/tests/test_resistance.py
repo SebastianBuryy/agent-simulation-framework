@@ -57,6 +57,23 @@ async def test_people_are_told_what_was_decided_last(minimal_scenario: Scenario)
     assert "In this message you agree" in third
 
 
+async def test_the_reason_is_only_given_once(minimal_scenario: Scenario) -> None:
+    """Told to give it each time, people said the same sentence five times in a row."""
+    provider = answering()
+    await play(with_dana(minimal_scenario, max_turns=12), provider)
+    first, second, *_ = told(provider)
+    assert "give your reason: There is no budget." in first
+    assert "do not say it again" in second
+
+
+async def test_someone_who_leaves_says_goodbye_once(minimal_scenario: Scenario) -> None:
+    provider = answering()
+    await play(with_dana(minimal_scenario), provider)
+    goodbye, short = told(provider)[-2:]
+    assert "say goodbye" in goodbye
+    assert "one short sentence" in short
+
+
 async def test_the_reading_sees_the_reason_the_worry_and_the_new_message(
     minimal_scenario: Scenario,
 ) -> None:

@@ -28,8 +28,9 @@ def test_the_worry_comes_out_when_someone_asks() -> None:
     assert moves(ASKS, NOTHING) == ["open_up", "still_against"]
 
 
-def test_the_worry_comes_out_once_the_reason_is_answered() -> None:
-    assert moves(REASON) == ["open_up"]
+def test_unasked_the_worry_comes_out_only_after_the_reason_is_answered_twice() -> None:
+    """Otherwise a good first message made people bare their soul in their first reply."""
+    assert moves(REASON, REASON) == ["object", "open_up"]
 
 
 @pytest.mark.parametrize("openness", [1, 2, 3, 4, 5])
@@ -45,7 +46,7 @@ def test_one_message_never_wins_anyone_over() -> None:
     everything = heard(
         understands_reason=True, answers_reason=True, understands_worry=True, answers_worry=True
     )
-    assert moves(everything, openness=5) == ["open_up"]
+    assert moves(everything, openness=5) == ["object"]
     assert moves(everything, everything, openness=5)[-1] == "agree"
     assert "agree" not in moves(everything, everything, openness=1)
     assert moves(*[everything] * 3, openness=1)[-1] == "agree"
@@ -90,7 +91,7 @@ def test_people_leave_when_nothing_new_comes() -> None:
 def test_people_who_were_nearly_won_over_offer_a_part_before_they_leave() -> None:
     close = heard(understands_worry=True)
     assert moves(REASON, close, *[NOTHING] * 4, patience=1)[2:] == [
-        "still_against",
+        "object",
         "offer_a_part",
         "leave",
         "leave",

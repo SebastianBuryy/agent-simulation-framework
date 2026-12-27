@@ -52,6 +52,7 @@ class Belief:
         self._nothing_new = 0
         # Without a worry there is nothing to open up about.
         self._is_open = not has_worry
+        self._moves: list[Move] = []
         self._has_offered = False
 
     def take(self, reading: Reading | None, *, is_last_chance: bool = False) -> Move:
@@ -62,8 +63,14 @@ class Belief:
         move = self._decide(reading, is_last_chance=is_last_chance)
         self.has_agreed = move == "agree"
         self._is_open = self._is_open or move == "open_up"
+        self._moves.append(move)
         self._has_offered = self._has_offered or move == "offer_a_part"
         return move
+
+    @property
+    def is_repeating(self) -> bool:
+        """Whether the last move is one they already made earlier."""
+        return self._moves[-1:] != [] and self._moves[-1] in self._moves[:-1]
 
     @property
     def is_worry_what_is_left(self) -> bool:
@@ -106,7 +113,8 @@ class Belief:
             return "offer_a_part" if is_close and not self._has_offered else "leave"
         if self._is_open:
             return "still_against"
-        if reading.asks_what_is_wrong or self._reason >= _ANSWERED:
+        # Unasked, people first want their reason answered more than once.
+        if reading.asks_what_is_wrong or self._reason >= _MOST:
             return "open_up"
         return "object"
 

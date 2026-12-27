@@ -35,17 +35,25 @@ _SAY: dict[Move, str] = {
     "object": _NOT_YET + " Answer what was just said, and give your reason: {reason} Let it show "
     "that there is more behind it, without saying what.",
     "open_up": _NOT_YET + " Say plainly what really worries you: {worry}",
-    "still_against": _NOT_YET + " Answer what was just said, and say what is still missing for "
-    "you. What bothers you most now: {left}",
+    "still_against": _NOT_YET + " Answer what was just said, and say what it does not solve for "
+    "you yet. What bothers you most now: {left} You have told them, so do not say it again in the "
+    "same words.",
     "offer_a_part": "You will not agree to all of it, but you have been moved a little. In this "
     "message offer one clearly smaller part that you can agree to, in plain words.",
     "agree": "You have come round. In this message you agree for yourself, to all of it and in "
     "plain words. If it is news and there is nothing to agree to, you accept it and turn to what "
-    "comes next. Say what decided it for you.",
+    "comes next. Let them notice what changed your mind, the way you would say it to them.",
     "keep_to_it": "You have already agreed. Stand by it, settle what is left and bring the talk to "
     "a friendly close. Raise no new objection.",
     "leave": "Nothing new is coming and your answer is no. In this message say so in plain words, "
-    "say what was missing, and say goodbye.",
+    "let them know why, and say goodbye.",
+}
+# From the second time on. Told the same thing each time, people said the same thing each time.
+_SAY_AGAIN: dict[Move, str] = {
+    "object": _NOT_YET + " They know your reason, so do not say it again: {reason} Answer what was "
+    "just said and say why it does not settle that for you. Let it show that there is more behind "
+    "it, without saying what.",
+    "leave": "You have said no and goodbye, and it stays that way. Say so in one short sentence.",
 }
 
 
@@ -66,7 +74,8 @@ def with_decision(
 ) -> list[ChatMessage]:
     """Adds what was decided at the very end. Further up, models agreed in spite of it."""
     left = persona.worry if persona.worry and belief.is_worry_what_is_left else persona.reason
-    say = _SAY[move].format(reason=persona.reason, worry=persona.worry, left=left)
+    template = _SAY_AGAIN.get(move, _SAY[move]) if belief.is_repeating else _SAY[move]
+    say = template.format(reason=persona.reason, worry=persona.worry, left=left)
     *others, last = messages
     return [
         *others,
