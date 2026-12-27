@@ -20,6 +20,8 @@ For each person to convince, one yes or no question decides whether the account 
 
 The other person's wants, moods and traits can be made up too and are not marked.
 
+Nothing about the user may be a guess. The same question is asked about every fact on their side, and what the account does not tell is dropped. The form has to quote the user's words for why they want it and for the least they would accept. Code checks the quote and leaves the line out when it is not there.
+
 ## How a draft is made
 
 The model fills in a small form instead of writing a whole `Scenario`. Code turns the form into a valid scenario. Small local models are good at the first and unreliable at the second.
@@ -28,11 +30,12 @@ The model fills in a small form instead of writing a whole `Scenario`. Code turn
 |---|---|
 | Title and situation | Id, length (20 messages) |
 | Every fact in the description | The list of what you can bring up |
-| You: name, role, background, what you know privately | An ordinary name if you gave none, and the private brief |
+| You: name, role, background if you gave one, what you want, why you want it in your own words, what you know privately | An ordinary name if you gave none, and the private brief |
 | One to three others: name, role, background, whether they are on your side, what they want, their first objection, the real worry behind it, moods, a level from 1 to 5 for each character trait, whether they join later | The private brief, their limit, `reason` and `worry`, `joins_at_turn`, the range around each trait |
-| In a second, small question for each person to convince: the facts that count most against their objection | One more point you can bring up |
+| In a second, small question for each person to convince: the one fact that counts most against their objection | One more point you can bring up, if you told us about it |
+| For each fact, two small questions: whether you told us, and what kind of sentence it is | Leaves out what was made up and what is no argument |
 | Two or three contrasting approaches | |
-| The goal as one checkable statement, and whether it needs the other side to agree | The `goal_met` outcome, its agreement rule and the success rule |
+| The goal as one checkable statement, whether either of two results would do, and whether it needs the other side to agree | The `goal_met` outcome, its agreement rule and the success rule |
 | Two to four ways it could end | The `ending` outcome, plus `relationship_tone`, which every draft gets |
 
 Everyone is written about by name. When the form said "you", the local model gave the other side the user's own goal, which removes the resistance and inflates the odds.
@@ -47,7 +50,7 @@ The facts are asked for separately, from your own description. As fields of the 
 
 The limit is the goal itself: they can agree to that, and to nothing beyond it. Models do not write it, because their limits kept ruling out the goal.
 
-Your side knows what you would settle for, and is told to offer it only after a no. The list of what you can bring up leaves out that fallback, anything that gives away the worry, and how the other person tends to behave. The last takes a yes or no question for each fact, because told to leave it out the local model did not.
+Your side knows what you would settle for, and is told to offer it only after a no. The list of what you can bring up leaves out that fallback, anything that gives away the worry, and every fact that is no argument: how the other person tends to behave, who somebody is, what you want, and why they are against it. That takes a small question for each fact, because told to leave them out the local model did not. If none of your facts is an argument, all of them stay, because they are all there is to talk about. If there are no facts at all, your side is told not to make any up, and a hint asks you to add some.
 
 Someone on your side, such as a partner, gets neither. They back you up.
 
@@ -55,11 +58,11 @@ If you only have news to give, nobody has to agree. The others take it in once a
 
 If the goal needs a yes, your side is told to ask for it in plain words.
 
-A draft makes up facts the user did not give, such as a salary figure. The editor and the command line both say so, because a made-up fact that nobody replaces makes the odds meaningless.
+A draft makes up what the user did not tell about the other person. The editor and the command line both say so, because a made-up fact that nobody replaces makes the odds meaningless.
 
 A draft has no parameters. The user's facts are written into the text, where they can be edited.
 
-The form takes at most three calls, the second and third with the validation error. The question for each person takes one, or at most three. After that the user is told that it failed.
+The form takes at most three calls, the second and third with the validation error. Each small question takes one, or at most three. After that the user is told that it failed.
 
 ## Hints
 
@@ -68,6 +71,7 @@ Hints are pure code. Each names the field it concerns, so that a screen can show
 A draft has every name, the goal and the persuading words in more than one place. Three hints notice when an edit changed one of them and a brief still has the old text.
 
 - An objection or a worry was made up by the draft.
+- Nothing speaks for the user yet.
 - Someone on the other side has a very short private brief.
 - Two approaches are nearly the same.
 - There is only one approach, so there is nothing to compare.

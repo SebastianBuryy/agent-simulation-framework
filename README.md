@@ -25,7 +25,7 @@ uv sync
 uv run convosim templates list
 ```
 
-The bundled templates are asking for a raise, telling someone they are being laid off, pitching a seed investor and asking a parent to stop driving.
+The bundled templates are asking for a raise, telling someone they are being laid off, pitching a seed investor, asking a parent to stop driving, asking a friend to pay back a loan and answering a rent increase.
 
 ### Web app
 
@@ -58,6 +58,17 @@ Without `--design` you get the latest, which is the only one still being develop
 To work on the web app, keep `convosim-web` running, run `npm run dev` in `apps/web` and open http://localhost:5173. `npm run api` regenerates the API client after a change to the API.
 
 When the approaches are too close to call, choose "Run more" in the report. The new conversations join the ones you have. Every approach meets the same people, and the report only calls one better when the difference is larger than chance would explain.
+
+### Demo
+
+The demo is a copy of the web app that anyone can open without a server, a model or a key. It has a front page and one saved simulation for each template, and nothing can be started or changed in it. To see it, in `apps/web`:
+
+```sh
+npm run demo:build
+npm run demo:serve
+```
+
+`npm run demo:save` replaces the saved simulations with the newest finished one for each template from the app on port 8000. Read them before you commit them, because everything in them becomes public. The "demo" workflow puts the demo on GitHub Pages. It only runs when you start it from the Actions tab, and Pages has to be set to "GitHub Actions" in the settings of the repository.
 
 ### Command line
 
@@ -212,10 +223,11 @@ For the web app, in `apps/web`:
 npm run lint
 npm test
 npm run build
+npm run demo:build
 npm run e2e
 ```
 
-The last one plays through the built app in Microsoft Edge, with scripted replies.
+The last one plays through the built app and the demo in Microsoft Edge. The app gets scripted replies.
 
 The engine lives in `packages/engine`, the API in `apps/api` and the web app in `apps/web`. The design is in `docs/superpowers/specs/2026-12-21-conversation-simulator-design.md`.
 

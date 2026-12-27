@@ -190,6 +190,27 @@ The user called the simulation of their own two-sentence description "very gener
 - **An example in the form ends up in drafts.** "Leaves willing to work with Kim" came back in some form in 4 of 10 goals, for people who had asked for nothing of the kind, and made the goal harder to meet. Without it none of ten had it, and all twelve drafts from three descriptions that do ask for a good ending kept that.
 - **Asked for the least they would accept, a model makes one up.** The goal was already checked for that, but the user's private notes were not. Code now writes that line, and only when the user has said it.
 
+## Getting the templates ready to show (2026-12-27, DeepSeek V4.1 Flash)
+
+Two templates were added, lending money to a friend and a rent increase, and all six were played again for the demo.
+
+- **People gave their secret away in the first reply.** One good opening message counted as an answer to the reason, and then the worry came out without anyone asking. Friend, rent, layoff and pitch met their goal in 43 of 48 conversations, whatever the approach. Someone who is not asked now holds the worry back until their reason has been answered more than once. With that and some changes to the templates it was 26 of 48.
+- **People repeated their reason word for word.** They are now told when they make a move for the second time, and goodbyes are kept short.
+- **The judge's rule dropped real deals.** Dana agrees to a raise and Priya signs off the rest. The judge then named Dana's words as the proposal and Priya's as the acceptance. Code wants the two on opposite sides, so it recorded no deal, without a word about it. That happened in 6 of 16 salary conversations in the worst batch. Judged again with the fix, 10 conversations in three batches turned into deals, and in all 10 the text shows one. The judge is now asked again for the request that was accepted. A check that throws a result away has to say so.
+- **A practical secret works better than a feeling.** Leo's hours were cut, and Dana has as good as promised the one raise she can pay to Tom. Each gives the user something to find out and then something to solve. Dana used to fear setting a precedent, which left the user little to say. This is how the conversations read to us, not something we measured on its own.
+- **An approach needs its own arguments.** When all of them could use the same facts, they came out the same.
+- **A case that is too strong hides the differences, and so does a helper who offers the solution.** In the raise template Alex held an offer of 82,000 and the whole market range was above the current salary. The offer is now 76,000 with a longer commute, and the range starts below the current salary. In one version Priya said unasked that the company could pay, which solved it for every approach. She now says it only when somebody asks.
+- **Twenty conversations per approach still separate very little.** Asking what is behind the rent increase met the goal in 15 of 20 and reminding the landlord who you are in 8 of 20. Even that is not enough for our test, and the report says that it could be chance.
+
+### Drafts from a short description
+
+- **Drafts made up a life for the user.** They got childcare duties and a job in a warehouse. The local model gave a reason that the user never had in 6 of 8 drafts. The form now asks for the user's words first and code checks that they are really there. The retest had no made-up reason.
+- **Two small questions sort the facts better than any instruction.** Is this told or made up, and what kind of sentence is it? The first was right on 29 of 30 lines on both models, and never dropped a true one. The second was right on 43 of 44 hosted and 39 of 44 local. The local mistakes all keep a line too many.
+- **"Pay me back or give me the bike" became "and".** A yes or no field in front of the goal, whether either result would do, fixed it: 14 of 14 drafts, of which 9 were "or" descriptions and 5 were "and".
+- **Ask for the user's name first.** Every field after it can then use the name.
+- **A short early field makes the later ones short.** After the order changed, the local model wrote objections like "Operational disruption." Asking for a full sentence in each field brought them back.
+- **Still weak: loosely worded goals are judged by the letter.** In a dispute with a garage, "pays 400 and gets the car" counted as met, although the user had also promised in writing to pay for the extras later.
+
 ## Reading the results
 
 - Eight tries per approach is too few to separate approaches. In the 32-run salary simulation the best two were 4 of 8 and 3 of 8, with intervals of 22 to 78 and 14 to 69 percent.
