@@ -80,8 +80,8 @@ def find_agreement(
 ) -> Agreement | None:
     """Returns the agreement `proposal` led to, or None if the other side did not accept it.
 
-    Raises `ValueError`, phrased for the judge, when the acceptance is
-    not cited or its words are misquoted.
+    Raises `ValueError`, phrased for the judge, when the acceptance is not cited, its words
+    are misquoted or it comes from the side that made the proposal.
     """
     if proposal is None or proposal.reply != "accepted":
         return None
@@ -98,7 +98,14 @@ def find_agreement(
         return None
     protagonist = scenario.protagonist.name
     if (offer.speaker == protagonist) == (answer.speaker == protagonist):
-        return None
+        # Several people can share a side, and one of them often approves what another backed.
+        raise ValueError(
+            f"final_proposal: #{offer.index} and #{answer.index} come from the same side. One "
+            f"must be from {protagonist} and the other from somebody else. If #{answer.index} "
+            f"approves what {protagonist} asked for, make proposal_turn the message in which "
+            f"{protagonist} asked for it. If {protagonist} never answered the offer, the reply "
+            "is no_reply"
+        )
     if not is_quoted(proposal.reply_quote or "", answer.text):
         raise ValueError(
             f"final_proposal: the reply_quote does not appear in #{answer.index}. "

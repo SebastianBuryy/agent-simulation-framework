@@ -260,10 +260,9 @@ async def test_misquoted_acceptance_is_sent_back(
         {"reply": "conditional"},
         {"reply": "no_reply", "reply_turn": None, "reply_quote": None},
         {"reply_turn": 1, "reply_quote": "I can offer 8%."},
-        {"proposal_turn": 0},
         {"reply_turn": 9},
     ],
-    ids=["conditional", "no-reply", "not-after", "same-side", "unspoken"],
+    ids=["conditional", "no-reply", "not-after", "unspoken"],
 )
 async def test_unaccepted_proposal_is_no_agreement(
     evidence_scenario: Scenario, change: dict[str, Any]
@@ -279,11 +278,37 @@ async def test_unaccepted_proposal_is_no_agreement(
 
 async def test_two_counterparts_cannot_agree_with_each_other(evidence_scenario: Scenario) -> None:
     turns = [*TURNS[:2], Turn(index=2, speaker="Priya", text="Deal.")]
-    provider = FakeProvider(sequence(reply(final_proposal=DEAL)))
+    unanswered = {**DEAL, "reply": "no_reply", "reply_turn": None, "reply_quote": None}
+    provider = FakeProvider(
+        sequence(reply(final_proposal=DEAL), reply(final_proposal=unanswered)),
+    )
 
     result = await judge_run(evidence_scenario, turns, provider)
 
+    assert "same side" in provider.calls[1][0][-1]["content"]
     assert result.outcome_values["agreed"] is False
+
+
+async def test_an_approval_by_a_second_counterpart_is_traced_to_the_request(
+    evidence_scenario: Scenario,
+) -> None:
+    turns = [
+        Turn(index=0, speaker="Alex", text="I would like 8%."),
+        Turn(index=1, speaker="Dana", text="I back 8%, but Priya has to sign it off."),
+        Turn(index=2, speaker="Priya", text="I sign off the 8%."),
+    ]
+    approval = {**DEAL, "reply_quote": "I sign off the 8%."}
+    provider = FakeProvider(
+        sequence(
+            reply(final_proposal=approval),
+            reply(final_proposal={**approval, "proposal_turn": 0}),
+        ),
+    )
+
+    result = await judge_run(evidence_scenario, turns, provider)
+
+    assert result.usage.calls == 2
+    assert result.outcome_values["agreed"] is True
 
 
 async def test_missing_proposal_field_is_sent_back(evidence_scenario: Scenario) -> None:
