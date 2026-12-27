@@ -85,7 +85,7 @@ counterparts:
     traits:
       warmth: {low: 2, high: 4}
       patience: {low: 1, high: 4}
-      openness: {low: 2, high: 4}
+      openness: {low: 1, high: 3}
       directness: {low: 2, high: 5}
   - name: Maya
     role: HR Partner

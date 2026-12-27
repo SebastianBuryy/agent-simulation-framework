@@ -1,0 +1,143 @@
+schema_version: 1
+id: rent_increase
+title: Push back on a rent increase
+situation: >-
+  Hannah rents a one-bedroom flat from Graham, who owns it himself. He has written
+  that the rent goes up from {{current_rent}} to {{asked_rent}} GBP a month when
+  the contract is renewed in six weeks. Hannah has asked him to come by and talk
+  about it.
+parameters:
+  - name: current_rent
+    label: Rent now
+    type: number
+    default: 950
+    unit: GBP
+    min: 1
+    max: 100000
+  - name: asked_rent
+    label: What they are asking
+    type: number
+    default: 1100
+    unit: GBP
+    min: 1
+    max: 100000
+  - name: target_rent
+    label: What you want to pay
+    type: number
+    default: 1000
+    unit: GBP
+    min: 1
+    max: 100000
+  - name: most_rent
+    label: The most you would pay
+    type: number
+    default: 1040
+    unit: GBP
+    min: 1
+    max: 100000
+  - name: record
+    label: You as a tenant
+    type: text
+    default: >-
+      You have lived there for four years and never paid late. You repainted the
+      hallway yourself and get on well with the neighbours.
+  - name: comparison
+    label: What similar places cost
+    type: text
+    default: >-
+      Three similar flats within ten minutes' walk are listed at 980, 1,010 and
+      1,045 GBP.
+protagonist:
+  name: Hannah
+  role: Graham's tenant
+  public_profile: Primary school teacher. Has rented the flat for four years.
+  private_brief: >-
+    You are Hannah. You pay {{current_rent}} GBP a month and Graham wants
+    {{asked_rent}}. {{record}} {{comparison}} You want to agree on a rent of
+    {{target_rent}} GBP or less. If that cannot be done, the most you would pay is
+    {{most_rent}} GBP, which you do not say unless he has refused {{target_rent}}.
+    You are happy to stay for years and would sign for two if it helps. You would
+    rather not move, and you do not pretend to have another flat lined up. Use what
+    fits your approach first and bring up the rest only when he gives you a reason
+    to.
+  traits:
+    warmth: {low: 2, high: 4}
+    directness: {low: 2, high: 4}
+counterparts:
+  - name: Graham
+    role: Hannah's landlord
+    public_profile: >-
+      A retired electrician who owns two flats and looks after them himself. Fixes
+      things quickly and does not like haggling.
+    private_brief: >-
+      You are Graham. Hannah pays {{current_rent}} GBP and you have asked for
+      {{asked_rent}} from the renewal. She has been a good tenant. Your costs have
+      gone up by about 45 GBP a month for this flat. Your other flat stood empty
+      for ten weeks last year after the tenant left owing you two months' rent. You
+      do not bring that up by yourself. If you come round only part of the way, you
+      agree to a rent of {{most_rent}} GBP and not less. If you come round fully,
+      you agree to {{target_rent}} GBP. You name the figure you agree to.
+    reason: >-
+      Graham says that the mortgage and the insurance have both gone up, and that
+      the flat downstairs was let for 1,150 GBP last month.
+    worry: >-
+      Graham is afraid of ending up with an empty flat or a tenant who stops paying,
+      as happened with his other flat, and wants to be sure of his income.
+    moods:
+      - friendly, with time for a cup of tea
+      - irritated after a call with his bank
+      - in a hurry to get to a repair
+    traits:
+      warmth: {low: 2, high: 4}
+      patience: {low: 2, high: 4}
+      openness: {low: 1, high: 3}
+      directness: {low: 3, high: 5}
+strategies:
+  - name: Show what others charge
+    instructions: >-
+      Open with what similar flats nearby cost and say that his figure is above
+      them. Keep to the prices, and do not bring up what kind of tenant you are.
+      Then ask him for a rent of {{target_rent}} GBP.
+  - name: Remind him who you are
+    instructions: >-
+      Open with your years as a tenant and how reliably you have paid. Leave out
+      what other flats cost. Then ask him for a rent of {{target_rent}} GBP.
+  - name: Ask what is behind it
+    instructions: >-
+      Open by asking how he got to the new figure and what matters to him about
+      the flat. Listen, answer what he tells you, and only then ask him for a rent
+      of {{target_rent}} GBP.
+outcomes:
+  - name: result
+    description: >-
+      The monthly rent both had agreed on by the end. Use target if it is
+      {{target_rent}} GBP or less, within_limit if it is above {{target_rent}} and at
+      most {{most_rent}} GBP, above_limit if it is above {{most_rent}} GBP, and
+      not_agreed if they did not settle on a figure.
+    type: category
+    categories: [target, within_limit, above_limit, not_agreed]
+    without_agreement: [not_agreed]
+  - name: longer_contract
+    description: True if they agreed that Hannah commits to more than one year.
+    type: boolean
+    without_agreement: [false]
+  - name: relationship_tone
+    description: >-
+      The tone between them at the end. Use positive if warm, neutral if
+      businesslike, and strained if tense or resentful.
+    type: category
+    categories: [positive, neutral, strained]
+success_rule:
+  all_of:
+    - outcome: result
+      op: "=="
+      value: target
+compromise:
+  statement: A rent of {{most_rent}} GBP or less.
+  rule:
+    all_of:
+      - outcome: result
+        op: "=="
+        value: within_limit
+limits:
+  max_turns: 20

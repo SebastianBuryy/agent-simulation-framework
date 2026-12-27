@@ -12,7 +12,14 @@ def test_list_templates() -> None:
     assert templates["salary_negotiation"] == "Ask for a raise"
 
 
-TEMPLATE_IDS = ["investor_pitch", "layoff_notice", "parent_driving", "salary_negotiation"]
+TEMPLATE_IDS = [
+    "friend_loan",
+    "investor_pitch",
+    "layoff_notice",
+    "parent_driving",
+    "rent_increase",
+    "salary_negotiation",
+]
 
 
 def test_every_template_is_listed() -> None:
@@ -136,9 +143,11 @@ def test_layoff_goal_needs_an_answer_and_a_next_step(
 
 
 DECIDERS = {
+    "friend_loan": {"Leo"},
     "investor_pitch": {"Marcus"},
     "layoff_notice": {"Jordan"},
     "parent_driving": {"Robert"},
+    "rent_increase": {"Graham"},
     "salary_negotiation": {"Dana"},
 }
 
@@ -150,11 +159,19 @@ def test_whoever_decides_has_a_reason_and_a_worry(template_id: str) -> None:
     assert {p.name for p in people if p.worry} == DECIDERS[template_id]
 
 
-def test_every_driving_approach_asks_for_the_same_thing() -> None:
+@pytest.mark.parametrize(
+    ("template_id", "request_for"),
+    [
+        ("parent_driving", "ask him directly to stop driving."),
+        ("friend_loan", "ask him for a date."),
+        ("rent_increase", "ask him for a rent of 1000 GBP."),
+    ],
+)
+def test_every_approach_asks_for_the_same_thing(template_id: str, request_for: str) -> None:
     """Otherwise the report compares what was asked for and not how."""
-    scenario = resolve_parameters(load_template("parent_driving"), {})
+    scenario = resolve_parameters(load_template(template_id), {})
     for strategy in scenario.strategies:
-        assert strategy.instructions.endswith("ask him directly to stop driving.")
+        assert strategy.instructions.endswith(request_for), strategy.name
 
 
 def test_a_driving_assessment_is_a_compromise() -> None:

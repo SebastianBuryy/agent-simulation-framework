@@ -1,0 +1,131 @@
+schema_version: 1
+id: friend_loan
+title: Ask a friend for your money back
+situation: >-
+  Mia lent her friend Leo {{amount}} GBP {{lent_for}}. He said she would have it
+  back {{promised}}. That has passed and neither of them has mentioned it. They
+  are having coffee, just the two of them.
+parameters:
+  - name: amount
+    label: What they owe you
+    type: number
+    default: 600
+    unit: GBP
+    min: 1
+    max: 100000
+  - name: lent_for
+    label: When and what for
+    type: text
+    default: in March for the deposit on his flat
+  - name: promised
+    label: When they said they would pay
+    type: text
+    default: by the end of the summer
+  - name: since
+    label: What has happened since
+    type: text
+    default: >-
+      Last month he posted photos of a long weekend in Lisbon.
+protagonist:
+  name: Mia
+  role: Leo's friend since university
+  public_profile: >-
+    Works at a physiotherapy practice. The one in the group who remembers
+    birthdays and never makes a fuss.
+  private_brief: >-
+    You are Mia. You lent Leo {{amount}} GBP {{lent_for}}, and he has not paid any
+    of it back. {{since}} You did not say anything, and it has started to bother
+    you. Your own rent goes up in January, so you need the money. You want Leo to
+    name a day by which you have all of it. Several payments are fine if every one
+    has a date and they add up to the full amount. If he cannot promise that, you
+    would settle for a first payment on a fixed day, with the rest still open. You
+    want to stay friends, and you do not call him a liar.
+  traits:
+    warmth: {low: 3, high: 5}
+    directness: {low: 1, high: 4}
+counterparts:
+  - name: Leo
+    role: Mia's friend since university
+    public_profile: >-
+      Works in a bike shop. Good company, generous with his time and bad at
+      answering messages about anything awkward.
+    private_brief: >-
+      You are Leo. You owe Mia {{amount}} GBP, which she lent you {{lent_for}}. You
+      said she would have it back {{promised}}. {{since}} The trip was a birthday
+      present from your sister. Since September you work four days a week instead
+      of five, and you can put aside about 150 GBP a month. You cannot pay it all
+      at once and do not promise that. You have not forgotten the loan. When it
+      comes up you play it down, joke or change the subject. If you come round only
+      part of the way, you promise a first payment on a fixed day and leave the
+      rest open. If you come round fully, you agree to pay in monthly parts from a
+      fixed day until Mia has all of it.
+    reason: >-
+      Leo says that money has been tight since he moved, and that he thought there
+      was no rush because Mia never said anything.
+    worry: >-
+      The shop has cut Leo's hours. He has told nobody because it embarrasses him,
+      and he is afraid of promising Mia a sum that he then cannot pay.
+    moods:
+      - cheerful and glad to see her
+      - worn out after a bad week at work
+      - uneasy, because he can guess what this is about
+    traits:
+      warmth: {low: 3, high: 5}
+      patience: {low: 2, high: 4}
+      openness: {low: 2, high: 4}
+      directness: {low: 1, high: 3}
+strategies:
+  - name: Drop a hint
+    instructions: >-
+      Keep it light, as many people would. Talk about how expensive everything has
+      become and that your rent is going up, and give him the chance to bring up
+      the loan himself. Only if he has not done so after a while, name it and ask
+      him for a date.
+  - name: Say it straight
+    instructions: >-
+      Bring up the loan early, with the amount and when he said he would pay it
+      back. Say that it has been bothering you. Then ask him for a date.
+  - name: Make it easy to pay
+    instructions: >-
+      Bring up the loan early, without blame, and ask how things are for him.
+      Suggest paying it back in parts, work out what he can manage, and ask him
+      for a date.
+outcomes:
+  - name: result
+    description: >-
+      What Leo had committed to by the end. Use full_plan if he agreed when Mia
+      will have all {{amount}} GBP, in one payment on a named day or in payments
+      that each have a date or a fixed rhythm and add up to all of it. Use
+      first_payment if he only agreed to pay a part on a named day. Use
+      vague_promise if he said he would pay without saying when, and
+      nothing_agreed if it was not settled at all.
+    type: category
+    categories: [full_plan, first_payment, vague_promise, nothing_agreed]
+    without_agreement: [vague_promise, nothing_agreed]
+  - name: friendship
+    description: >-
+      How things stand between them at the end. Use closer if they were open with
+      each other, unchanged if friendly or polite, and hurt if either is angry or
+      wounded.
+    type: category
+    categories: [closer, unchanged, hurt]
+success_rule:
+  all_of:
+    - outcome: result
+      op: "=="
+      value: full_plan
+    - outcome: friendship
+      op: "!="
+      value: hurt
+compromise:
+  statement: A first payment on a fixed day.
+  rule:
+    all_of:
+      - outcome: result
+        op: "=="
+        value: first_payment
+      - outcome: friendship
+        op: "!="
+        value: hurt
+limits:
+  max_turns: 20
