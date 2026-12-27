@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RunSummary, SimulationDetail } from '../api/generated/types.gen'
-import { addition, caveat, cutOff, headline, setbacks, tally } from './results'
+import { addition, caveat, cutOff, guessed, headline, setbacks, tally } from './results'
 
 const simulation = (part: Partial<SimulationDetail>) =>
   ({
@@ -65,6 +65,20 @@ describe('results', () => {
         /^This broke off after 3 of 100 conversations\. Stopped early, .* Cannot reach ollama\. In simulation/,
       )
     }
+  })
+
+  it('says which parts of the people were guesses', () => {
+    const counterparts = [
+      { name: 'Priya', reason: 'New joiners need help.', worry: 'Losing the team.' },
+      { name: 'Tom', reason: '', worry: '' },
+    ]
+    const drafted = (...guesses: string[]) =>
+      simulation({ scenario: { counterparts, guesses } as unknown as SimulationDetail['scenario'] })
+    expect(guessed(drafted())).toBe('')
+    expect(guessed(drafted('Losing the team.'))).toContain('did not say what worries Priya, so')
+    expect(guessed(drafted('Losing the team.', 'New joiners need help.'))).toContain(
+      'did not say what Priya has against it or what worries Priya, so',
+    )
   })
 
   it('says why when every conversation broke off', () => {

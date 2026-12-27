@@ -1,8 +1,11 @@
 """HTTP routes for the scenarios a user makes."""
 
-from convosim.builder import DraftFailed, draft_scenario
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from convosim.builder import Account, DraftFailed, draft_scenario, find_questions
 from convosim.models import Scenario
-from convosim.providers.base import ProviderError
+from convosim.providers.base import Provider, ProviderError
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 from pydantic_core import PydanticSerializationError
@@ -10,6 +13,7 @@ from pydantic_core import PydanticSerializationError
 from convosim_api import providers
 from convosim_api.lookup import find_provider, find_saved, get_store
 from convosim_api.schemas import (
+    AskAboutScenario,
     DescribeScenario,
     SavedScenario,
     SaveScenario,
@@ -20,15 +24,31 @@ from convosim_api.settings import Settings
 router = APIRouter(prefix="/api/scenarios")
 
 
+@router.post("/questions")
+async def ask_questions(body: AskAboutScenario, request: Request) -> list[str]:
+    """Asks for what a description leaves out. There may be nothing to ask."""
+    async with _opened(body.provider, request) as provider:
+        questions, _ = await find_questions(body.description, provider)
+    return questions
+
+
 @router.post("", status_code=201)
 async def create_scenario(body: DescribeScenario, request: Request) -> SavedScenario:
     """Drafts a scenario from a description and saves it."""
-    config = find_provider(body.provider)
+    async with _opened(body.provider, request) as provider:
+        draft = await draft_scenario(body.description, provider, answers=body.answers)
+    told = Account(body.description, body.answers).told
+    return await get_store(request).add_scenario(told, draft.scenario)
+
+
+@asynccontextmanager
+async def _opened(name: str, request: Request) -> AsyncGenerator[Provider]:
+    """Opens a provider, and answers with what went wrong when it cannot be used."""
     settings: Settings = request.app.state.settings
     try:
-        provider = providers.open_provider(config, fake_delay_s=settings.fake_delay_s)
+        provider = providers.open_provider(find_provider(name), fake_delay_s=settings.fake_delay_s)
         try:
-            draft = await draft_scenario(body.description, provider)
+            yield provider
         finally:
             await provider.aclose()
     except ProviderError as error:
@@ -39,7 +59,6 @@ async def create_scenario(body: DescribeScenario, request: Request) -> SavedScen
         ) from error
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
-    return await get_store(request).add_scenario(body.description.strip(), draft.scenario)
 
 
 @router.get("")

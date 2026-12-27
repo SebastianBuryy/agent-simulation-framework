@@ -6,7 +6,7 @@ import { Button, buttonClass, Segmented } from '../../components/Controls'
 import { Overview } from '../../components/Overview'
 import { Banner, Page } from '../../components/Page'
 import { isScored } from '../../lib/chart'
-import { addition, caveat, headline } from '../results'
+import { addition, caveat, guessed, headline } from '../results'
 import { expectation } from '../tradeoffs'
 import { Characters } from './Characters'
 import { Conversations } from './Conversations'
@@ -58,7 +58,7 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
             <p key={note}>{note}</p>
           ))}
         </div>
-        <p className="mt-3 max-w-[70ch] text-sm">{caveat(simulation)}</p>
+        <p className="mt-3 max-w-[70ch] text-sm">{`${caveat(simulation)} ${guessed(simulation)}`}</p>
       </Banner>
       {more && isAdding && (
         <div className="mt-6">

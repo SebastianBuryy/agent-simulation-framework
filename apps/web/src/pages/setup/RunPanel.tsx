@@ -1,13 +1,13 @@
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { queries, startSimulation, type Source } from '../../api/client'
-import type { ProviderInfo } from '../../api/generated/types.gen'
-import { Button, Select, Slider } from '../../components/Controls'
+import { Button, Slider } from '../../components/Controls'
 import type { Values } from '../../components/Filled'
+import { ModelSelect } from '../../components/ModelSelect'
 import { Card } from '../../components/Surface'
-import { firstReady } from '../../lib/providers'
+import { useProvider } from '../../components/useProvider'
 import { DEFAULT_CAP_USD, RunFacts } from './RunFacts'
 
 const DEFAULT_RUNS = 5
@@ -27,9 +27,7 @@ export function RunPanel({
   problem?: string
   beforeStart?: () => Promise<void>
 }) {
-  const { data: providers } = useSuspenseQuery(queries.providers)
-  const [chosen, setChosen] = useState<string>()
-  const provider = providers.find((p) => p.name === chosen) ?? firstReady(providers)
+  const { providers, provider, choose } = useProvider()
   const [wanted, setWanted] = useState(DEFAULT_RUNS)
   const runs = Math.min(wanted, provider?.max_runs_per_strategy ?? wanted)
   const navigate = useNavigate()
@@ -87,16 +85,11 @@ export function RunPanel({
         <Plan strategies={strategies} runs={runs} />
 
         <p className="mt-6 mb-1.5 text-sm font-medium">Model</p>
-        <Select
-          label="Model"
+        <ModelSelect
+          providers={providers}
           value={provider.name}
-          options={providers.map((option) => ({
-            value: option.name,
-            label: modelName(option),
-            detail: option.problem ?? whereItRuns(option),
-          }))}
           onChange={(name) => {
-            setChosen(name)
+            choose(name)
             start.reset()
           }}
         />
@@ -143,13 +136,4 @@ function Plan({ strategies, runs }: { strategies: number; runs: number }) {
       ))}
     </div>
   )
-}
-
-function modelName({ name, model }: ProviderInfo): string {
-  return name === 'fake' ? 'Demo' : model
-}
-
-function whereItRuns({ name, kind }: ProviderInfo): string {
-  if (name === 'fake') return 'Scripted replies, no model needed'
-  return kind === 'local' ? 'On this computer' : `Hosted by ${name}`
 }

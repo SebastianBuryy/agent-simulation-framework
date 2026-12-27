@@ -57,6 +57,17 @@ export function caveat(simulation: SimulationDetail): string {
   return `${early}${unscored}${reason}In simulation, on ${modelName(model)}. These people are made up, so treat this as practice, not a forecast.`
 }
 
+/** What the draft made up about the others, which the result depends on. */
+export function guessed({ scenario }: SimulationDetail): string {
+  const isGuess = (text?: string) => !!text && scenario.guesses.includes(text)
+  const unsaid = scenario.counterparts.flatMap(({ name, reason, worry }) => [
+    ...(isGuess(reason) ? [`what ${name} has against it`] : []),
+    ...(isGuess(worry) ? [`what worries ${name}`] : []),
+  ])
+  if (unsaid.length === 0) return ''
+  return `You did not say ${unsaid.join(' or ')}, so the draft guessed. If the guess is wrong, this result may be too.`
+}
+
 /** Ends an error message like a sentence, whether or not it already does. */
 function sentence(text: string | null): string {
   return text ? `${text.replace(/[.\s]+$/, '')}. ` : ''

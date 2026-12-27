@@ -516,6 +516,49 @@
         }
       }
     },
+    "/api/scenarios/questions": {
+      "post": {
+        "summary": "Ask Questions",
+        "description": "Asks for what a description leaves out. There may be nothing to ask.",
+        "operationId": "ask_questions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskAboutScenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Ask Questions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/scenarios": {
       "get": {
         "summary": "Get Scenarios",
@@ -813,6 +856,47 @@
         "title": "Answer",
         "description": "A common objection. `exchange` is None when no good reply turned up."
       },
+      "Answered": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "Answered",
+        "description": "One of our questions with its answer, which is blank when the user skipped it."
+      },
+      "AskAboutScenario": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "default": "ollama"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "AskAboutScenario"
+      },
       "Compromise": {
         "properties": {
           "statement": {
@@ -937,6 +1021,15 @@
             "type": "string",
             "title": "Provider",
             "default": "ollama"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/Answered"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Answers",
+            "default": []
           }
         },
         "type": "object",
@@ -1668,6 +1761,10 @@
             ],
             "title": "Kind"
           },
+          "recommended": {
+            "type": "boolean",
+            "title": "Recommended"
+          },
           "ready": {
             "type": "boolean",
             "title": "Ready"
@@ -1697,6 +1794,7 @@
           "name",
           "model",
           "kind",
+          "recommended",
           "ready",
           "problem",
           "max_runs_per_strategy",
@@ -2302,6 +2400,15 @@
             "default": {
               "max_turns": 12
             }
+          },
+          "guesses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guesses",
+            "description": "Texts of this scenario that a draft made up. One that was edited since matches nothing any more, and so is no longer a guess.",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -2319,7 +2426,8 @@
           "outcomes",
           "success_rule",
           "compromise",
-          "limits"
+          "limits",
+          "guesses"
         ],
         "title": "Scenario"
       },

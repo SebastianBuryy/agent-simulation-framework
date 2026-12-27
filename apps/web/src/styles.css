@@ -121,6 +121,23 @@
   line-height: 0.98;
   text-wrap: balance;
 }
+@utility field-on-navy {
+  display: block;
+  width: 100%;
+  resize: none;
+  field-sizing: content;
+  color: white;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.1);
+  transition: border-color 150ms;
+  &::placeholder {
+    color: rgb(255 255 255 / 0.65);
+  }
+  &:focus {
+    border-color: white;
+    outline: none;
+  }
+}
 @utility field {
   width: 100%;
   border-radius: 0.625rem;

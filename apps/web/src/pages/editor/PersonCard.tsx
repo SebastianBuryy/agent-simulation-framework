@@ -75,6 +75,7 @@ export function PersonCard({
               label={`Why ${name} is against it at first`}
               rows={2}
               value={person.reason ?? ''}
+              hints={about('reason')}
               onChange={(reason) => {
                 onChange({ ...person, reason })
               }}
@@ -83,6 +84,7 @@ export function PersonCard({
               label="What is really behind it"
               rows={2}
               value={person.worry ?? ''}
+              hints={about('worry')}
               onChange={(worry) => {
                 onChange({ ...person, worry })
               }}

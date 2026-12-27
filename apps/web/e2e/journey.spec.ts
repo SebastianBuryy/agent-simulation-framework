@@ -331,16 +331,40 @@ test('deleting takes two separate clicks and leaves nothing behind', async ({ pa
   await expect(page.getByText('This scenario does not exist.')).toBeVisible()
 })
 
+test('asks what is missing, then shows what the draft had to guess', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Describe your own').fill('My flatmate owes me money.')
+  await chooseDemo(page)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('group', { name: 'A few questions first' })).toBeVisible()
+  await expectSoundPage(page)
+  await page.getByLabel('What has Tom said').fill('It was too much.')
+  await page.getByRole('button', { name: 'Draft it' }).click()
+
+  await expect(page).toHaveURL(/\/scenarios\//)
+  const tom = page.getByRole('region', { name: 'Tom', exact: true })
+  const guess = tom.getByText('you did not say what might worry Tom')
+  await expect(guess).toBeVisible()
+  await expectSoundPage(page)
+  await tom.getByLabel('What is really behind it').fill('Tom lost his job in autumn.')
+  await expect(guess).toBeHidden()
+  await expect(page.getByRole('combobox', { name: 'Model' })).toHaveText('Demo')
+
+  await page.goto('/')
+  await expect(page.getByLabel('Describe your own')).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+})
+
 test('what you typed waits for you, and a late draft does not pull you away', async ({ page }) => {
   await page.goto('/')
   const box = page.getByLabel('Describe your own')
   await box.fill('My flatmate owes me money.')
+  await chooseDemo(page)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByLabel('What has Tom said').fill('It was too much.')
   await page.route('**/api/scenarios', async (route) => {
-    if (route.request().method() !== 'POST') return route.continue()
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-    // Never a real model, even if one is running.
-    const postData = { description: 'My flatmate owes me money.', provider: 'fake' }
-    await route.continue({ postData })
+    if (route.request().method() === 'POST') await new Promise((done) => setTimeout(done, 1500))
+    await route.continue()
   })
   const drafted = page.waitForResponse((response) => response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Draft it' }).click()
@@ -348,6 +372,7 @@ test('what you typed waits for you, and a late draft does not pull you away', as
   await page.getByLabel('Current salary').fill('81234')
   await page.goBack()
   await expect(box).toHaveValue('My flatmate owes me money.')
+  await expect(page.getByLabel('What has Tom said')).toHaveValue('It was too much.')
   await page.goForward()
   await expect(page.getByLabel('Current salary')).toHaveValue('81234')
   await drafted

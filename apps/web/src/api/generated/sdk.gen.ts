@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelSimulationData, CancelSimulationErrors, CancelSimulationResponses, CreateScenarioData, CreateScenarioErrors, CreateScenarioResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, GetEstimateData, GetEstimateErrors, GetEstimateResponses, GetEventsData, GetEventsErrors, GetEventsResponses, GetMoreEstimateData, GetMoreEstimateErrors, GetMoreEstimateResponses, GetProvidersData, GetProvidersResponses, GetRunData, GetRunErrors, GetRunResponses, GetScenarioData, GetScenarioErrors, GetScenarioResponses, GetScenariosData, GetScenariosResponses, GetSimulationData, GetSimulationErrors, GetSimulationResponses, GetSimulationsData, GetSimulationsResponses, GetTemplateData, GetTemplateErrors, GetTemplateResponses, GetTemplatesData, GetTemplatesResponses, RunMoreData, RunMoreErrors, RunMoreResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, StartSimulationData, StartSimulationErrors, StartSimulationResponses } from './types.gen';
+import type { AskQuestionsData, AskQuestionsErrors, AskQuestionsResponses, CancelSimulationData, CancelSimulationErrors, CancelSimulationResponses, CreateScenarioData, CreateScenarioErrors, CreateScenarioResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, GetEstimateData, GetEstimateErrors, GetEstimateResponses, GetEventsData, GetEventsErrors, GetEventsResponses, GetMoreEstimateData, GetMoreEstimateErrors, GetMoreEstimateResponses, GetProvidersData, GetProvidersResponses, GetRunData, GetRunErrors, GetRunResponses, GetScenarioData, GetScenarioErrors, GetScenarioResponses, GetScenariosData, GetScenariosResponses, GetSimulationData, GetSimulationErrors, GetSimulationResponses, GetSimulationsData, GetSimulationsResponses, GetTemplateData, GetTemplateErrors, GetTemplateResponses, GetTemplatesData, GetTemplatesResponses, RunMoreData, RunMoreErrors, RunMoreResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, StartSimulationData, StartSimulationErrors, StartSimulationResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -97,6 +97,20 @@ export const runMore = <ThrowOnError extends boolean = false>(options: Options<R
  * Get Events
  */
 export const getEvents = <ThrowOnError extends boolean = false>(options: Options<GetEventsData, ThrowOnError>): RequestResult<GetEventsResponses, GetEventsErrors, ThrowOnError> => (options.client ?? client).get<GetEventsResponses, GetEventsErrors, ThrowOnError>({ url: '/api/simulations/{simulation_id}/events', ...options });
+
+/**
+ * Ask Questions
+ *
+ * Asks for what a description leaves out. There may be nothing to ask.
+ */
+export const askQuestions = <ThrowOnError extends boolean = false>(options: Options<AskQuestionsData, ThrowOnError>): RequestResult<AskQuestionsResponses, AskQuestionsErrors, ThrowOnError> => (options.client ?? client).post<AskQuestionsResponses, AskQuestionsErrors, ThrowOnError>({
+    url: '/api/scenarios/questions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Get Scenarios

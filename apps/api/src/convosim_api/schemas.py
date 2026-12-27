@@ -5,8 +5,8 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from convosim.analysis.report import Report
-from convosim.builder import Hint
-from convosim.builder.draft import MAX_DESCRIPTION
+from convosim.builder import Answered, Hint
+from convosim.builder.account import MAX_DESCRIPTION
 from convosim.conversation.prompts import SYSTEM_SPEAKER
 from convosim.models import (
     OutcomeValue,
@@ -19,6 +19,9 @@ from convosim.models import (
 )
 from convosim.simulation import DEFAULT_RUNS_PER_STRATEGY
 from pydantic import BaseModel, Field, model_validator
+
+# More than there are questions.
+_MOST_ANSWERS = 10
 
 SimulationStatus = Literal["running", "finished", "cancelled", "interrupted", "failed"]
 
@@ -50,9 +53,13 @@ class _Request(BaseModel):
         return data  # pyright: ignore[reportUnknownVariableType]
 
 
-class DescribeScenario(_Request):
+class AskAboutScenario(_Request):
     description: str = Field(min_length=1, max_length=MAX_DESCRIPTION)
     provider: str = "ollama"
+
+
+class DescribeScenario(AskAboutScenario):
+    answers: list[Answered] = Field(default=[], max_length=_MOST_ANSWERS)
 
 
 class SaveScenario(BaseModel):
@@ -82,6 +89,7 @@ class ProviderInfo(BaseModel):
     name: str
     model: str
     kind: Literal["local", "hosted"]
+    recommended: bool
     ready: bool
     problem: str | None
     max_runs_per_strategy: int

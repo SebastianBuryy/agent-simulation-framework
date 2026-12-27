@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import * as sdk from './generated/sdk.gen'
-import type { Scenario } from './generated/types.gen'
+import type { AskAboutScenario, DescribeScenario, Scenario } from './generated/types.gen'
 
 /** An error whose message was written for the user by the API. */
 export class ApiError extends Error {}
@@ -83,14 +83,15 @@ export const queries = {
   run: (simulationId: string, runId: string) =>
     queryOptions({
       queryKey: ['simulations', simulationId, 'runs', runId],
-      queryFn: () =>
-        unwrap(sdk.getRun({ path: { simulation_id: simulationId, run_id: runId } })),
+      queryFn: () => unwrap(sdk.getRun({ path: { simulation_id: simulationId, run_id: runId } })),
       staleTime: Infinity,
     }),
 }
 
-export const createScenario = (body: { description: string; provider: string }) =>
-  unwrap(sdk.createScenario({ body }))
+/** Asks for what a description leaves out. */
+export const askQuestions = (body: AskAboutScenario) => unwrap(sdk.askQuestions({ body }))
+
+export const createScenario = (body: DescribeScenario) => unwrap(sdk.createScenario({ body }))
 
 export const saveScenario = (id: string, scenario: Scenario) =>
   unwrap(sdk.saveScenario({ path: { scenario_id: id }, body: { scenario } }))

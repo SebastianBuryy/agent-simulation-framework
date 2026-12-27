@@ -76,6 +76,36 @@ export type Answer = {
 };
 
 /**
+ * Answered
+ *
+ * One of our questions with its answer, which is blank when the user skipped it.
+ */
+export type Answered = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Answer
+     */
+    answer: string;
+};
+
+/**
+ * AskAboutScenario
+ */
+export type AskAboutScenario = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Provider
+     */
+    provider?: string;
+};
+
+/**
  * Compromise
  *
  * The least the protagonist would accept when the goal is out of reach.
@@ -148,6 +178,10 @@ export type DescribeScenario = {
      * Provider
      */
     provider?: string;
+    /**
+     * Answers
+     */
+    answers?: Array<Answered>;
 };
 
 /**
@@ -572,6 +606,10 @@ export type ProviderInfo = {
      */
     kind: 'local' | 'hosted';
     /**
+     * Recommended
+     */
+    recommended: boolean;
+    /**
      * Ready
      */
     ready: boolean;
@@ -891,6 +929,12 @@ export type Scenario = {
     success_rule: SuccessRule;
     compromise: Compromise | null;
     limits: Limits;
+    /**
+     * Guesses
+     *
+     * Texts of this scenario that a draft made up. One that was edited since matches nothing any more, and so is no longer a guess.
+     */
+    guesses: Array<string>;
 };
 
 /**
@@ -1750,6 +1794,33 @@ export type GetEventsResponses = {
 };
 
 export type GetEventsResponse = GetEventsResponses[keyof GetEventsResponses];
+
+export type AskQuestionsData = {
+    body: AskAboutScenario;
+    path?: never;
+    query?: never;
+    url: '/api/scenarios/questions';
+};
+
+export type AskQuestionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AskQuestionsError = AskQuestionsErrors[keyof AskQuestionsErrors];
+
+export type AskQuestionsResponses = {
+    /**
+     * Response Ask Questions
+     *
+     * Successful Response
+     */
+    200: Array<string>;
+};
+
+export type AskQuestionsResponse = AskQuestionsResponses[keyof AskQuestionsResponses];
 
 export type GetScenariosData = {
     body?: never;

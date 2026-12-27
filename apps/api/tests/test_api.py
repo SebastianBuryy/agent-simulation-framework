@@ -88,6 +88,7 @@ async def test_providers_report_readiness_without_leaking_keys(
     assert providers["openrouter"]["ready"] is False
     assert "OPENROUTER_API_KEY" in providers["openrouter"]["problem"]
     assert "secret-value" not in response.text
+    assert [name for name, p in providers.items() if p["recommended"]] == ["openrouter"]
 
 
 async def test_simulation_runs_to_a_report(client: httpx.AsyncClient) -> None:
@@ -260,12 +261,34 @@ async def describe(client: httpx.AsyncClient) -> dict[str, Any]:
 async def test_a_description_becomes_a_saved_scenario(client: httpx.AsyncClient) -> None:
     saved = await describe(client)
     assert saved["description"] == "My flatmate owes me money"
-    assert saved["hints"] == []
+    # The scripted draft is made up from start to end.
+    fields = [hint["field"] for hint in saved["hints"]]
+    assert fields == ["counterparts.0.reason", "counterparts.0.worry"]
     tom = saved["scenario"]["counterparts"][0]
     assert tom["traits"]["warmth"] == {"low": 3, "high": 5}
     (listed,) = (await client.get("/api/scenarios")).json()
     assert (listed["id"], listed["title"]) == (saved["id"], saved["scenario"]["title"])
     assert (await client.get(f"/api/scenarios/{saved['id']}")).json() == saved
+
+
+async def test_asks_about_a_description_before_it_is_drafted(client: httpx.AsyncClient) -> None:
+    body = {"description": "My flatmate owes me money", "provider": "fake"}
+    response = await client.post("/api/scenarios/questions", json=body)
+    assert response.status_code == 200, response.text
+    assert 3 <= len(response.json()) <= 5
+    assert all(question.endswith("?") for question in response.json())
+
+
+async def test_the_answers_are_kept_with_the_description(client: httpx.AsyncClient) -> None:
+    answers = [
+        {"question": "What has he said?", "answer": "That it was too much"},
+        {"question": "What might worry him?", "answer": ""},
+    ]
+    body = {"description": "My flatmate owes me money", "provider": "fake", "answers": answers}
+    response = await client.post("/api/scenarios", json=body)
+    assert response.status_code == 201, response.text
+    assert "That it was too much" in response.json()["description"]
+    assert "What might worry him?" not in response.json()["description"]
 
 
 async def test_edits_are_checked_and_come_back_with_hints(client: httpx.AsyncClient) -> None:
