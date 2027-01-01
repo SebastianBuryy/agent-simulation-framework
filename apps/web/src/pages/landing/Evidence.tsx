@@ -1,5 +1,5 @@
 import { Anchor } from './Anchor'
-import { Problems } from './Problems'
+import { Checks } from './Checks'
 
 const PLAYED = 20
 /** How often people agreed, from "People who decide for themselves" in docs/lessons.md. */
@@ -60,7 +60,7 @@ export function Evidence() {
         Played by DeepSeek V4.1 Flash, each time in scenarios that the rules weren’t tuned on.
       </p>
 
-      <Problems />
+      <Checks />
     </section>
   )
 }

@@ -85,15 +85,15 @@
     margin-top: 1rem;
     font-size: 0.95rem;
   }
-  .problems-title {
+  .checks-title {
     max-width: 22em;
     margin-top: 12vh;
     font-size: clamp(1.5rem, 2.3vw, 2.8rem);
   }
   /* What a model did, crossed out, and next to it what happens now. */
-  .problems {
+  .checks {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.2rem;
     margin-top: 2.6rem;
     > li {
@@ -116,9 +116,8 @@
   }
   .exhibit {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(10.75rem, 1fr);
     gap: 0.5rem;
-    min-height: 13rem;
     line-height: 1.35;
     > div {
       display: flex;
@@ -157,12 +156,6 @@
       letter-spacing: -0.02em;
       line-height: 1.2;
     }
-    .figure {
-      font-size: clamp(1.9rem, 3.4vw, 4rem);
-      font-stretch: 125%;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
-    }
     s {
       text-decoration: line-through 0.12em transparent;
       transition: text-decoration-color 0.5s 0.4s;
@@ -172,11 +165,11 @@
       color: #23150a;
     }
   }
-  .problems [data-seen='false'] [data-side='right'] {
+  .checks [data-seen='false'] [data-side='right'] {
     opacity: 0;
-    transform: translateX(-1.5rem);
+    transform: translateY(-1.5rem);
   }
-  .problems [data-seen='true'] s {
+  .checks [data-seen='true'] s {
     text-decoration-color: #ff8f7d;
   }
 }
@@ -301,8 +294,11 @@
 
 @media (max-width: 1000px) {
   .night .evidence .tests,
-  .night .evidence .problems {
+  .night .evidence .checks {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .night .evidence .exhibit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .night .cost dl {
     grid-template-columns: 1fr 1fr;
@@ -317,11 +313,10 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 0.2rem;
     }
-    .problems > li {
+    .checks > li {
       padding: 0.7rem 0.7rem 1.4rem;
     }
     .exhibit {
-      min-height: 11rem;
       > div {
         padding: 0.9rem;
       }
@@ -329,8 +324,8 @@
         font-size: 0.78rem;
         white-space: nowrap;
       }
-      s:not(.figure),
-      strong:not(.figure) {
+      s,
+      strong {
         font-size: 1rem;
       }
     }
