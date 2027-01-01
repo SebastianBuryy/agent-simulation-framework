@@ -90,23 +90,94 @@
     margin-top: 12vh;
     font-size: clamp(1.5rem, 2.3vw, 2.8rem);
   }
+  /* What a model did, crossed out, and next to it what happens now. */
   .problems {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2.4rem 4vw;
+    gap: 1.2rem;
     margin-top: 2.6rem;
-    li {
-      padding-top: 1.1rem;
-      border-top: 2px solid var(--warm);
+    > li {
+      padding: 1.1rem 1.1rem 1.8rem;
+      border-radius: 1.8rem;
+      background: rgb(10 16 60 / 0.42);
     }
     h4 {
-      font-size: 1.2rem;
+      margin: 1.5rem 0.9rem 0;
+      font-size: 1.35rem;
       font-weight: 600;
+      font-stretch: 112%;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    .soft {
+      max-width: 38em;
+      margin: 0.4rem 0.9rem 0;
+    }
+  }
+  .exhibit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    min-height: 13rem;
+    line-height: 1.35;
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1.1rem 1.2rem 1.2rem;
+      border-radius: 1.1rem;
+      background: rgb(140 156 255 / 0.16);
+      transition:
+        opacity 0.7s 0.9s,
+        transform 0.7s 0.9s var(--ease);
     }
     p {
-      max-width: 36em;
-      margin-top: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: auto;
+      font-size: 0.9rem;
+      font-weight: 560;
     }
+    svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      stroke-width: 2.6;
+    }
+    q {
+      font-size: 1.05rem;
+      quotes: '“' '”';
+    }
+    s,
+    strong {
+      width: fit-content;
+      font-size: clamp(1.15rem, 1.5vw, 1.8rem);
+      font-weight: 600;
+      font-stretch: 112%;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .figure {
+      font-size: clamp(1.9rem, 3.4vw, 4rem);
+      font-stretch: 125%;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+    s {
+      text-decoration: line-through 0.12em transparent;
+      transition: text-decoration-color 0.5s 0.4s;
+    }
+    [data-side='right'] {
+      background: linear-gradient(150deg, #ffe3ba, #ffc185);
+      color: #23150a;
+    }
+  }
+  .problems [data-seen='false'] [data-side='right'] {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+  .problems [data-seen='true'] s {
+    text-decoration-color: #ff8f7d;
   }
 }
 
@@ -116,43 +187,90 @@
   .lede {
     margin-top: 1.4rem;
   }
-  figure {
-    margin-top: 7vh;
-  }
-  /* Every piece is one conversation, as long as it took. */
-  .run {
-    > div {
+  /* Both recordings start together, and take as long as they did, 185 times faster. */
+  .race {
+    display: grid;
+    gap: 3rem;
+    margin-top: 8vh;
+    p {
       display: flex;
-      gap: 2px;
-      height: 3.4rem;
-      margin-block: 0.7rem;
-    }
-    i {
-      flex: 1 1 0;
-      min-width: 0;
-      border-radius: 4px;
-      background: #93a2ff;
-      &[data-met='true'] {
-        background: linear-gradient(#ffdcab, #ffab6b);
-      }
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.1rem 0.9rem;
     }
     b {
-      margin-right: 0.3rem;
-      font-size: clamp(1.5rem, 2.3vw, 2.8rem);
       font-weight: 560;
-      font-stretch: 122%;
-      letter-spacing: -0.03em;
+      font-stretch: 125%;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
     }
   }
-  .run[data-short] {
+  .together {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.2rem, 2.5vw, 3.5rem);
     > div {
+      display: grid;
+      flex: none;
+      gap: 0.35rem;
       width: calc(var(--share) * 100%);
-      margin-top: 1rem;
     }
-    i {
-      background: linear-gradient(#fff1d9, #ffc98c);
-      box-shadow: 0 0 22px rgb(255 190 120 / 0.75);
+    b {
+      width: 100%;
+      font-size: clamp(2.4rem, 6vw, 7.6rem);
+      color: #ffd9a8;
     }
+    .wave {
+      height: clamp(1.5rem, 2vw, 2.4rem);
+    }
+    .bright {
+      transition-duration: 1s;
+    }
+  }
+  .alone {
+    b {
+      font-size: clamp(1.5rem, 2.3vw, 2.8rem);
+    }
+    .wave {
+      height: clamp(4rem, 6vw, 7rem);
+      margin-top: 0.8rem;
+    }
+    .bright {
+      transition-duration: calc(1s / var(--share));
+    }
+  }
+  .wave {
+    position: relative;
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      /* Its own layer, so the wave is drawn once and not for every step of the reveal. */
+      will-change: transform;
+    }
+    path {
+      fill: none;
+      stroke: #a9b5ff;
+      stroke-width: clamp(1px, 0.17vw, 4px);
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      &[data-met] {
+        stroke: #ffc583;
+      }
+    }
+    .faint {
+      opacity: 0.25;
+    }
+    .bright {
+      clip-path: inset(-10% 100% -10% 0);
+      transition-property: clip-path;
+      transition-timing-function: linear;
+    }
+  }
+  .race[data-seen='true'] .bright {
+    clip-path: inset(-10% 0 -10% 0);
   }
   dl {
     display: grid;
@@ -175,6 +293,7 @@
     }
     dt {
       max-width: 15em;
+      text-wrap: balance;
       line-height: 1.4;
     }
   }
@@ -198,11 +317,22 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 0.2rem;
     }
-  }
-  .night .cost .run i {
-    border-radius: 2px;
-  }
-  .night .cost .run > div {
-    gap: 1px;
+    .problems > li {
+      padding: 0.7rem 0.7rem 1.4rem;
+    }
+    .exhibit {
+      min-height: 11rem;
+      > div {
+        padding: 0.9rem;
+      }
+      p {
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+      s:not(.figure),
+      strong:not(.figure) {
+        font-size: 1rem;
+      }
+    }
   }
 }

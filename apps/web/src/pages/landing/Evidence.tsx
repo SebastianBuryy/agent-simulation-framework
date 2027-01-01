@@ -1,4 +1,5 @@
 import { Anchor } from './Anchor'
+import { Problems } from './Problems'
 
 const PLAYED = 20
 /** How often people agreed, from "People who decide for themselves" in docs/lessons.md. */
@@ -19,29 +20,6 @@ const PEOPLE = [
   'Easygoing, pushed',
   'Stubborn, listened to',
   'Stubborn, pushed',
-]
-
-const PROBLEMS = [
-  {
-    problem: 'They report deals nobody made',
-    answer:
-      'The judge has to quote the yes, and code checks that somebody said it. It agreed with our own labels on 89 of 95 conversations.',
-  },
-  {
-    problem: 'They can’t do percentages',
-    answer:
-      'A raise from £70,000 to £77,600 came back as 11.71 percent. Now the model copies the figure, and code works out the 10.86.',
-  },
-  {
-    problem: 'They like their own advice',
-    answer:
-      'Asked to pick a line for you and to rate it, one chose lines that had made people angrier. Picking and checking are now separate questions.',
-  },
-  {
-    problem: 'They make things up',
-    answer:
-      'Every line in your plan is copied from a conversation, and code compares it word for word.',
-  },
 ]
 
 export function Evidence() {
@@ -82,15 +60,7 @@ export function Evidence() {
         Played by DeepSeek V4.1 Flash, each time in scenarios that the rules weren’t tuned on.
       </p>
 
-      <h3 className="problems-title">What else models get wrong, and what the engine does about it</h3>
-      <ul className="problems">
-        {PROBLEMS.map(({ problem, answer }) => (
-          <li key={problem}>
-            <h4>{problem}</h4>
-            <p className="soft">{answer}</p>
-          </li>
-        ))}
-      </ul>
+      <Problems />
     </section>
   )
 }
