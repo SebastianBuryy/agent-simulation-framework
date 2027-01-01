@@ -1,4 +1,4 @@
-import { copyFileSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import type {
@@ -58,10 +58,6 @@ export function savedApi(): Plugin {
       for (const [fileName, source] of answers()) {
         this.emitFile({ type: 'asset', fileName, source })
       }
-    },
-    // A file server answers an unknown path with this page, and the app then finds its way.
-    writeBundle({ dir }) {
-      if (dir) copyFileSync(join(dir, 'index.html'), join(dir, '404.html'))
     },
   }
 }

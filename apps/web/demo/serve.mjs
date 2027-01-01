@@ -1,4 +1,4 @@
-// Serves the built demo the way GitHub Pages does: files, and 404.html for any other path.
+// Serves the built demo the way Cloudflare Pages does: files, and index.html for any other path.
 // Usage: node demo/serve.mjs [port]
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -21,8 +21,8 @@ createServer((request, response) => {
   const asked = join(ROOT, normalize(decodeURIComponent(pathname)))
   const file = pathname.endsWith('/') ? join(asked, 'index.html') : asked
   const isFound = file.startsWith(ROOT) && existsSync(file) && statSync(file).isFile()
-  const sent = isFound ? file : join(ROOT, '404.html')
-  response.writeHead(isFound ? 200 : 404, {
+  const sent = isFound ? file : join(ROOT, 'index.html')
+  response.writeHead(200, {
     'content-type': TYPES[extname(sent)] ?? 'application/octet-stream',
   })
   createReadStream(sent).pipe(response)

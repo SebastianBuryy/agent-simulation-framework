@@ -27,10 +27,8 @@ test.beforeEach(({ page }) => {
     const isResource = message.text().startsWith('Failed to load resource')
     if (message.type() === 'error' && !isResource) errors.push(message.text())
   })
-  // A page that is opened directly comes with a 404, because a static host only knows `index.html`.
   page.on('response', (response) => {
-    const isPage = response.request().isNavigationRequest()
-    if (response.status() >= 400 && !isPage) errors.push(response.url())
+    if (response.status() >= 400) errors.push(response.url())
   })
 })
 test.afterEach(() => expect(errors).toEqual([]))
@@ -75,6 +73,15 @@ test('the footer leads back to the start of the night', async ({ page }) => {
   await expect(page.locator('.clock')).toHaveText('23:48')
 })
 
+test('the footer leads to the privacy page', async ({ page }) => {
+  await page.goto('/#conversations')
+  await page.getByRole('link', { name: 'Privacy' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+  await expectSoundPage(page)
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+})
+
 test('a link to a section opens there', async ({ page }) => {
   await page.goto('/#architecture')
   await expect
@@ -96,7 +103,13 @@ test('a link to a section still opens there when the font comes late', async ({ 
 
 test('leads to the report and back, and leaves no styles behind', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Open the full report' }).click()
+  const report = page.getByRole('link', { name: 'Open the full report' })
+  // The router remembers where it was once it has heard of the scroll, which takes a frame or two.
+  await report.scrollIntoViewIfNeeded()
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  )
+  await report.click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/: \d+ of \d+/)
   await expect(page.getByRole('button', { name: 'Run more' })).toHaveCount(0)
   await expect(page.locator('html')).not.toHaveClass(/is-night/)

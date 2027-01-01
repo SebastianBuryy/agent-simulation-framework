@@ -68,7 +68,7 @@ npm run demo:build
 npm run demo:serve
 ```
 
-`npm run demo:save` replaces the saved simulations with the newest finished one for each template from the app on port 8000. Read them before you commit them, because everything in them becomes public. The "demo" workflow puts the demo on GitHub Pages. It only runs when you start it from the Actions tab, and Pages has to be set to "GitHub Actions" in the settings of the repository.
+`npm run demo:save` replaces the saved simulations with the newest finished one for each template from the app on port 8000. Read them before you commit them, because everything in them becomes public. The build in `dist-demo` is plain files, so any static host will do. On Cloudflare Pages, set the root directory to `apps/web`, the build command to `npm run demo:build`, the output directory to `dist-demo` and the environment variable `NODE_VERSION` to 24.
 
 ### Command line
 
@@ -133,6 +133,10 @@ uv run convosim run --template salary_negotiation --provider openrouter --runs 2
 For Groq, set `GROQ_API_KEY` and use `--provider groq`. Its free plan allows too few requests for 25 runs.
 
 Keys are read from the environment and are never written to disk by convosim.
+
+## Privacy
+
+What you write is saved in `convosim.db`, in the folder you start the app from, and the project never receives it. With a local model it stays on your computer. With a hosted model it is sent to the provider you chose, under your own account, so leave out names and details that identify people. Every scenario and report has a Delete button. To delete everything, close the app and delete `convosim.db`, along with any files next to it whose names start the same way.
 
 ## CLI reference
 
