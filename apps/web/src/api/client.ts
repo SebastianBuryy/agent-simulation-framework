@@ -106,6 +106,11 @@ export async function deleteScenario(id: string): Promise<void> {
   if (error) throw new ApiError('It could not be deleted. Try again.')
 }
 
+export async function deleteSimulation(id: string): Promise<void> {
+  const { error } = await sdk.deleteSimulation({ path: { simulation_id: id } })
+  if (error) throw new ApiError('It could not be deleted. Try again.')
+}
+
 export const startSimulation = (body: Parameters<typeof sdk.startSimulation>[0]['body']) =>
   unwrap(sdk.startSimulation({ body }))
 

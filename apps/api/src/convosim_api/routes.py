@@ -190,6 +190,17 @@ async def cancel_simulation(simulation_id: str, request: Request) -> SimulationD
     return await _simulation(request, simulation_id)
 
 
+@router.delete("/simulations/{simulation_id}", status_code=204)
+async def delete_simulation(simulation_id: str, request: Request) -> None:
+    """Deletes the simulation with all its conversations. The scenario stays."""
+    # Nobody can add conversations to it in the meantime.
+    async with request.app.state.start_lock:
+        await _simulation(request, simulation_id)
+        if _runner(request).is_running(simulation_id):
+            raise HTTPException(409, "This simulation is still running. Stop it first.")
+        await get_store(request).delete(simulation_id)
+
+
 async def _find_addition(
     request: Request, simulation_id: str, runs_per_strategy: int
 ) -> tuple[SimulationDetail, ProviderConfig, list[Run], int]:

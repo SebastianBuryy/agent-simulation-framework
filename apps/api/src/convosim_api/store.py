@@ -196,6 +196,11 @@ class Store:
         async with self._session() as session:
             return [Run.model_validate(data) for data in await session.scalars(query)]
 
+    async def delete(self, simulation_id: str) -> None:
+        """Deletes a simulation. The database deletes its runs with it."""
+        async with self._session.begin() as session:
+            await session.execute(delete(SimulationRow).where(SimulationRow.id == simulation_id))
+
     async def add_scenario(self, description: str, scenario: Scenario) -> SavedScenario:
         row = ScenarioRow(
             id=uuid.uuid4().hex[:12],
@@ -287,4 +292,6 @@ def _configure_sqlite(connection: Any, _record: Any) -> None:
     cursor.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}")
     cursor.execute("PRAGMA foreign_keys = ON")
     cursor.execute("PRAGMA journal_mode = WAL")
+    # Overwrites what is deleted. Otherwise people's words stay in the file until it is reused.
+    cursor.execute("PRAGMA secure_delete = ON")
     cursor.close()

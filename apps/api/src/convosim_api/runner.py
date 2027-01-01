@@ -73,6 +73,9 @@ class Runner:
     def is_busy(self) -> bool:
         return bool(self._live)
 
+    def is_running(self, simulation_id: str) -> bool:
+        return simulation_id in self._live
+
     def start(
         self,
         simulation_id: str,

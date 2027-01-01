@@ -193,6 +193,30 @@ async def test_cancel_keeps_finished_runs(slow_client: httpx.AsyncClient) -> Non
     assert again.status_code == 409
 
 
+async def test_a_deleted_simulation_leaves_nothing_behind(client: httpx.AsyncClient) -> None:
+    simulation_id = await start(client)
+    done = await wait_until_done(client, simulation_id)
+    other_id = await start(client)
+    await wait_until_done(client, other_id)
+    url = f"/api/simulations/{simulation_id}"
+
+    assert (await client.delete(url)).status_code == 204
+
+    assert (await client.get(url)).status_code == 404
+    assert (await client.get(f"{url}/runs/{done['runs'][0]['id']}")).status_code == 404
+    assert (await client.delete(url)).status_code == 404
+    left = (await client.get("/api/simulations")).json()
+    assert [simulation["id"] for simulation in left] == [other_id]
+
+
+async def test_a_running_simulation_is_not_deleted(slow_client: httpx.AsyncClient) -> None:
+    simulation_id = await start(slow_client, runs_per_strategy=10)
+    url = f"/api/simulations/{simulation_id}"
+    assert (await slow_client.delete(url)).status_code == 409
+    await slow_client.post(f"{url}/cancel")
+    assert (await slow_client.delete(url)).status_code == 204
+
+
 async def test_cancel_straight_after_starting(slow_client: httpx.AsyncClient) -> None:
     simulation_id = await start(slow_client)
     response = await slow_client.post(f"/api/simulations/{simulation_id}/cancel")

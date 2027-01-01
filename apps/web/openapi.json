@@ -264,6 +264,37 @@
             }
           }
         }
+      },
+      "delete": {
+        "summary": "Delete Simulation",
+        "description": "Deletes the simulation with all its conversations. The scenario stays.",
+        "operationId": "delete_simulation",
+        "parameters": [
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/simulations/{simulation_id}/runs/{run_id}": {

@@ -1,8 +1,11 @@
-import { Link } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Tabs } from 'radix-ui'
 import { useState } from 'react'
+import { deleteSimulation, queries } from '../../api/client'
 import type { SimulationDetail } from '../../api/generated/types.gen'
 import { Button, buttonClass, Segmented } from '../../components/Controls'
+import { DeleteButton } from '../../components/DeleteButton'
 import { Overview } from '../../components/Overview'
 import { Banner, Page } from '../../components/Page'
 import { isScored } from '../../lib/chart'
@@ -51,6 +54,7 @@ export function Report({ simulation }: { simulation: SimulationDetail }) {
               </Button>
             )}
             <Again simulation={simulation} />
+            {!IS_DEMO && <Delete id={simulation.id} />}
           </div>
         }
       >
@@ -95,6 +99,20 @@ function Again({ simulation }: { simulation: SimulationDetail }) {
     <Link to="/rehearse/$templateId" params={{ templateId }} className={buttonClass()}>
       {IS_DEMO ? 'See the people and approaches' : 'Run again'}
     </Link>
+  )
+}
+
+function Delete({ id }: { id: string }) {
+  const client = useQueryClient()
+  const navigate = useNavigate()
+  return (
+    <DeleteButton
+      onDelete={() => deleteSimulation(id)}
+      onDeleted={async () => {
+        await navigate({ to: '/' })
+        client.removeQueries({ queryKey: queries.simulation(id).queryKey })
+      }}
+    />
   )
 }
 

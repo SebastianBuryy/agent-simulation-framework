@@ -143,6 +143,27 @@ test('conversations can be added to a finished simulation', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Where it went wrong' })).toBeVisible()
 })
 
+test('a report can be deleted for good', async ({ page }) => {
+  await page.goto('/rehearse/salary_negotiation')
+  await chooseDemo(page)
+  await page.getByRole('button', { name: 'Start simulation' }).click()
+  await page.getByRole('button', { name: 'Delete' }).click({ timeout: 20_000 })
+  const report = new URL(page.url()).pathname
+  await page.getByRole('button', { name: 'Delete for good' }).click()
+
+  await expect(page.getByRole('heading', { name: /dreading/ })).toBeVisible()
+  await expect(page.locator(`a[href="${report}"]`)).toHaveCount(0)
+  await page.goBack()
+  await expect(page.getByText('This simulation does not exist.')).toBeVisible()
+})
+
+test('the privacy page can be read where a conversation is described', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Privacy' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+  await expectSoundPage(page)
+})
+
 test('stopping keeps the finished conversations', async ({ page }) => {
   await page.goto('/rehearse/layoff_notice')
   await chooseDemo(page)

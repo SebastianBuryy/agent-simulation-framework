@@ -1,11 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Plus, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { deleteScenario, queries } from '../../api/client'
 import type { Hint, Persona, Scenario } from '../../api/generated/types.gen'
 import { Button } from '../../components/Controls'
+import { DeleteButton } from '../../components/DeleteButton'
 import { Page } from '../../components/Page'
 import { Card } from '../../components/Surface'
 import { RunPanel } from '../setup/RunPanel'
@@ -200,34 +201,17 @@ function Approaches({
   )
 }
 
-/** Asks once more before deleting. */
 function Delete({ id }: { id: string }) {
-  const [isSure, setIsSure] = useState(false)
   const client = useQueryClient()
   const navigate = useNavigate()
-  const remove = useMutation({
-    mutationFn: () => deleteScenario(id),
-    onSuccess: async () => {
-      // Changes that were not saved yet have nowhere to go.
-      await navigate({ to: '/', ignoreBlocker: true })
-      client.removeQueries({ queryKey: queries.scenario(id).queryKey })
-    },
-  })
   return (
-    <Button
-      disabled={remove.isPending}
-      onBlur={() => {
-        setIsSure(false)
+    <DeleteButton
+      onDelete={() => deleteScenario(id)}
+      onDeleted={async () => {
+        // Changes that were not saved yet have nowhere to go.
+        await navigate({ to: '/', ignoreBlocker: true })
+        client.removeQueries({ queryKey: queries.scenario(id).queryKey })
       }}
-      onClick={(event) => {
-        // The second half of a double click is not an answer.
-        if (event.detail > 1) return
-        if (isSure) remove.mutate()
-        else setIsSure(true)
-      }}
-    >
-      <Trash2 className="size-4" aria-hidden="true" />
-      {remove.error?.message ?? (isSure ? 'Delete for good' : 'Delete')}
-    </Button>
+    />
   )
 }

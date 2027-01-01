@@ -1594,6 +1594,36 @@ export type StartSimulationResponses = {
 
 export type StartSimulationResponse = StartSimulationResponses[keyof StartSimulationResponses];
 
+export type DeleteSimulationData = {
+    body?: never;
+    path: {
+        /**
+         * Simulation Id
+         */
+        simulation_id: string;
+    };
+    query?: never;
+    url: '/api/simulations/{simulation_id}';
+};
+
+export type DeleteSimulationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteSimulationError = DeleteSimulationErrors[keyof DeleteSimulationErrors];
+
+export type DeleteSimulationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSimulationResponse = DeleteSimulationResponses[keyof DeleteSimulationResponses];
+
 export type GetSimulationData = {
     body?: never;
     path: {
