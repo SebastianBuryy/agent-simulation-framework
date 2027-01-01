@@ -32,14 +32,12 @@ All 66 of Mia's conversations took about three minutes and $0.11 to play and jud
 
 Language models like to agree. Ask one to play a stubborn friend, and a few polite messages win him over. So the model never decides whether someone gives in.
 
-```mermaid
-flowchart LR
-    A[You say something] --> B[A model reads it:<br>six yes or no questions]
-    B --> C[Code keeps the score]
-    C --> D[Code picks the move:<br>object, open up, agree, leave]
-    D --> E[A model finds the words]
-    E --> A
-```
+Each time you say something to them:
+
+1. **The model reads it** and answers six yes or no questions, such as whether you answered their reason or pressed them.
+2. **Code keeps the score.**
+3. **Code picks their move:** object, open up, offer a part, agree or leave.
+4. **The model finds the words** for that move.
 
 People differ in how open and how patient they are, and most have a worry they don't mention at first. Good answers earn points, pressure takes them away, and no single message wins anyone over.
 
