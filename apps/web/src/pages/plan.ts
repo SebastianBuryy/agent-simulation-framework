@@ -3,7 +3,7 @@ import { isScored } from '../lib/chart'
 import { words } from '../lib/format'
 import { TRAITS } from '../lib/traits'
 
-export const ORIGIN = 'From simulated conversations. Practice, not a forecast.'
+export const ORIGIN = 'From conversations simulated with convosim.'
 
 /** One thing to be ready for, with the messages that show how it went. */
 export type Step = {

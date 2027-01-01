@@ -198,21 +198,19 @@ def test_failure_points_unique_and_from_failed_runs(minimal_scenario: Scenario) 
     assert strategy.failure_points == ["Budget came up", "Dana stalled"]
 
 
-def test_comparison_note_opens_with_the_best_and_says_when_its_lead_is_unclear(
+def test_comparison_note_opens_with_the_best_and_suggests_more_when_it_is_close(
     minimal_scenario: Scenario,
 ) -> None:
     runs = [*batch("direct", 6, 10), *batch("soft", 5, 10)]
     assert build_report(minimal_scenario, runs).comparison_note == (
-        "direct met the goal most often in simulation, but its lead over soft (5 of 10) is too "
-        "small to be sure of. Run more to separate them."
+        "direct met the goal most often, ahead of soft (5 of 10). Run more to firm up the lead."
     )
 
 
 def test_comparison_note_clear(minimal_scenario: Scenario) -> None:
     runs = [*batch("direct", 95, 100), *batch("soft", 10, 100), *batch("vague", 5, 100)]
     assert build_report(minimal_scenario, runs).comparison_note == (
-        "direct met the goal most often in simulation, clearly more than soft (10 of 100) and "
-        "vague (5 of 100)."
+        "direct met the goal most often, clearly more than soft (10 of 100) and vague (5 of 100)."
     )
 
 
@@ -221,29 +219,26 @@ def test_comparison_note_reports_a_clear_loser_behind_a_close_second(
 ) -> None:
     runs = [*batch("direct", 16, 20), *batch("soft", 15, 20), *batch("vague", 1, 20)]
     assert build_report(minimal_scenario, runs).comparison_note == (
-        "direct met the goal most often in simulation, clearly more than vague (1 of 20). "
-        "Its lead over soft (15 of 20) is too small to be sure of. Run more to separate them."
+        "direct met the goal most often, clearly more than vague (1 of 20). "
+        "soft (15 of 20) came closest. Run more to firm up the lead."
     )
 
 
 def test_comparison_note_does_not_ask_for_more_than_the_limit(minimal_scenario: Scenario) -> None:
     runs = [*batch("direct", 60, 100), *batch("soft", 58, 100)]
-    assert build_report(minimal_scenario, runs).comparison_note.endswith("to be sure of.")
+    assert build_report(minimal_scenario, runs).comparison_note.endswith("soft (58 of 100).")
 
 
 def test_comparison_note_does_not_name_a_best_among_equals(minimal_scenario: Scenario) -> None:
     runs = [*batch("direct", 5, 10), *batch("soft", 5, 10)]
     assert build_report(minimal_scenario, runs).comparison_note == (
-        "No approach did best in simulation: direct (5 of 10) and soft (5 of 10) came out level, "
-        "so they are not clearly different. Run more to separate them."
+        "direct (5 of 10) and soft (5 of 10) came out level. Run more to separate them."
     )
 
 
 def test_comparison_note_when_nothing_worked(minimal_scenario: Scenario) -> None:
     runs = [*batch("direct", 0, 10), *batch("soft", 0, 10)]
-    assert build_report(minimal_scenario, runs).comparison_note == (
-        "No approach met the goal in simulation, so none can be recommended over another."
-    )
+    assert build_report(minimal_scenario, runs).comparison_note == ("No approach met the goal.")
 
 
 def test_comparison_note_needs_two_scored_strategies(minimal_scenario: Scenario) -> None:

@@ -167,13 +167,13 @@ def _failure_points(scored: Iterable[Run]) -> list[str]:
 
 
 def _comparison_note(strategies: Sequence[StrategyReport]) -> str:
-    """Names the best strategy and says how sure its lead over each of the others is."""
+    """Names the best strategy. Only a lead that chance hardly explains is called clear."""
     ranked = [s for s in strategies if s.success_rate is not None]
     if len(ranked) < 2:
         return ""
     best, *others = ranked
     if best.successes == 0:
-        return "No approach met the goal in simulation, so none can be recommended over another."
+        return "No approach met the goal."
     # The best is only known afterwards, so any pair could have been the one compared.
     pairs = math.comb(len(ranked), 2)
     beaten = [
@@ -188,24 +188,17 @@ def _comparison_note(strategies: Sequence[StrategyReport]) -> str:
     level = [other for other in others if other.success_rate == best.success_rate]
     close = [other for other in others if other not in beaten]
     if level:
-        notes = [
-            f"No approach did best in simulation: {_with_counts([best, *level])} came out level, "
-            "so they are not clearly different."
-        ]
+        notes = [f"{_with_counts([best, *level])} came out level."]
     elif beaten:
         notes = [
-            f"{best.strategy} met the goal most often in simulation, clearly more than "
-            f"{_with_counts(beaten)}."
+            f"{best.strategy} met the goal most often, clearly more than {_with_counts(beaten)}."
         ]
         if close:
-            notes.append(f"Its lead over {_with_counts(close)} is too small to be sure of.")
+            notes.append(f"{_with_counts(close)} came closest.")
     else:
-        notes = [
-            f"{best.strategy} met the goal most often in simulation, but its lead over "
-            f"{_with_counts(close)} is too small to be sure of."
-        ]
+        notes = [f"{best.strategy} met the goal most often, ahead of {_with_counts(close)}."]
     if close and best.runs_total < MAX_RUNS_PER_STRATEGY:
-        notes.append("Run more to separate them.")
+        notes.append("Run more to separate them." if level else "Run more to firm up the lead.")
     if level and beaten:
         notes.append(f"{best.strategy} was clearly better than {_with_counts(beaten)}.")
     return " ".join(notes)

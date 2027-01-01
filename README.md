@@ -6,7 +6,7 @@ convosim is a conversation simulator for high-stakes talks such as asking for a 
 
 ## Prepare, not predict
 
-Results are labelled "in simulation" on purpose. The personas are model-generated, so the numbers show how a strategy behaves against a plausible counterpart, not what will happen in real life. Use them to find weak spots and rehearse responses. Every report shows its sample size and confidence intervals, and it says so when two strategies are not clearly different.
+The people are simulated, so the numbers show how a strategy holds up against a plausible counterpart. Use them to find weak spots and rehearse responses. Every report shows its counts and confidence intervals, and calls one strategy clearly better only when chance hardly explains the lead.
 
 ## Status
 

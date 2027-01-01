@@ -16,7 +16,7 @@ The authoritative design is `docs/superpowers/specs/2026-12-21-conversation-simu
 
 ## Product principles (these affect code and copy)
 
-- **Prepare, don't predict.** Simulated results are labelled "in simulation", never framed as real-world forecasts. Always show the sample size and confidence intervals. Say plainly when strategies are not clearly different.
+- **Prepare, don't predict.** Never frame results as real-world forecasts. Say once per page that they are simulated, and don't repeat it or hedge every number, because that makes the product look weak. Show counts and, in reports, intervals. Call a lead "clear" only when the statistics support it.
 - **Scenario-agnostic engine.** Nothing in the engine may assume salary negotiation or any single scenario. Scenarios are data (YAML/JSON); templates live in `packages/engine/src/convosim/templates/`.
 - **Free by default.** Local development must work with Ollama and no paid key. Every provider is an OpenAI-compatible `base_url`.
 - **No runaway costs.** Every retry loop is bounded. Each simulation has a budget cap. Never write `while True` around model calls.

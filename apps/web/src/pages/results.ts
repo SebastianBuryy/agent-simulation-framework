@@ -54,7 +54,7 @@ export function caveat(simulation: SimulationDetail): string {
       : ''
   const broken = scored === 0 && !error ? simulation.runs.find((run) => run.error)?.error : null
   const reason = broken ? `The first one broke off. ${sentence(broken)}` : ''
-  return `${early}${unscored}${reason}In simulation, on ${modelName(model)}. These people are made up, so treat this as practice, not a forecast.`
+  return `${early}${unscored}${reason}Simulated on ${modelName(model)}.`
 }
 
 /** What the draft made up about the others, which the result depends on. */

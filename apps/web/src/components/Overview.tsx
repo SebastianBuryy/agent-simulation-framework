@@ -252,7 +252,7 @@ function Odds({
         />
       </div>
       <p className="mt-1.5 text-xs text-muted">
-        In simulation, likely {percent(low)} to {percent(high)}
+        Likely {percent(low)} to {percent(high)}
       </p>
       {compromises !== null && (
         <p className="mt-1 text-xs text-ink">

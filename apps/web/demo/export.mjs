@@ -40,6 +40,9 @@ for (const summary of templates) {
   // Named after its template, so that links keep working when it is saved again.
   const id = summary.id
   const simulation = await get(`/simulations/${newest.id}`)
+  // Nothing can be run in the demo, so the advice to run more has no place in it.
+  const { report } = simulation
+  report.comparison_note = report.comparison_note.replace(/ Run more to [^.]+\.$/, '')
   const saved = {
     summary,
     template: await get(`/templates/${id}`),

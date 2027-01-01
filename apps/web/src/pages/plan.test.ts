@@ -160,7 +160,7 @@ describe('the game plan', () => {
         'You: The review is due.',
         'Dana: Fine.',
         '',
-        'From simulated conversations. Practice, not a forecast.',
+        'From conversations simulated with convosim.',
       ].join('\n'),
     )
   })

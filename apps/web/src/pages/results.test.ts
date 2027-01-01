@@ -62,7 +62,7 @@ describe('results', () => {
     for (const error of [reason, reason.slice(0, -1)]) {
       const text = caveat(simulation({ status: 'failed', runs_finished: 3, runs_scored: 3, error }))
       expect(text).toMatch(
-        /^This broke off after 3 of 100 conversations\. Stopped early, .* Cannot reach ollama\. In simulation/,
+        /^This broke off after 3 of 100 conversations\. Stopped early, .* Cannot reach ollama\. Simulated on/,
       )
     }
   })
@@ -87,7 +87,7 @@ describe('results', () => {
     ] as SimulationDetail['runs']
     const text = caveat(simulation({ runs_scored: 0, runs }))
     expect(text).toMatch(
-      /^The first one broke off\. Provider returned HTTP 500: out of memory\. In/,
+      /^The first one broke off\. Provider returned HTTP 500: out of memory\. Simulated on/,
     )
     const stopped = simulation({ status: 'failed', runs_scored: 0, runs, error: 'Stopped early.' })
     expect(caveat(stopped)).not.toContain('The first one')
