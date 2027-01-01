@@ -19,7 +19,7 @@ const LAYERS = [
     parts: ['Scenarios', 'Simulations', 'Event stream', 'SQLite'],
     text: 'FastAPI, async from top to bottom, on one SQLite file. There is nothing else to install or to host.',
     details: [
-      'Saves every message as it is spoken',
+      'Saves every conversation as soon as it ends',
       'A simulation that was cut off keeps what it has',
       'Keys stay in your settings and never reach the database',
     ],
