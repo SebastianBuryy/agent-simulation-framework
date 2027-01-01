@@ -299,6 +299,17 @@ def test_default_budget_scales_with_runs(resolved: Scenario) -> None:
         budget.charge_call()
 
 
+def test_default_budget_lets_people_resist_until_the_last_message(resolved: Scenario) -> None:
+    """Someone with a reason takes two calls per message, one to read and one to answer."""
+    against = resolved.counterparts[0].model_copy(update={"reason": "There is no money."})
+    scenario = resolved.model_copy(update={"counterparts": [against, *resolved.counterparts[1:]]})
+    budget = default_budget(scenario, new_runs=4)
+    for _ in range(4 * (2 * scenario.limits.max_turns + 3) + 3 + max_advice_calls()):
+        budget.charge_call()
+    with pytest.raises(BudgetExceeded):
+        budget.charge_call()
+
+
 def test_default_budget_accepts_a_cost_cap(resolved: Scenario) -> None:
     budget = default_budget(resolved, new_runs=1, max_cost_usd=0.5)
     budget.add_cost(0.5)

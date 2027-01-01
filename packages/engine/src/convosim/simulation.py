@@ -50,7 +50,10 @@ def default_budget(
 
     Earlier runs are not played again, but their objections are grouped with the new ones.
     """
-    calls_per_run = scenario.limits.max_turns + _JUDGE_CALLS_PER_RUN
+    # Someone with a reason against it takes two calls per message, one to read and one to answer.
+    is_anyone_against = any(person.reason.strip() for person in scenario.counterparts)
+    calls_per_turn = 2 if is_anyone_against else 1
+    calls_per_run = scenario.limits.max_turns * calls_per_turn + _JUDGE_CALLS_PER_RUN
     return Budget(
         max_calls=new_runs * calls_per_run
         + max_grouping_calls(new_runs + earlier_runs)
