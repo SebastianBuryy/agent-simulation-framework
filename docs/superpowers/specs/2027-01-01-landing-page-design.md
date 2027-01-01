@@ -1,6 +1,6 @@
 # Landing page: the night before
 
-Status: waiting for approval.
+Status: approved on 2027-01-01, with one change: the conversation plays by itself instead of by scrolling.
 
 ## Why
 
@@ -35,7 +35,7 @@ One fixed sky sits behind everything. Scrolling moves the time from 23:48 to the
 
 Two changes from the draft:
 
-1. **The conversation plays like film subtitles.** One line at a time, large, with the speaker's name. This is the best part of draft 5, and it makes it plain that two people are talking. Scrolling sets the pace.
+1. **The conversation plays like film subtitles.** One line at a time, large, with the speaker's name, above and below the string that draws it. This is the best part of draft 5, and it makes it plain that two people are talking. It starts when it comes into view, and stops when it leaves. It can be paused, played again and moved to any message. It ends when Leo agrees, and a link leads to the full conversation.
 2. **Everything that looks clickable works.** "Watch one happen" scrolls to the conversation. The conversations open their saved reports. GitHub, lessons and licence go to the repository.
 
 The headline says "a hundred", the evidence says 66. The page always names 66 next to results.
@@ -57,14 +57,14 @@ The headline says "a hundred", the evidence says 66. The page always names 66 ne
 ## When something is missing
 
 - **No WebGL, or the context is lost:** the sky becomes a CSS gradient that still follows the time. All text and results stay.
-- **Reduced motion:** no drifting strings and no smooth scrolling. Sections show their finished state.
+- **Reduced motion:** no drifting strings and no smooth scrolling. The conversation doesn't start by itself, and its messages can be stepped through.
 - **Hidden tab:** drawing stops.
 - **Slow graphics:** the canvas lowers its resolution when frames take too long.
 - **Phone:** pinned sections get shorter, labels stack, and tapping a string does what hovering does.
 
 ## Accessibility
 
-Text meets WCAG AA contrast against the sky at every time of night. The canvas is hidden from screen readers, and the 66 results are also given as text. The whole conversation is in the page for screen readers, and not only the visible line. Everything can be reached by keyboard, with a visible focus.
+Text meets WCAG AA contrast against the sky at every time of night. The canvas is hidden from screen readers, and the 66 results are also given as text. Everything that is played is in the page for screen readers, and not only the visible line. Everything can be reached by keyboard, with a visible focus.
 
 ## Tests
 
