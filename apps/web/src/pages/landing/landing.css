@@ -156,7 +156,8 @@ html.is-night {
     &[data-hidden='true']:not(:focus-within) {
       transform: translateY(-110%);
     }
-    /* Strings and sunlight pass behind these, so they bring the colour of the sky with them. */
+    /* Text and strings pass behind these, so they bring the colour of the sky with them. */
+    .logo,
     nav,
     .bar-end {
       background: rgb(var(--air) / 0.72);
@@ -183,9 +184,12 @@ html.is-night {
   }
   .logo {
     display: flex;
+    align-self: stretch;
     justify-self: start;
     align-items: center;
     gap: 0.6rem;
+    padding: 0.3rem 1.2rem 0.3rem 1rem;
+    border-radius: 99px;
     font-size: 1.15rem;
     font-weight: 640;
     font-stretch: 112%;
