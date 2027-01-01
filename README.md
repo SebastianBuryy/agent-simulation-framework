@@ -59,7 +59,7 @@ A few more decisions behind it:
 - **No agent framework.** The conversation loop is ordinary typed Python, and every model answer is checked against a schema.
 - **Costs have a ceiling.** Retries are limited, and every simulation has a budget.
 
-[Lessons learned](docs/lessons.md) has the experiments behind these choices, including the ones that failed.
+The [case study](docs/case-study.md) tells the story behind these choices. [Lessons learned](docs/lessons.md) has all the experiments, including the ones that failed.
 
 ## Run it yourself
 
