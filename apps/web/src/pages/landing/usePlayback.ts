@@ -1,47 +1,46 @@
-import { useReducedMotion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
-const TYPING_MS = 1100
-/** Long enough to read a message, and never so long that the page seems stuck. */
-const readingTime = (length: number) => Math.min(4200, 1200 + length * 11)
+const MS_PER_CHARACTER = 42
+const SHORTEST_MS = 1600
 
-/** Plays messages one after another, as somebody would write and read them. */
-export function usePlayback(lengths: number[], alreadyThere: number) {
-  const isStill = useReducedMotion() ?? false
-  const [shown, setShown] = useState(alreadyThere)
-  const [isTyping, setIsTyping] = useState(false)
-  const [isPaused, setIsPaused] = useState(false)
-  const total = lengths.length
-  const count = isStill ? total : shown
-  const isDone = count >= total
+export const readingTime = (text: string) =>
+  Math.max(SHORTEST_MS, text.length * MS_PER_CHARACTER)
+
+function watchTab(onChange: () => void) {
+  document.addEventListener('visibilitychange', onChange)
+  return () => document.removeEventListener('visibilitychange', onChange)
+}
+
+/**
+ * Shows one line after another, for as long as each takes to read. It waits while the lines are
+ * out of view or the tab is hidden. `isStill` starts at the end and doesn't play by itself.
+ */
+export function usePlayback(
+  lines: string[],
+  { isInView, isStill }: { isInView: boolean; isStill: boolean },
+) {
+  const last = lines.length - 1
+  const [line, setLine] = useState(isStill ? last : 0)
+  const [isPlaying, setPlaying] = useState(!isStill)
+  const isTabVisible = useSyncExternalStore(watchTab, () => !document.hidden)
+  const isOver = line === last
+  const isRunning = isPlaying && isInView && isTabVisible && !isOver
+  const time = readingTime(lines[line] ?? '')
 
   useEffect(() => {
-    if (isPaused || isDone) return
-    const next = setTimeout(
-      () => {
-        if (isTyping) setShown((before) => before + 1)
-        setIsTyping(!isTyping)
-      },
-      isTyping ? TYPING_MS : readingTime(lengths[count - 1] ?? 0),
-    )
-    return () => {
-      clearTimeout(next)
-    }
-  }, [isPaused, isDone, isTyping, count, lengths])
+    if (!isRunning) return
+    const timer = setTimeout(() => setLine(line + 1), time)
+    return () => clearTimeout(timer)
+  }, [isRunning, line, time])
 
   return {
-    shown: count,
-    isTyping: isTyping && !isDone,
-    isPaused,
-    isDone,
-    isStill,
-    toggle: () => {
-      setIsPaused(!isPaused)
-    },
-    restart: () => {
-      setShown(1)
-      setIsTyping(false)
-      setIsPaused(false)
+    line,
+    isPlaying: isPlaying && !isOver,
+    isOver,
+    goTo: setLine,
+    toggle() {
+      if (isOver) setLine(0)
+      setPlaying(isOver || !isPlaying)
     },
   }
 }

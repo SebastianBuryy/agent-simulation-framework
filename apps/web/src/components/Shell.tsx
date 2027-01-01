@@ -1,20 +1,28 @@
-import { Link, Outlet } from '@tanstack/react-router'
+import { Link, Outlet, useMatchRoute } from '@tanstack/react-router'
 import { Tooltip } from 'radix-ui'
 import { IS_DEMO, REPOSITORY } from '../lib/demo'
 import { buttonClass } from './Controls'
 
 export function Shell() {
+  // The front page of the demo brings its own header.
+  const isFrontPage = useMatchRoute()({ to: '/' }) && IS_DEMO
   return (
     <Tooltip.Provider delayDuration={80}>
-      <header className="mx-auto flex w-full max-w-[96rem] items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12">
-        <Link to="/" className="flex items-center gap-2.5 rounded-lg">
-          <Logo />
-          <span className="text-lg font-bold tracking-tight [font-stretch:112%]">convosim</span>
-        </Link>
-        {IS_DEMO ? <DemoLinks /> : <AppLinks />}
-      </header>
+      {!isFrontPage && <Header />}
       <Outlet />
     </Tooltip.Provider>
+  )
+}
+
+function Header() {
+  return (
+    <header className="mx-auto flex w-full max-w-[96rem] items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12">
+      <Link to="/" className="flex items-center gap-2.5 rounded-lg">
+        <Logo />
+        <span className="text-lg font-bold tracking-tight [font-stretch:112%]">convosim</span>
+      </Link>
+      {IS_DEMO ? <DemoLinks /> : <AppLinks />}
+    </header>
   )
 }
 
@@ -23,7 +31,7 @@ const quietLink = 'rounded-xl px-3 py-2.5 transition-colors hover:bg-line/60 max
 function DemoLinks() {
   return (
     <nav aria-label="Main" className="flex items-center gap-2 text-sm font-medium">
-      <Link to="/" hash="scenarios" className={quietLink}>
+      <Link to="/" hash="conversations" className={quietLink}>
         Conversations
       </Link>
       <Link to="/" hash="how" className={quietLink}>

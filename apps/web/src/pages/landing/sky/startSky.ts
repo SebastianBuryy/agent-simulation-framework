@@ -1,6 +1,6 @@
 import type { Night } from '../night'
 import { clockAt, css, inkAt, skyAt } from './colours'
-import { mix, smooth } from './numbers'
+import { clamp, mix, smooth } from './numbers'
 import { createPainter } from './painter'
 import { progressOf } from './progress'
 
@@ -44,6 +44,7 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
     solo: one('solo'),
     ring: one('ring'),
     horizon: one('horizon'),
+    results: one('results'),
     clock: one('clock'),
     groups: all('group'),
     labels: all('label'),
@@ -109,17 +110,18 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
     )
     now.stage = mix(now.stage, target.stage, lag(7))
     now.minute = mix(now.minute, target.minute, lag(7))
-    now.spoken = mix(now.spoken, Number(places.solo.dataset.spoken), lag(1.6))
+    now.spoken = mix(now.spoken, Number(places.solo.dataset.spoken), lag(0.9))
     now.mouse.x = mix(now.mouse.x, pointer.x, lag(3))
     now.mouse.y = mix(now.mouse.y, pointer.y, lag(3))
     const step = Number(places.ring.dataset.step)
     now.turn = mix(now.turn, step / LOOP_STEPS, lag(3.4))
-    const picked = Number(page.dataset.picked ?? -1)
+    const picked = Number(places.results.dataset.picked ?? -1)
     now.picking = mix(now.picking, picked < 0 ? 0 : 1, lag(9))
 
     const sky = skyAt(now.minute)
     places.clock.textContent = clockAt(now.minute)
     page.style.setProperty('--ink', css(inkAt(now.minute)))
+    page.style.setProperty('--air', css(sky.middle))
 
     const ring = places.ring.getBoundingClientRect()
     const radius = Math.min(ring.width, ring.height * 1.25) * 0.42
@@ -128,7 +130,9 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
     const seen = isRingInView ? smooth(1 - Math.abs(now.stage - 3) * 3) : 0
     places.labels.forEach((label, i) => {
       const at = onRing(i, now.mouse)
-      const [x, y] = [centre.x + at.x * radius, centre.y + at.y * radius]
+      const edge = label.offsetWidth / 2 + 8
+      const x = clamp(centre.x + at.x * radius, edge, width - edge)
+      const y = centre.y + at.y * radius
       label.style.transform = `translate(${x}px, ${y}px)`
       label.style.opacity = String(seen)
     })
