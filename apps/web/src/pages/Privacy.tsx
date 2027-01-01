@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Banner, Page } from '../components/Page'
-import { REPOSITORY } from '../lib/demo'
 
 export function Privacy() {
   return (
@@ -53,10 +52,11 @@ export function Privacy() {
             way. What a provider has received can only be deleted by them.
           </p>
         </Part>
-        <Part title="Questions">
+        <Part title="Who is responsible">
           <p>
-            Ask them <Away href={`${REPOSITORY}/issues`}>on GitHub</Away>. Issues there are public, so
-            leave out anything private. Last changed on 1 January 2027.
+            convosim is made by Sebastian Bury. For questions about privacy, write to{' '}
+            <Away href="mailto:sebastianbury2004@gmail.com">sebastianbury2004@gmail.com</Away>. Last
+            changed on 1 January 2027.
           </p>
         </Part>
       </div>
