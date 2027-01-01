@@ -11,6 +11,7 @@ import { Shell } from './components/Shell'
 import { IS_DEMO } from './lib/demo'
 import { Editor } from './pages/editor/Editor'
 import { Home } from './pages/Home'
+import { Privacy } from './pages/Privacy'
 import { Replay } from './pages/Replay'
 import { Setup } from './pages/setup/Setup'
 import { Simulation } from './pages/Simulation'
@@ -78,9 +79,22 @@ const replay = createRoute({
   component: Replay,
 })
 
+const privacy = createRoute({
+  getParentRoute: () => root,
+  path: '/privacy',
+  component: Privacy,
+})
+
 export function makeRouter(client: QueryClient) {
   return createRouter({
-    routeTree: root.addChildren([IS_DEMO ? landing : home, setup, editor, simulation, replay]),
+    routeTree: root.addChildren([
+      IS_DEMO ? landing : home,
+      setup,
+      editor,
+      simulation,
+      replay,
+      privacy,
+    ]),
     context: { client },
     basepath: import.meta.env.BASE_URL,
     scrollRestoration: true,

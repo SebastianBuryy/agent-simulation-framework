@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { RotateCcw } from 'lucide-react'
 import { REPOSITORY } from '../../lib/demo'
 import { Gathering } from './Gathering'
@@ -65,6 +66,11 @@ export function Footer() {
                   <a href={href}>{name}</a>
                 </li>
               ))}
+              {title === 'Project' && (
+                <li>
+                  <Link to="/privacy">Privacy</Link>
+                </li>
+              )}
             </ul>
           </nav>
         ))}

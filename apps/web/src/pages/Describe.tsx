@@ -112,6 +112,12 @@ export function Describe() {
           </div>
         )}
       </div>
+      <p className="mt-5 text-sm text-white/80">
+        Saved on this computer. Only a hosted model sees what you write.{' '}
+        <Link to="/privacy" className="font-medium text-white underline underline-offset-4">
+          Privacy
+        </Link>
+      </p>
     </form>
   )
 }
