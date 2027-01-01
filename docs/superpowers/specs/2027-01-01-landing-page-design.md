@@ -75,3 +75,12 @@ Text meets WCAG AA contrast against the sky at every time of night. The canvas i
 ## Afterwards
 
 README rewrite with new screenshots, then the case study write-up. Both come after this page and are not part of it.
+
+## Changes after the first review (2027-01-01)
+
+- The navbar says Demo, How It Works, Architecture, Action Plan and Conversations. GitHub has an icon, and stands on the colour of the sky with the clock.
+- Caveats are gone from the page and lessened in the reports. Instead, a new section shows what the engine was tested on, with figures from `docs/lessons.md`.
+- Every step of the loop shows what happens inside and the finding that led to it. Every layer of the architecture lists how it works.
+- The three loose figures became a section of their own, where every piece of a line is one conversation, as long as it took.
+- In the footer the 66 strings come together in one, and a link leads back to 23:48.
+- Links that lead far don't scroll past everything in between. The content fades in at its new place while the sky moves there.

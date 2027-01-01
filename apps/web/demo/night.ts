@@ -109,6 +109,7 @@ export function nightData(): Night {
         ending: run.outcome_values.result as Ending,
         swings: spoken(run).map((t) => (t.speaker === yourName ? 1 : -1) * t.text.length),
         quote: shorten(found(key ?? theirs.at(-1), `answer in ${run.id}`).text),
+        seconds: Math.round(found(run.duration_s, `duration of ${run.id}`) * 10) / 10,
       }
     }),
     seconds: Math.round(
@@ -116,6 +117,9 @@ export function nightData(): Night {
     ),
     costUsd: Number(report.usage.cost_usd),
     calls: found(report.usage.calls, 'number of calls'),
+    tokens:
+      found(report.usage.input_tokens, 'tokens read') +
+      found(report.usage.output_tokens, 'tokens written'),
     worries: { promises: countOf(WORRIES.promises), money: countOf(WORRIES.money) },
     plan: {
       opening: quoted(saved, PLAN.opening),

@@ -12,6 +12,8 @@ export type NightRun = {
   swings: number[]
   /** What Leo said when it mattered most. */
   quote: string
+  /** How long it took to play and to judge. */
+  seconds: number
 }
 
 export type Message = { speaker: string; text: string }
@@ -28,6 +30,7 @@ export type Night = {
   seconds: number
   costUsd: number
   calls: number
+  tokens: number
   worries: { promises: number; money: number }
   plan: { opening: string; promises: string; money: string }
   scenarios: { id: string; line: string; best: Result }[]

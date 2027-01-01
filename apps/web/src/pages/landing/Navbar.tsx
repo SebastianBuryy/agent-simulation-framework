@@ -1,17 +1,15 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { REPOSITORY } from '../../lib/demo'
+import { GitHubMark } from './GitHubMark'
 
 const LINKS = [
-  { id: 'one', name: 'One night' },
-  { id: 'how', name: 'How it works' },
+  { id: 'one', name: 'Demo' },
+  { id: 'how', name: 'How It Works' },
   { id: 'architecture', name: 'Architecture' },
-  { id: 'plan', name: 'The plan' },
+  { id: 'plan', name: 'Action Plan' },
   { id: 'conversations', name: 'Conversations' },
 ]
-/** From this section on the page scrolls freely, and the navbar would cover what is read. */
-const FREE_FROM = 'cost'
-
 /** The section that is being read, and whether the navbar is in the way. */
 function useReading() {
   const [current, setCurrent] = useState<string>()
@@ -19,10 +17,17 @@ function useReading() {
   useEffect(() => {
     let last = scrollY
     const topOf = (id: string) => document.getElementById(id)?.getBoundingClientRect().top ?? 0
+    // Sections that scroll freely would pass under the navbar while they are read.
+    const free = [...document.querySelectorAll('[data-free]')]
+    const isFree = () =>
+      free.some((section) => {
+        const { top, bottom } = section.getBoundingClientRect()
+        return top < innerHeight && bottom > innerHeight / 2
+      })
     const update = () => {
       setCurrent(LINKS.findLast(({ id }) => topOf(id) < innerHeight / 2)?.id)
       if (Math.abs(scrollY - last) < 4) return
-      setHidden(scrollY > last && topOf(FREE_FROM) < innerHeight)
+      setHidden(scrollY > last && isFree())
       last = scrollY
     }
     update()
@@ -39,6 +44,7 @@ export function Navbar() {
   return (
     <header
       className="bar"
+      data-sky="bar"
       data-hidden={isHidden && !isOpen}
       onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
     >
@@ -64,7 +70,8 @@ export function Navbar() {
         </a>
       </nav>
       <div className="bar-end">
-        <a href={REPOSITORY} className="wide-only">
+        <a href={REPOSITORY} className="github wide-only">
+          <GitHubMark />
           GitHub
         </a>
         <span className="clock" data-sky="clock" aria-hidden="true">

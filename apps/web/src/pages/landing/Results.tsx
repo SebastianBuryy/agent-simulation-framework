@@ -104,8 +104,7 @@ export function Results() {
         ))}
         <p className="note">
           <span className="soft">
-            The leads are too small to be sure of in simulation. More conversations would separate
-            them.
+            {night.approaches[0]?.name} did best. Point at a string to read how it ended.
           </span>{' '}
           <Link
             className="text-link"

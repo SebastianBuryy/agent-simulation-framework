@@ -3,12 +3,21 @@ import { expectSoundPage } from './sound'
 
 const SCENES = 6
 const LINKS = [
-  ['One night', 'Mia wants her 600 pounds back.'],
-  ['How it works', 'Leo doesn’t say yes to be nice'],
+  ['Demo', 'Mia wants her 600 pounds back.'],
+  ['How It Works', 'Leo doesn’t say yes to be nice'],
   ['Architecture', 'Four layers, and it all runs on your computer'],
-  ['The plan', 'By morning you know what to say'],
+  ['Action Plan', 'By morning you know what to say'],
   ['Conversations', 'Which one are you dreading?'],
 ] as const
+
+const NIGHT = [
+  'Mia wants her 600 pounds back.',
+  'That was one of 66.',
+  'What you say has to matter',
+  'Four layers, and it all runs on your computer',
+  'A whole night for eleven cents',
+]
+const DAY = ['By morning you know what to say', 'Which one are you dreading?']
 
 let errors: string[] = []
 test.beforeEach(({ page }) => {
@@ -36,12 +45,14 @@ test('the front page is sound from night to morning', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Once tomorrow.')
   await expectSoundPage(page)
-  await page.getByRole('heading', { name: LINKS[0][1] }).scrollIntoViewIfNeeded()
-  await expectSoundPage(page)
-  for (const [, heading] of LINKS) {
+  for (const heading of NIGHT) {
     await page.getByRole('heading', { name: heading }).scrollIntoViewIfNeeded()
-    // The sky is one for the whole page. By day, the amber names of the night are far out of view.
-    await expectSoundPage(page, { except: '.one' })
+    await expectSoundPage(page)
+  }
+  for (const heading of DAY) {
+    await page.getByRole('heading', { name: heading }).scrollIntoViewIfNeeded()
+    // The sky is one for the whole page, and the light text of the night is far out of view by day.
+    await expectSoundPage(page, { except: 'section:not([data-stage="5"])' })
   }
 })
 
@@ -52,13 +63,32 @@ test('the navbar leads to the top of each section', async ({ page, isMobile }) =
     // The navbar hides while reading down, and comes back on the way up.
     await page.evaluate(() => scrollTo(0, 0))
     if (isSmall) await page.getByRole('button', { name: 'Menu' }).click()
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click()
     await expect.poll(() => distance(page, heading)).toBeLessThan(3)
   }
 })
 
+test('the footer leads back to the start of the night', async ({ page }) => {
+  await page.goto('/#conversations')
+  await page.getByRole('link', { name: 'Back to 23:48' }).click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await expect(page.locator('.clock')).toHaveText('23:48')
+})
+
 test('a link to a section opens there', async ({ page }) => {
   await page.goto('/#architecture')
+  await expect
+    .poll(() => distance(page, 'Four layers, and it all runs on your computer'))
+    .toBeLessThan(3)
+})
+
+test('a link to a section still opens there when the font comes late', async ({ page }) => {
+  await page.route('**/*.woff2', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  await page.goto('/#architecture')
+  await page.evaluate(() => document.fonts.ready)
   await expect
     .poll(() => distance(page, 'Four layers, and it all runs on your computer'))
     .toBeLessThan(3)
@@ -79,7 +109,7 @@ test('leads to the report and back, and leaves no styles behind', async ({ page 
 test('a report leads back to a section of the front page', async ({ page, isMobile }) => {
   test.skip(isMobile || (page.viewportSize()?.width ?? 0) < 640, 'Phones have no such links')
   await page.goto('/simulations/friend_loan')
-  await page.getByRole('link', { name: 'How it works' }).click()
+  await page.getByRole('link', { name: 'How It Works' }).click()
   await expect.poll(() => distance(page, 'Leo doesn’t say yes to be nice')).toBeLessThan(3)
 })
 

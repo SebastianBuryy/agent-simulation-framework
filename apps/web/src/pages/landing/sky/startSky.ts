@@ -46,6 +46,7 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
     horizon: one('horizon'),
     results: one('results'),
     clock: one('clock'),
+    bar: one('bar'),
     groups: all('group'),
     labels: all('label'),
   }
@@ -86,6 +87,14 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
     pace.frames = 0
   }
 
+  // Changing a style makes the browser look at the page again, so only real changes are written.
+  const written = new Map<string, string>()
+  const write = (name: string, value: string, apply: (value: string) => void) => {
+    if (written.get(name) === value) return
+    written.set(name, value)
+    apply(value)
+  }
+
   const born = performance.now()
   let last = born
   let request = 0
@@ -119,18 +128,31 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
     now.picking = mix(now.picking, picked < 0 ? 0 : 1, lag(9))
 
     const sky = skyAt(now.minute)
-    places.clock.textContent = clockAt(now.minute)
-    page.style.setProperty('--ink', css(inkAt(now.minute)))
-    page.style.setProperty('--air', css(sky.middle))
-
     const ring = places.ring.getBoundingClientRect()
     const radius = Math.min(ring.width, ring.height * 1.25) * 0.42
     const centre = { x: ring.left + ring.width / 2, y: ring.top + ring.height / 2 }
-    const isRingInView = ring.top < height * 0.6 && ring.bottom > height * 0.4
+    const isRingInView = ring.top < height * 0.8 && ring.bottom > height * 0.2
     const seen = isRingInView ? smooth(1 - Math.abs(now.stage - 3) * 3) : 0
+    // Everything is measured before anything is changed, so the page is laid out once a frame.
+    const widths = places.labels.map((label) => label.offsetWidth)
+    const boxes = {
+      fan: places.fan.getBoundingClientRect(),
+      solo: places.solo.getBoundingClientRect(),
+      horizon: places.horizon.getBoundingClientRect().top,
+      groups: places.groups.map((group) => group.getBoundingClientRect()),
+    }
+
+    write('clock', clockAt(now.minute), (text) => (places.clock.textContent = text))
+    write('ink', css(inkAt(now.minute)), (ink) => page.style.setProperty('--ink', ink))
+    write('air', css(sky.middle), (air) => {
+      page.style.backgroundColor = `rgb(${air})`
+      places.bar.style.setProperty('--air', air)
+    })
     places.labels.forEach((label, i) => {
+      if (!seen) return write(`label ${i}`, '', () => (label.style.opacity = '0'))
+      written.delete(`label ${i}`)
       const at = onRing(i, now.mouse)
-      const edge = label.offsetWidth / 2 + 8
+      const edge = (widths[i] ?? 0) / 2 + 8
       const x = clamp(centre.x + at.x * radius, edge, width - edge)
       const y = centre.y + at.y * radius
       label.style.transform = `translate(${x}px, ${y}px)`
@@ -138,9 +160,7 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
     })
 
     if (paint) {
-      const fan = places.fan.getBoundingClientRect()
-      const solo = places.solo.getBoundingClientRect()
-      const horizon = places.horizon.getBoundingClientRect().top
+      const { fan, solo, horizon, groups } = boxes
       const risen = now.stage > 4.2 ? smooth((height * 1.05 - horizon) / (height * 0.4)) : 0
       paint({
         size: [width, height],
@@ -155,10 +175,7 @@ export function startSky(canvas: HTMLCanvasElement, page: HTMLElement, night: Ni
           uBirth: isStill ? 1 : smooth((time - 0.35) / 2.4),
           uSpoken: now.spoken,
           uMouse: [now.mouse.x, now.mouse.y],
-          uGroups: places.groups.flatMap((group) => {
-            const box = group.getBoundingClientRect()
-            return [box.left, box.top, box.width, box.height]
-          }),
+          uGroups: groups.flatMap((box) => [box.left, box.top, box.width, box.height]),
           uSolo: [solo.top + solo.height / 2, solo.height * 0.62, night.messages.length],
           uPlayed: playedIndex,
           uRing: [centre.x, centre.y, radius],

@@ -35,7 +35,7 @@ function DemoLinks() {
         Conversations
       </Link>
       <Link to="/" hash="how" className={quietLink}>
-        How it works
+        How It Works
       </Link>
       <a href={REPOSITORY} className={buttonClass('primary')}>
         Get it on GitHub

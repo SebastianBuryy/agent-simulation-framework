@@ -1,29 +1,48 @@
 import { type CSSProperties, useRef } from 'react'
 import { Anchor } from './Anchor'
-import { night } from './night'
 import { useStep } from './useStep'
 
-/** From top to bottom. `blocks` is how many shapes are drawn on the layer. */
+/** From top to bottom. `parts` are drawn on the layer. */
 const LAYERS = [
   {
     name: 'Browser',
-    blocks: 18,
-    text: 'React and TypeScript. Conversations appear while they are being spoken, streamed over server-sent events, and any of them can be replayed later.',
+    parts: ['Editor', 'Live view', 'Report', 'Replay'],
+    text: 'React and TypeScript. Conversations appear while they are being spoken, and any of them can be replayed later.',
+    details: [
+      'Live updates over server-sent events',
+      'API types generated from the backend, so the two can’t drift apart',
+      'This page draws its strings with plain WebGL, without a 3D library',
+    ],
   },
   {
     name: 'API',
-    blocks: 6,
-    text: 'FastAPI on one SQLite file. It saves every message and never stores your keys.',
+    parts: ['Scenarios', 'Simulations', 'Event stream', 'SQLite'],
+    text: 'FastAPI, async from top to bottom, on one SQLite file. There is nothing else to install or to host.',
+    details: [
+      'Saves every message as it is spoken',
+      'A simulation that was cut off keeps what it has',
+      'Keys stay in your settings and never reach the database',
+    ],
   },
   {
     name: 'Engine',
-    blocks: 4,
-    text: 'Plain Python, without an agent framework. It runs the loop, picks who speaks by rule, checks every model answer against a schema, and stops at your budget.',
+    parts: ['Builder', 'Loop', 'Judge', 'Report'],
+    text: 'Typed Python without an agent framework. It turns your description into people, plays them against each other, judges each ending and writes the plan.',
+    details: [
+      'Rules pick who speaks next, also in a group',
+      'The same seed brings back the same people',
+      'Plain tested functions do the statistics, never a model',
+    ],
   },
   {
     name: 'Models',
-    blocks: 4,
-    text: 'Anything that speaks the OpenAI API. Ollama on your own machine is free, and a hosted model costs cents.',
+    parts: ['Ollama', 'DeepSeek', 'Gemini', 'Claude'],
+    text: 'Anything that speaks the OpenAI API, from an 8 GB graphics card at home to a hosted model for cents.',
+    details: [
+      'Every structured answer is checked against a schema',
+      'Two attempts to repair a bad one, then it counts as failed',
+      'Each simulation stops at the budget you set',
+    ],
   },
 ]
 const SPARKS = 4
@@ -47,18 +66,17 @@ export function Architecture() {
         <div className="arch">
           <div className="iso" aria-hidden="true">
             <div className="stack">
-              {LAYERS.map(({ name, blocks }, i) => (
+              {LAYERS.map(({ name, parts }, i) => (
                 <div
                   key={name}
                   className="slab"
-                  data-layer={name}
                   data-on={i === open}
                   style={{ '--i': LAYERS.length - 1 - i } as CSSProperties}
                 >
                   <b>{name}</b>
                   <div>
-                    {Array.from({ length: blocks }, (_, block) => (
-                      <i key={block} />
+                    {parts.map((part) => (
+                      <i key={part}>{part}</i>
                     ))}
                   </div>
                 </div>
@@ -69,7 +87,7 @@ export function Architecture() {
             </div>
           </div>
           <ol className="layers">
-            {LAYERS.map(({ name, text }, i) => (
+            {LAYERS.map(({ name, text, details }, i) => (
               <li key={name} data-on={i === open}>
                 <button
                   type="button"
@@ -79,40 +97,20 @@ export function Architecture() {
                   {name}
                 </button>
                 <div>
-                  <p className="soft">{text}</p>
+                  <div>
+                    <p className="soft">{text}</p>
+                    <ul>
+                      {details.map((detail) => (
+                        <li key={detail}>{detail}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </li>
             ))}
           </ol>
         </div>
       </div>
-    </section>
-  )
-}
-
-export function Cost() {
-  const facts = [
-    {
-      value: `${Math.floor(night.seconds / 60)} min ${night.seconds % 60} s`,
-      text: `for Mia’s ${night.runs.length} conversations, on a hosted model`,
-    },
-    { value: `$${night.costUsd.toFixed(2)}`, text: 'for all of them, judged and summed up' },
-    {
-      value: night.calls.toLocaleString('en'),
-      text: 'model calls, each one with a limit on retries',
-    },
-  ]
-  return (
-    <section className="cost" data-stage="4" data-minute="338">
-      <Anchor id="cost" />
-      <h2 className="sr-only">What it costs</h2>
-      <ul>
-        {facts.map(({ value, text }) => (
-          <li key={text}>
-            <b>{value}</b> <span className="soft">{text}</span>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }

@@ -10,7 +10,7 @@ const TURNS = [
   {
     title: 'Open like this',
     quote: night.plan.opening,
-    why: `${BEST?.name} met the goal in ${BEST?.met} of ${BEST?.of} in simulation. The lead is too small to be sure of, and the report says so.`,
+    why: `${BEST?.name} met the goal in ${BEST?.met} of ${BEST?.of} conversations, more often than any other way to ask.`,
   },
   {
     title: 'When he is afraid to promise',
@@ -26,7 +26,7 @@ const TURNS = [
 
 export function Plan() {
   return (
-    <section className="dawn" data-stage="5" data-minute="412">
+    <section className="dawn" data-stage="5" data-minute="412" data-free>
       <Anchor id="plan" />
       <h2>By morning you know what to say</h2>
       <p className="lede soft">
@@ -48,7 +48,7 @@ export function Plan() {
 
 export function Conversations() {
   return (
-    <section className="yours" data-stage="5" data-minute="455">
+    <section className="yours" data-stage="5" data-minute="455" data-free>
       <Anchor id="conversations" />
       <h2>Which one are you dreading?</h2>
       <ul className="rows">
@@ -57,7 +57,7 @@ export function Conversations() {
             <Link to="/simulations/$simulationId" params={{ simulationId: id }}>
               <strong>“{line}”</strong>
               <span className="soft">
-                <b>{best.name}</b> met the goal in {best.met} of {best.of} in simulation
+                <b>{best.name}</b> met the goal in {best.met} of {best.of}
               </span>
             </Link>
           </li>

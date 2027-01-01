@@ -22,7 +22,12 @@ export type Frame = {
 
 /** Draws the sky and the strings. Returns null where WebGL 2 is missing. */
 export function createPainter(canvas: HTMLCanvasElement, runs: NightRun[], played: string) {
-  const gl = canvas.getContext('webgl2', { alpha: false, powerPreference: 'high-performance' })
+  const gl = canvas.getContext('webgl2', {
+    alpha: false,
+    // The strings are soft already, and smoothing every pixel four times costs a lot.
+    antialias: false,
+    powerPreference: 'high-performance',
+  })
   if (!gl || gl.isContextLost()) return null
 
   const placeInGroup = runs.map(
