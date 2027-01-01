@@ -8,7 +8,7 @@ convosim lets you rehearse a difficult conversation, such as asking a friend for
 
 *Mia wants back the 600 pounds she lent Leo. Each string is one simulated conversation, and the warm ones ended with a plan for all of it.*
 
-It began in 2025 as a university project on Flask, MongoDB, AutoGen and GPT-4o. In December 2026 I rebuilt it from scratch, and this is what I learned on the way.
+It began in 2025 as a university team project on Flask, MongoDB, AutoGen and GPT-4o. In December 2026 I rebuilt it from scratch, and this is what I learned on the way.
 
 ## The problem: everyone said yes
 

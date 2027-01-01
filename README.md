@@ -173,7 +173,7 @@ The demo is the web app with one saved simulation for each scenario, and no serv
 
 ## History
 
-convosim began in 2025 as a university project (SwEng Project 22) with a different design. That version is kept at [commit d678ab2](https://github.com/SebastianBuryy/agent-simulation-framework/tree/d678ab2).
+convosim began in 2025 as a university team project (SwEng Project 22) with a different design. That version is kept at [commit d678ab2](https://github.com/SebastianBuryy/agent-simulation-framework/tree/d678ab2).
 
 ## License
 
