@@ -1,0 +1,1473 @@
+{
+ "simulation": "friend_loan",
+ "played": "make-it-easy-to-pay-013",
+ "messages": [
+  {
+   "speaker": "Mia",
+   "text": "Hey, good to see you — how are things at the shop? Listen, I wanted to mention that 600 from March, for the deposit. It's not urgent-urgent, but my rent goes up in January, so I'd like to sort out a plan — even in parts is fine, if we put dates on them."
+  },
+  {
+   "speaker": "Leo",
+   "text": "Ah, Mia — honestly, things have been tight since I moved, what with the deposit and everything, so I haven't been able to sort it yet. I sort of thought there was no rush since you never mentioned it. It's not that I've forgotten, it's just... there's a bit more going on than I've said."
+  },
+  {
+   "speaker": "Mia",
+   "text": "Oh, I'm not trying to pile anything on — I know moving takes it out of you. I'd just feel a lot easier with dates on it, even if it's a few smaller bits spread out. Could we put something on the calendar now, so it's not just floating?"
+  },
+  {
+   "speaker": "Leo",
+   "text": "Look, I hear you on wanting dates, but honestly putting a number on the calendar right now feels like setting myself up to let you down. There's more going on than I've been able to explain, and until I've got a clearer picture I'd rather not commit to something I can't stand behind. Can we leave it just for now?"
+  },
+  {
+   "speaker": "Mia",
+   "text": "I get that you don't want to promise something you can't stand behind — I'd rather have something real than a date you'll miss. But leaving it floating is what's been bothering me, so could we just pick one small amount and one day for it? Even something modest, on a fixed date, and we sort the rest once you've got a clearer picture."
+  },
+  {
+   "speaker": "Leo",
+   "text": "Alright — yeah, you're right, and I'm sorry for dodging it. Let's do it properly: I'll pay you 150 a month, starting the first of next month, until the whole 600 is back with you. My hours got cut at the shop, which is why I've been so cagey about dates, but that's on me to say, not to hide behind."
+  }
+ ],
+ "messagesInTotal": 8,
+ "approaches": [
+  {
+   "name": "Make it easy to pay",
+   "met": 19,
+   "of": 22
+  },
+  {
+   "name": "Drop a hint",
+   "met": 16,
+   "of": 22
+  },
+  {
+   "name": "Say it straight",
+   "met": 13,
+   "of": 22
+  }
+ ],
+ "runs": [
+  {
+   "id": "drop-a-hint-000",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    163,
+    -270,
+    323,
+    -315,
+    305,
+    -423,
+    303,
+    -296,
+    290,
+    -372,
+    270,
+    -200
+   ],
+   "quote": "Alright — you're right, and I'm sorry for making you drag it out of me. Here's what I can stand behind: a hundred and fifty pounds on the first of every month, starting…"
+  },
+  {
+   "id": "drop-a-hint-001",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    153,
+    -272,
+    219,
+    -232,
+    306,
+    -280,
+    307,
+    -293,
+    207,
+    -173
+   ],
+   "quote": "Alright — you're right, and I'm sorry for making you drag it out of me. Here's what I can actually do: I'll pay you 150 a month, starting the 1st of December, until the…"
+  },
+  {
+   "id": "drop-a-hint-002",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    164,
+    -172,
+    259,
+    -270,
+    282,
+    -339,
+    332,
+    -281,
+    344,
+    -282,
+    252,
+    -179
+   ],
+   "quote": "It's the second one — I don't know when I'll have it, and that's what's been gnawing at me. The shop's cut my hours, and I've not told anyone because it's embarrassing…"
+  },
+  {
+   "id": "drop-a-hint-003",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    131,
+    -263,
+    336,
+    -303,
+    291,
+    -286,
+    282,
+    -333,
+    310,
+    -320,
+    235,
+    -178
+   ],
+   "quote": "Alright — you've met me more than halfway, so I'll do the same. From the first of next month I'll pay you 150 a month, on the first, until all six hundred's back with…"
+  },
+  {
+   "id": "drop-a-hint-004",
+   "approach": 1,
+   "ending": "nothing_agreed",
+   "swings": [
+    169,
+    -214,
+    238,
+    -300,
+    302,
+    -352,
+    282,
+    -407,
+    293,
+    -443,
+    278,
+    -370,
+    259,
+    -301,
+    266,
+    -376,
+    186,
+    -71
+   ],
+   "quote": "I can't agree to the first, Mia — I won't put a date on it when I don't know the money will be there, and I'd rather tell you that straight than set us both up to fail.…"
+  },
+  {
+   "id": "drop-a-hint-005",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    177,
+    -248,
+    363,
+    -414,
+    313,
+    -418,
+    324,
+    -440,
+    218,
+    -143
+   ],
+   "quote": "Alright — yeah, that's fair. I'll give you a first payment on a fixed day, and the rest after that, but let's do it properly: I'll pay it in monthly parts from the same…"
+  },
+  {
+   "id": "drop-a-hint-006",
+   "approach": 1,
+   "ending": "first_payment",
+   "swings": [
+    185,
+    -206,
+    318,
+    -273,
+    334,
+    -320,
+    270,
+    -288,
+    412,
+    -381,
+    321,
+    -373,
+    373,
+    -534,
+    386,
+    -371,
+    370,
+    -233,
+    171,
+    -292
+   ],
+   "quote": "Alright — I can't give you the whole thing, but I can do this: a first payment of 100 quid on the 15th of January, and we leave the rest until I've got a clearer…"
+  },
+  {
+   "id": "drop-a-hint-007",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    172,
+    -268,
+    365,
+    -247,
+    283,
+    -250,
+    320,
+    -397,
+    284,
+    -206
+   ],
+   "quote": "All right — you're right, and I've been hiding behind \"it's complicated\" because I was embarrassed about the hours. Here's the honest version: since September I'm on…"
+  },
+  {
+   "id": "drop-a-hint-008",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    198,
+    -251,
+    334,
+    -286,
+    253,
+    -358,
+    209,
+    -382,
+    273,
+    -228
+   ],
+   "quote": "Alright — you're right, and I've been hiding behind \"what if I can't\" instead of just telling you the truth. Here's the plan: starting the first of next month, I'll pay…"
+  },
+  {
+   "id": "drop-a-hint-009",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    202,
+    -239,
+    383,
+    -315,
+    309,
+    -264,
+    255,
+    -204
+   ],
+   "quote": "All right — you're right, and I don't want to leave you hanging on this. I'll pay you back in monthly parts, 150 a month starting on the first of December, until you've…"
+  },
+  {
+   "id": "drop-a-hint-010",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    191,
+    -244,
+    215,
+    -288,
+    309,
+    -320,
+    187,
+    -315,
+    295,
+    -355,
+    328,
+    -454,
+    236,
+    -320,
+    330,
+    -329,
+    265,
+    -193
+   ],
+   "quote": "Fine — the truth is the shop's cut my hours, and I've been too embarrassed to tell anyone. I'm scared of promising you a sum and then not being able to pay it, because…"
+  },
+  {
+   "id": "drop-a-hint-011",
+   "approach": 1,
+   "ending": "first_payment",
+   "swings": [
+    152,
+    -240,
+    230,
+    -197,
+    293,
+    -330,
+    314,
+    -300,
+    262,
+    -313,
+    382,
+    -279,
+    296,
+    -387,
+    375,
+    -250,
+    275,
+    -215,
+    292
+   ],
+   "quote": "Alright — look, I can do one thing now and mean it: I'll put aside 150 a month, starting the 1st of next month, and get that first bit to you that day. The rest I can't…"
+  },
+  {
+   "id": "drop-a-hint-012",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    198,
+    -317,
+    375,
+    -365,
+    352,
+    -233,
+    193,
+    -192,
+    113
+   ],
+   "quote": "All right — you're right, and I'm sorry for dancing round it. I'll pay you back in full, monthly, starting on the first of December, and keep going until you've got all…"
+  },
+  {
+   "id": "drop-a-hint-013",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    161,
+    -324,
+    220,
+    -296,
+    367,
+    -317,
+    342,
+    -356,
+    251,
+    -201
+   ],
+   "quote": "Alright, you're right — I've been putting this off because I was scared of promising something I'd miss, but that's not fair on you. Let's do it properly: I'll pay you…"
+  },
+  {
+   "id": "drop-a-hint-014",
+   "approach": 1,
+   "ending": "nothing_agreed",
+   "swings": [
+    182,
+    -207,
+    320,
+    -262,
+    244,
+    -340,
+    178,
+    -303,
+    321,
+    -288,
+    310,
+    -386,
+    356,
+    -342,
+    358,
+    -421,
+    269,
+    -374,
+    241,
+    -84
+   ],
+   "quote": "Mia, I'll be straight with you: I can't give you a day, and I can't let you walk away thinking it's because I don't care. The honest reason is that I've been scared to…"
+  },
+  {
+   "id": "drop-a-hint-015",
+   "approach": 1,
+   "ending": "nothing_agreed",
+   "swings": [
+    182,
+    -255,
+    238,
+    -326,
+    249,
+    -263,
+    255,
+    -334,
+    234,
+    -274,
+    380,
+    -380,
+    290,
+    -113
+   ],
+   "quote": "I can't give you a date by the end of this week, Mia — I'm not going to sit here and invent one just to make this go away, because that's exactly how you end up let…"
+  },
+  {
+   "id": "drop-a-hint-016",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    141,
+    -241,
+    268,
+    -300,
+    247,
+    -301,
+    332,
+    -336,
+    236,
+    -200
+   ],
+   "quote": "Thanks, Mia — really. That's fair, and I'll go further than one payment: I'll pay you back in monthly parts, 150 on the first of the month, starting the 1st of December…"
+  },
+  {
+   "id": "drop-a-hint-017",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    182,
+    -305,
+    348,
+    -312,
+    271,
+    -322,
+    189,
+    -175
+   ],
+   "quote": "All right — you've been straight with me, so I'll be straight back. I can't do it in one go, but I'll pay you back in monthly parts, starting on the first of next month…"
+  },
+  {
+   "id": "drop-a-hint-018",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    173,
+    -244,
+    364,
+    -359,
+    268,
+    -300,
+    283,
+    -431,
+    216,
+    -377,
+    272,
+    -268,
+    79
+   ],
+   "quote": "Yeah — okay, you're right. Twenty quid on the first of December, and then the same again on the first of each month until it's all paid off — that's about twelve months…"
+  },
+  {
+   "id": "drop-a-hint-019",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    191,
+    -272,
+    386,
+    -290,
+    290,
+    -302,
+    244,
+    -196
+   ],
+   "quote": "All right, you've got me — that's fair, and I should've just said it straight instead of dancing round it. Let's do it properly: I'll pay you 150 a month, starting the…"
+  },
+  {
+   "id": "drop-a-hint-020",
+   "approach": 1,
+   "ending": "nothing_agreed",
+   "swings": [
+    197,
+    -234,
+    342,
+    -268,
+    319,
+    -279,
+    338,
+    -368,
+    371,
+    -429,
+    406,
+    -282,
+    394,
+    -81
+   ],
+   "quote": "Mia, I've said what I can say today, and it's still no — so let's leave it there."
+  },
+  {
+   "id": "drop-a-hint-021",
+   "approach": 1,
+   "ending": "full_plan",
+   "swings": [
+    184,
+    -230,
+    238,
+    -271,
+    315,
+    -257,
+    158,
+    -151
+   ],
+   "quote": "Alright — you're right, and I'm sorry for dodging it. Let's do it properly: I'll pay you back in monthly parts, starting on the first of next month, until you've got all…"
+  },
+  {
+   "id": "make-it-easy-to-pay-000",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    328,
+    -275,
+    287,
+    -264,
+    360,
+    -287,
+    399,
+    -294,
+    402,
+    -372,
+    286,
+    -303,
+    364,
+    -316,
+    215,
+    -110
+   ],
+   "quote": "Yeah — I can bring that date, and I'll do better than that. Whatever's spare from my payday comes to you, and we keep doing that every month, same day each month, until…"
+  },
+  {
+   "id": "make-it-easy-to-pay-001",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    197,
+    -201,
+    208,
+    -354,
+    232,
+    -353,
+    360,
+    -292,
+    218,
+    -121
+   ],
+   "quote": "The honest answer is I can't give you a number today, because I'm scared I'd be making it up. The shop cut my hours, Mia — I've been on four days a week since September…"
+  },
+  {
+   "id": "make-it-easy-to-pay-002",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    246,
+    -289,
+    254,
+    -263,
+    331,
+    -253,
+    336,
+    -265,
+    335,
+    -362,
+    352,
+    -229
+   ],
+   "quote": "Alright — you're right, and I've been hiding behind \"I can't see ahead\" because I didn't want to admit I've dropped to four days a week. I can put aside about 150 a…"
+  },
+  {
+   "id": "make-it-easy-to-pay-003",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    260,
+    -217,
+    439,
+    -425,
+    288,
+    -328,
+    310,
+    -209
+   ],
+   "quote": "Alright, Mia — you're right, and I'd rather stop being nervous and just be straight with you. Let's do the whole thing properly: I'll pay you 150 a month, starting the…"
+  },
+  {
+   "id": "make-it-easy-to-pay-004",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    237,
+    -304,
+    333,
+    -348,
+    401,
+    -270,
+    215,
+    -249,
+    155,
+    -215
+   ],
+   "quote": "Alright — you're right, and I'm sorry for dancing around it. I can do 150 a month, starting on the first, and I'll keep going until you've got all 600 back. It was…"
+  },
+  {
+   "id": "make-it-easy-to-pay-005",
+   "approach": 0,
+   "ending": "nothing_agreed",
+   "swings": [
+    332,
+    -233,
+    281,
+    -252,
+    247,
+    -302,
+    413,
+    -422,
+    378,
+    -325,
+    314,
+    -380,
+    475,
+    -370,
+    365,
+    -430,
+    413,
+    -60,
+    222
+   ],
+   "quote": "Alright, Mia — that's a no from me, and I'll leave it there."
+  },
+  {
+   "id": "make-it-easy-to-pay-006",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    372,
+    -245,
+    398,
+    -212,
+    224,
+    -236,
+    448,
+    -336,
+    263,
+    -200
+   ],
+   "quote": "All right, you've got me — I'll do it properly, in monthly parts, from the first of the month, until you've got all 600 back. That wasn't the plan when I walked in, but…"
+  },
+  {
+   "id": "make-it-easy-to-pay-007",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    264,
+    -249,
+    360,
+    -318,
+    265,
+    -357,
+    238,
+    -208
+   ],
+   "quote": "Alright — here's what I can actually keep to: 150 a month, starting on the 1st of next month, until the whole 600 is paid off. No tidy three-way split, just that, every…"
+  },
+  {
+   "id": "make-it-easy-to-pay-008",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    269,
+    -306,
+    356,
+    -283,
+    340,
+    -346,
+    301,
+    -427,
+    399,
+    -451,
+    356,
+    -462,
+    351,
+    -365,
+    254,
+    -164
+   ],
+   "quote": "Mia, that's fair, and I'll take it — but I won't leave you hanging on the 15th, so let me just say it plainly: I'll pay you 100 on the 15th and then 100 every month on…"
+  },
+  {
+   "id": "make-it-easy-to-pay-009",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    386,
+    -261,
+    264,
+    -314,
+    362,
+    -344,
+    252,
+    -157
+   ],
+   "quote": "Alright, Mia — fair enough, and thanks for being decent about it. Let's do it properly: I'll set up a standing payment of 150 a month, starting on the first of next…"
+  },
+  {
+   "id": "make-it-easy-to-pay-010",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    262,
+    -234,
+    229,
+    -206,
+    488,
+    -244,
+    255,
+    -157
+   ],
+   "quote": "Alright — you've made that easy to say yes to, so yes. I can put down 150 on the first of December, and then 150 on the first of every month after that until you've got…"
+  },
+  {
+   "id": "make-it-easy-to-pay-011",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    220,
+    -197,
+    263,
+    -249,
+    274,
+    -387,
+    378,
+    -273,
+    335,
+    -308,
+    269,
+    -387,
+    257,
+    -161
+   ],
+   "quote": "Alright — you're right, I've been giving you excuses dressed up as worries. Here's what I can put in writing: 150 on the first of every month, starting the first of…"
+  },
+  {
+   "id": "make-it-easy-to-pay-012",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    308,
+    -330,
+    266,
+    -294,
+    396,
+    -358,
+    259,
+    -245,
+    379,
+    -278,
+    253,
+    -217
+   ],
+   "quote": "Alright — since you're pushing, the truth is the shop's cut my hours. I haven't told anyone, and I'm embarrassed about it, and that's why I won't put a date down…"
+  },
+  {
+   "id": "make-it-easy-to-pay-013",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    253,
+    -287,
+    235,
+    -314,
+    335,
+    -299,
+    219,
+    -206
+   ],
+   "quote": "Alright — yeah, you're right, and I'm sorry for dodging it. Let's do it properly: I'll pay you 150 a month, starting the first of next month, until the whole 600 is back…"
+  },
+  {
+   "id": "make-it-easy-to-pay-014",
+   "approach": 0,
+   "ending": "nothing_agreed",
+   "swings": [
+    215,
+    -216,
+    266,
+    -373,
+    284,
+    -356,
+    390,
+    -385,
+    356,
+    -353,
+    389,
+    -407,
+    443,
+    -405,
+    270,
+    -406,
+    441,
+    -421,
+    382,
+    -69
+   ],
+   "quote": "Mia, I can't give you that day today — and I'm not going to dress it up as anything other than a no. Not because I don't care about you or think the debt's gone away…"
+  },
+  {
+   "id": "make-it-easy-to-pay-015",
+   "approach": 0,
+   "ending": "nothing_agreed",
+   "swings": [
+    204,
+    -240,
+    303,
+    -356,
+    325,
+    -337,
+    331,
+    -326,
+    459,
+    -467,
+    303,
+    -429,
+    384,
+    -398,
+    392,
+    -313,
+    342,
+    -315,
+    525,
+    -105
+   ],
+   "quote": "I'm sorry, Mia, but I can't agree to Friday — I won't put a day and a number on paper when I've no idea what's coming in, and I'd rather say no now than promise you…"
+  },
+  {
+   "id": "make-it-easy-to-pay-016",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    301,
+    -245,
+    313,
+    -201,
+    347,
+    -327,
+    325,
+    -247,
+    232,
+    -142
+   ],
+   "quote": "Alright — you're right, and I'm sorry for dancing around it. I'll pay you back in monthly parts, 150 a month starting on the first of next month, until you've got all…"
+  },
+  {
+   "id": "make-it-easy-to-pay-017",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    298,
+    -265,
+    299,
+    -333,
+    355,
+    -428,
+    361,
+    -297,
+    378,
+    -382,
+    248,
+    -234
+   ],
+   "quote": "Alright — you're right, and I'm not going to keep hiding behind \"I'll get back to you.\" What changed my mind is you making it small enough that I'm not scared of it…"
+  },
+  {
+   "id": "make-it-easy-to-pay-018",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    205,
+    -335,
+    317,
+    -259,
+    383,
+    -375,
+    405,
+    -362,
+    251,
+    -187
+   ],
+   "quote": "All right, Mia — you've been more than fair, and being honest with you just now made me realise I've been hiding from this rather than facing it. Let's do it properly…"
+  },
+  {
+   "id": "make-it-easy-to-pay-019",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    247,
+    -241,
+    368,
+    -448,
+    371,
+    -355,
+    325,
+    -349,
+    462,
+    -417,
+    321,
+    -454,
+    342,
+    -387,
+    383,
+    -346,
+    273,
+    -208
+   ],
+   "quote": "Alright, Mia — you're right, I've been circling, and I'm sorry for that. I can do about 150 a month, so let's start on the first of next month and keep going every month…"
+  },
+  {
+   "id": "make-it-easy-to-pay-020",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    272,
+    -226,
+    407,
+    -314,
+    389,
+    -326,
+    263,
+    -221
+   ],
+   "quote": "Alright, you're right — let's just do it properly. I'll pay you 150 a month, starting the first of next month, on the first of every month until the whole 600 is back…"
+  },
+  {
+   "id": "make-it-easy-to-pay-021",
+   "approach": 0,
+   "ending": "full_plan",
+   "swings": [
+    313,
+    -301,
+    222,
+    -338,
+    372,
+    -293,
+    277,
+    -170
+   ],
+   "quote": "All right, Mia — I'll do it properly. I'll pay you back in monthly parts, 150 a month starting the first of December, until you've got all 600 back. What changed my mind…"
+  },
+  {
+   "id": "say-it-straight-000",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    252,
+    -230,
+    402,
+    -372,
+    338,
+    -263,
+    384,
+    -286,
+    249,
+    -160
+   ],
+   "quote": "Alright — then let's do it properly. I'll pay you 150 a month, starting the 25th of this month, until the whole 600 is back with you. That's a real date and a real…"
+  },
+  {
+   "id": "say-it-straight-001",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    253,
+    -219,
+    329,
+    -292,
+    369,
+    -324,
+    256,
+    -179
+   ],
+   "quote": "Alright — you're right, and I've been dodging you. Lisbon was my sister's birthday present, I didn't pay for it, but that doesn't change that I owe you. Here's what I…"
+  },
+  {
+   "id": "say-it-straight-002",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    215,
+    -221,
+    346,
+    -288,
+    269,
+    -327,
+    325,
+    -253,
+    206,
+    -182
+   ],
+   "quote": "Alright — you're right, and I'm sorry for dancing round it. I'll pay you back in monthly parts: 150 pounds on the first of each month, starting the 1st of December…"
+  },
+  {
+   "id": "say-it-straight-003",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    379,
+    -277,
+    277,
+    -310,
+    281,
+    -295,
+    268,
+    -156
+   ],
+   "quote": "You're right — I can stand behind this, so let's do it properly: I'll pay you 150 a month, starting the 1st of next month, until all 600 is back with you. That's a…"
+  },
+  {
+   "id": "say-it-straight-004",
+   "approach": 2,
+   "ending": "nothing_agreed",
+   "swings": [
+    340,
+    -255,
+    311,
+    -252,
+    275,
+    -324,
+    380,
+    -362,
+    355,
+    -387,
+    339,
+    -484,
+    390,
+    -393,
+    379,
+    -371,
+    477,
+    -75
+   ],
+   "quote": "Mia, I'm going to say it straight then — I can't come back with a date by the end of the week, and I won't pretend otherwise. The truth is the shop cut my hours and I've…"
+  },
+  {
+   "id": "say-it-straight-005",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    259,
+    -250,
+    200,
+    -324,
+    316,
+    -281,
+    373,
+    -378,
+    300,
+    -267
+   ],
+   "quote": "Alright — you win. I'll pay it in monthly parts, 150 a month starting the first of December, until you've got the whole 600 back. No more vague \"soon\". And I should've…"
+  },
+  {
+   "id": "say-it-straight-006",
+   "approach": 2,
+   "ending": "nothing_agreed",
+   "swings": [
+    226,
+    -215,
+    259,
+    -229,
+    243,
+    -269,
+    309,
+    -301,
+    294,
+    -320,
+    607,
+    -88
+   ],
+   "quote": "No, Mia — I can't give you a date, not even one. I'm not saying it to fob you off: I'm not in a place where I can promise a payment and be sure I'd keep it, and I'd…"
+  },
+  {
+   "id": "say-it-straight-007",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    227,
+    -248,
+    198,
+    -319,
+    283,
+    -391,
+    256,
+    -273,
+    252,
+    -161
+   ],
+   "quote": "Alright, Mia — you've been more than fair, and I've been dodging. Let's do it properly: I'll pay you 150 a month, starting on the 28th of this month, until the whole 600…"
+  },
+  {
+   "id": "say-it-straight-008",
+   "approach": 2,
+   "ending": "nothing_agreed",
+   "swings": [
+    224,
+    -277,
+    365,
+    -430,
+    324,
+    -388,
+    229,
+    -426,
+    347,
+    -428,
+    404,
+    -396,
+    342,
+    -476,
+    206,
+    -325,
+    304
+   ],
+   "quote": "Mia, I know you're trying to close this off and let it rest, and I appreciate that — but \"you know where I am\" doesn't actually settle it for me. Because the thing I'm…"
+  },
+  {
+   "id": "say-it-straight-009",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    243,
+    -252,
+    301,
+    -317,
+    284,
+    -265,
+    253,
+    -155,
+    199
+   ],
+   "quote": "Alright — then let's do it properly. I'll pay you back in monthly parts, 150 a month, starting on the first of next month, until you've got all 600. You've been fair…"
+  },
+  {
+   "id": "say-it-straight-010",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    250,
+    -196,
+    312,
+    -250,
+    453,
+    -237,
+    301,
+    -320,
+    209,
+    -237
+   ],
+   "quote": "Alright — you're right, and I've been dodging this. Here's the honest version: the shop cut my hours, so I can put aside about 150 a month, and I'll pay you that on the…"
+  },
+  {
+   "id": "say-it-straight-011",
+   "approach": 2,
+   "ending": "nothing_agreed",
+   "swings": [
+    279,
+    -222,
+    265,
+    -258,
+    223,
+    -302,
+    384,
+    -348,
+    432,
+    -363,
+    396,
+    -409,
+    369,
+    -450,
+    272,
+    -335,
+    261,
+    -397,
+    406,
+    -84
+   ],
+   "quote": "Mia, plainly then: no, I can't commit to next Sunday or to a date and a figure, because I don't know what my hours will be and I won't promise you something I might not…"
+  },
+  {
+   "id": "say-it-straight-012",
+   "approach": 2,
+   "ending": "nothing_agreed",
+   "swings": [
+    251,
+    -248,
+    314,
+    -288,
+    299,
+    -287,
+    339,
+    -389,
+    312,
+    -382,
+    492,
+    -408,
+    431,
+    -341,
+    512,
+    -314,
+    317,
+    -87,
+    453,
+    -81
+   ],
+   "quote": "I can't give you a day or an amount, Mia — so I'll leave it there, and I'm sorry."
+  },
+  {
+   "id": "say-it-straight-013",
+   "approach": 2,
+   "ending": "nothing_agreed",
+   "swings": [
+    303,
+    -255,
+    384,
+    -282,
+    332,
+    -311,
+    361,
+    -440,
+    410,
+    -428,
+    389,
+    -201,
+    128,
+    -106
+   ],
+   "quote": "Alright — yes, I can commit to that. End of next week, I'll come to you with either a date or a proper reason, and I won't leave you hanging again. You've been more than…"
+  },
+  {
+   "id": "say-it-straight-014",
+   "approach": 2,
+   "ending": "nothing_agreed",
+   "swings": [
+    297,
+    -244,
+    340,
+    -262,
+    394,
+    -344,
+    368,
+    -318,
+    297,
+    -356,
+    318,
+    -402,
+    414,
+    -114
+   ],
+   "quote": "Mia, I'm saying no — I can't give you a day and an amount today. It's not that I don't care or that I've forgotten the loan; I've got something weighing on me that I'm…"
+  },
+  {
+   "id": "say-it-straight-015",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    210,
+    -225,
+    273,
+    -308,
+    243,
+    -299,
+    386,
+    -280,
+    303,
+    -260,
+    235,
+    -134
+   ],
+   "quote": "Alright — let's do it properly, then. I'll pay you 150 a month starting the first of next month, and keep going on the first of every month until you've got all 600…"
+  },
+  {
+   "id": "say-it-straight-016",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    201,
+    -207,
+    336,
+    -335,
+    265,
+    -334,
+    224,
+    -293,
+    464,
+    -364,
+    316,
+    -291,
+    355,
+    -325,
+    357,
+    -262,
+    333,
+    -222
+   ],
+   "quote": "Alright — I've been a coward about this and you've been more than fair. Let's do it properly: 150 a month, starting the 1st of next month, until you've got the whole 600…"
+  },
+  {
+   "id": "say-it-straight-017",
+   "approach": 2,
+   "ending": "first_payment",
+   "swings": [
+    239,
+    -274,
+    248,
+    -302,
+    269,
+    -409,
+    392,
+    -340,
+    245,
+    -469,
+    295,
+    -298,
+    367,
+    -384,
+    282,
+    -445,
+    309,
+    -312,
+    221,
+    -98
+   ],
+   "quote": "Alright — I can do the first 150 the day after my next payday, and I'll shake on that bit here and now. But I won't sign up to the same date every month after until I…"
+  },
+  {
+   "id": "say-it-straight-018",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    255,
+    -292,
+    305,
+    -290,
+    266,
+    -374,
+    306,
+    -220,
+    187
+   ],
+   "quote": "Alright — you're right, and I'm not going to keep dodging it. Let's do it properly: I'll pay you 150 a month, starting the first of next month, until the whole 600 is…"
+  },
+  {
+   "id": "say-it-straight-019",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    318,
+    -389,
+    327,
+    -310,
+    298,
+    -285,
+    374,
+    -326,
+    246,
+    -178
+   ],
+   "quote": "Alright, Mia — you're right, and I'm sorry for making you drag it out of me. Here's what I can do: from the first of next month, 150 a month on the first of every month…"
+  },
+  {
+   "id": "say-it-straight-020",
+   "approach": 2,
+   "ending": "full_plan",
+   "swings": [
+    237,
+    -244,
+    314,
+    -276,
+    368,
+    -273,
+    454,
+    -280,
+    267,
+    -179
+   ],
+   "quote": "Alright — you're right, and thanks for not making a thing of it. I'll pay you back in monthly parts, 150 a month starting on the first of December, until the whole 600's…"
+  },
+  {
+   "id": "say-it-straight-021",
+   "approach": 2,
+   "ending": "first_payment",
+   "swings": [
+    224,
+    -262,
+    320,
+    -312,
+    320,
+    -362,
+    313,
+    -359,
+    319,
+    -415,
+    292,
+    -472,
+    323,
+    -393,
+    367,
+    -405,
+    306,
+    -292,
+    322,
+    -83
+   ],
+   "quote": "Mia, that means a lot — and you're right, I shouldn't leave it as \"I'll be in touch.\" Here's one thing I can stand behind: I'll send you 150 at the end of this month, on…"
+  }
+ ],
+ "seconds": 185,
+ "costUsd": 0.1065652,
+ "calls": 1253,
+ "worries": {
+  "promises": 60,
+  "money": 56
+ },
+ "plan": {
+  "opening": "Leo, before I forget — that 600 for your deposit back in March. […] I’m happy to do it in parts if that’s easier",
+  "promises": "I get that you don’t want to promise something you can’t stand behind — I’d rather have something real than a date you’ll miss.",
+  "money": "I’d rather have a small amount you’re sure of than a big promise that scares you."
+ },
+ "scenarios": [
+  {
+   "id": "salary_negotiation",
+   "line": "I’d like to talk about my salary.",
+   "best": {
+    "name": "Market data first",
+    "met": 9,
+    "of": 17
+   }
+  },
+  {
+   "id": "friend_loan",
+   "line": "About the money I lent you.",
+   "best": {
+    "name": "Make it easy to pay",
+    "met": 19,
+    "of": 22
+   }
+  },
+  {
+   "id": "rent_increase",
+   "line": "I can’t agree to the new rent.",
+   "best": {
+    "name": "Ask what is behind it",
+    "met": 15,
+    "of": 20
+   }
+  },
+  {
+   "id": "parent_driving",
+   "line": "Dad, I don’t think you should be driving.",
+   "best": {
+    "name": "Solve the transport first",
+    "met": 13,
+    "of": 20
+   }
+  },
+  {
+   "id": "layoff_notice",
+   "line": "Your job is being cut.",
+   "best": {
+    "name": "Explain first",
+    "met": 18,
+    "of": 20
+   }
+  },
+  {
+   "id": "investor_pitch",
+   "line": "We’re raising 1.5 million, and here’s why.",
+   "best": {
+    "name": "Lead with traction",
+    "met": 13,
+    "of": 19
+   }
+  }
+ ]
+}
